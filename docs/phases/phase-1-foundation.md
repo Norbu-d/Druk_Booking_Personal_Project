@@ -70,8 +70,10 @@ Goal: Working monorepo with local infra, CI, health endpoint and observability b
 - [ ] Branch protection on main (CI must pass) once CI is green. Needs the developer in GitHub settings.
 - [x] API Docker image builds and runs: health 200, runs as non-root node user
 - [ ] Slim the API image (759 MB; @prisma/client peer pulls prisma CLI + react into prod deps). Phase 8 at latest.
-- [ ] Link Expo project: eas init --id <projectId> in apps/mobile. No project named druk-booking exists under norbu_506; need the slug/id of the GitHub-connected project.
-- [ ] First EAS dev build: eas build --profile development --platform android (set real API URL in eas.json first)
+- [x] Expo project linked: @norbu_506/drukbookingproject (id 5cef77bf-ac8a-4a3d-bbf3-0413ca285e95), Android keystore created on EAS
+- [ ] Expo GitHub settings: base directory apps/mobile (needed for Build from GitHub). Developer, in expo.dev.
+- [x] First EAS Android dev build finished (build 049c27bb, APK on expo.dev builds page)
+- [ ] Install the dev build on a phone, run the dev server, confirm the home screen shows API online
 - [ ] Vercel: add VITE_API_URL for Preview deployments too
 - [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01 (railway config migrate, then cutover). Service settings already match, so deploys keep working regardless.
 - [ ] Close Dependabot PRs 5-9 (planned majors); merge 1-4 (Actions bumps)
@@ -79,6 +81,8 @@ Goal: Working monorepo with local infra, CI, health endpoint and observability b
 - Moved to Phase 2: first Prisma migration (needs the real schema from docs/data-model.md)
 
 ## Gotchas
+- Expo slug differs from the display name (drukbookingproject vs Druk_Booking_project): link with eas init --id.
+- EAS channels need expo-updates; channels removed from eas.json until OTA updates are added.
 - Railway service settings (auto-detected pnpm start/Railpack) override railway.json start command: set them on the service (done via railway api serviceInstanceUpdate).
 - Railway skips deploys whose commit touches no watched path (apps/api, packages, lockfile, railway.json).
 - Vercel project Root Directory was apps/api with NestJS preset: root-level vercel.json is ignored unless Root Directory is the repo root.
