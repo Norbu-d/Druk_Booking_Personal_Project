@@ -1,0 +1,5 @@
+# Keep LF everywhere: Prisma checksums migration files, and CI/Railway run on Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
