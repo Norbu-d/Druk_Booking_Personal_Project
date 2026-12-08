@@ -16,9 +16,9 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 1 Foundation -> docs/phases/phase-1-foundation.md
-- Last completed (2026-12-08): apps/admin and apps/mobile scaffolded, railway.json + vercel.json deploy config, Dependabot rules. All 5 packages build, lint and test green; mobile bundle + expo-doctor pass.
-- NEXT ACTION: once Railway/Vercel/EAS are confirmed live (see phase file Remaining), mark Phase 1 DONE and start Phase 2 with apps/api/prisma/schema.prisma
-- Blockers (developer): Railway Postgres/Redis + env vars, Vercel VITE_API_URL, eas init + first dev build, branch protection. Phase 0 runs in parallel.
+- Last completed (2026-12-08): API live on Railway (drukapi-production.up.railway.app), admin live on Vercel (druk-booking-personal-project.vercel.app), CI green.
+- NEXT ACTION: link Expo project in apps/mobile (eas init --id <projectId>) and run the first dev build (eas build --profile development --platform android); then mark Phase 1 DONE and start Phase 2 with apps/api/prisma/schema.prisma
+- Blockers (developer): Expo project slug/id, branch protection on main, close Dependabot PRs 5-9. Phase 0 runs in parallel.
 
 ## Phase map
 | # | Phase | Status | Detail file | Key files |

@@ -55,21 +55,34 @@ Goal: Working monorepo with local infra, CI, health endpoint and observability b
 - Verified: build, lint (incl. mobile tsc), tests in all 5 packages; Android JS bundle exports; expo-doctor 20/20; admin dev server serves @druk/shared; audit high clean
 - CI on main green for commit e56cc1d (red X on GitHub came from Dependabot major-bump PRs 5-9)
 
+### Session 2026-12-08 (3): deployments live
+- Railway project victorious-vision: services @druk/api, Postgres, Redis; API env vars use service references
+- Railway @druk/api service settings set to Dockerfile build, start node dist/main.js, health /api/v1/health, watch apps/api + packages
+- API live: https://drukapi-production.up.railway.app/api/v1/health (200, CORS allows the Vercel admin)
+- apps/api/src/redis/redis.module.ts -> ioredis family 0 for Railway IPv6 private networking
+- Vercel project: root = repo root, framework Vite, Node 22, VITE_API_URL (production) = Railway API URL
+- Admin live: https://druk-booking-personal-project.vercel.app (admin shell, SPA deep links work)
+- apps/mobile/eas.json -> EXPO_PUBLIC_API_URL = Railway API URL for all profiles
+- CI green on main (f98b72e, e37aea4)
+
 ## Remaining
 - [x] GitHub repo created, first commits pushed to main (Norbu-d/Druk_Booking_Personal_Project)
 - [ ] Branch protection on main (CI must pass) once CI is green. Needs the developer in GitHub settings.
 - [x] API Docker image builds and runs: health 200, runs as non-root node user
 - [ ] Slim the API image (759 MB; @prisma/client peer pulls prisma CLI + react into prod deps). Phase 8 at latest.
-- [ ] Link Expo project: run eas init in apps/mobile (adds projectId to app.json). Needs the developer.
+- [ ] Link Expo project: eas init --id <projectId> in apps/mobile. No project named druk-booking exists under norbu_506; need the slug/id of the GitHub-connected project.
 - [ ] First EAS dev build: eas build --profile development --platform android (set real API URL in eas.json first)
-- [ ] Railway: add Postgres + Redis services and API env vars (DATABASE_URL, REDIS_URL, CORS_ORIGINS, TRUST_PROXY_HOPS=1, NODE_ENV=production); confirm /api/v1/health
-- [ ] Vercel: set VITE_API_URL to the Railway API URL, project root = repo root; confirm admin shows API online
+- [ ] Vercel: add VITE_API_URL for Preview deployments too
+- [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01 (railway config migrate, then cutover). Service settings already match, so deploys keep working regardless.
 - [ ] Close Dependabot PRs 5-9 (planned majors); merge 1-4 (Actions bumps)
-- [ ] CI green on main after pushing admin + mobile
 - [ ] Integration test for Redis throttler storage (Testcontainers), see docs/testing.md
 - Moved to Phase 2: first Prisma migration (needs the real schema from docs/data-model.md)
 
 ## Gotchas
+- Railway service settings (auto-detected pnpm start/Railpack) override railway.json start command: set them on the service (done via railway api serviceInstanceUpdate).
+- Railway skips deploys whose commit touches no watched path (apps/api, packages, lockfile, railway.json).
+- Vercel project Root Directory was apps/api with NestJS preset: root-level vercel.json is ignored unless Root Directory is the repo root.
+- Git Bash rewrites /v9/... API paths into Windows paths: prefix commands with MSYS_NO_PATHCONV=1.
 - NativeWind under pnpm: react-native-css-interop must be a direct mobile dependency or Metro cannot resolve its jsx-runtime.
 - TS 6 checks side-effect imports: global.css needs a declare module in apps/mobile/nativewind-env.d.ts.
 - Mobile React is pinned by Expo (19.3.0); admin uses 19.3.1. The react peer warning from react-dom is web-only, harmless.
