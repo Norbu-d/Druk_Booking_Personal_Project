@@ -38,3 +38,8 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - PROPOSED manual collection of the Nu 200/month subscription in MVP (super admin marks paid) over building billing early.
 - PROPOSED separate payment phase (Phase 4) over bundling payments into the cinema phase: it is the riskiest area and needs its own tests.
 - PROPOSED i18n (i18next, en + dz) from the first screen over retrofitting later.
+- PROPOSED one venue per VENUE_ADMIN (venues.admin_user_id unique) over many: the JWT carries a single venueId.
+- PROPOSED opaque random refresh tokens stored as SHA-256 over signed refresh JWTs: revocable, no second secret. JWT_REFRESH_SECRET dropped.
+- PROPOSED email must be verified before login; register/forgot/resend always return the same 202 (no account enumeration).
+- PROPOSED booking_seats.is_active + partial unique index over a cross-table rule: one live booking per seat enforced by Postgres.
+- PROPOSED venue status REJECTED (with reason) and commission in basis points (800 = 8%).

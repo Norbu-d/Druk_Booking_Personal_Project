@@ -15,10 +15,10 @@ self-sustaining business before graduation (~18 months), built so it can be port
 - Quality: Jest, Testcontainers, k6, Maestro, Playwright, Sentry, GitHub Actions
 
 ## CURRENT STATE (update every session)
-- Active phase: 1 Foundation -> docs/phases/phase-1-foundation.md
-- Last completed (2026-12-08): API live on Railway, admin live on Vercel, Expo project linked, first Android dev build done, CI green.
-- NEXT ACTION: confirm the dev build on a phone shows API online, then mark Phase 1 DONE and start Phase 2 with apps/api/prisma/schema.prisma
-- Blockers (developer): phone install check, branch protection on main, close Dependabot PRs 5-9, Expo GitHub base directory apps/mobile. Phase 0 runs in parallel.
+- Active phase: 2 Core backend -> docs/phases/phase-2-core-backend.md
+- Last completed (2026-12-08): Phase 1 DONE. Phase 2: full schema + constraint migrations (live on Railway), auth module + guards + /users/me, Testcontainers integration tests in CI.
+- NEXT ACTION: confirm Railway deploy + CI for c1a9b89, then finish the Users module in apps/api/src/modules/users (PATCH/DELETE /users/me, push-token)
+- Blockers (developer): branch protection on main, close Dependabot PRs 5-9, Expo GitHub base directory apps/mobile. Production email not wired yet (Resend), so prod sign-up cannot verify.
 
 ## Phase map
 | # | Phase | Status | Detail file | Key files |
