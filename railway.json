@@ -3,9 +3,15 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "apps/api/Dockerfile",
-    "watchPatterns": ["apps/api/**", "packages/**", "pnpm-lock.yaml", "railway.json"]
+    "watchPatterns": [
+      "apps/api/**",
+      "packages/**",
+      "pnpm-lock.yaml",
+      "railway.json"
+    ]
   },
   "deploy": {
+    "startCommand": "node dist/main.js",
     "healthcheckPath": "/api/v1/health",
     "healthcheckTimeout": 60,
     "restartPolicyType": "ON_FAILURE",

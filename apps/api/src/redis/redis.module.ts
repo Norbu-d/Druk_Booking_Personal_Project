@@ -12,9 +12,10 @@ export const REDIS = Symbol('REDIS');
     {
       provide: REDIS,
       inject: [ConfigService],
+      // family 0: resolve IPv4 or IPv6 (Railway private networking can be IPv6-only).
       // lazyConnect: nothing connects until the first command, so tests and tooling that never touch Redis do not need it.
       useFactory: (config: ConfigService<Env, true>) =>
-        new Redis(config.get('REDIS_URL', { infer: true }), { lazyConnect: true, maxRetriesPerRequest: 3 }),
+        new Redis(config.get('REDIS_URL', { infer: true }), { lazyConnect: true, maxRetriesPerRequest: 3, family: 0 }),
     },
   ],
   exports: [REDIS],
