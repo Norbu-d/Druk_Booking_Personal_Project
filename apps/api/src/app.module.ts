@@ -1,15 +1,22 @@
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { SentryModule } from '@sentry/nestjs/setup';
 import type Redis from 'ioredis';
 import { LoggerModule } from 'nestjs-pino';
+import { ZodValidationPipe } from 'nestjs-zod';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
+import { VenueScopeGuard } from './common/guards/venue-scope.guard';
 import { type Env, validateEnv } from './config/env.schema';
 import { loggerConfig } from './config/logger.config';
 import { HealthModule } from './health/health.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { MailModule } from './modules/mail/mail.module';
+import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { REDIS, RedisModule } from './redis/redis.module';
 
@@ -33,14 +40,23 @@ import { REDIS, RedisModule } from './redis/redis.module';
       // Default: 100 requests/min per client. Redis storage so limits hold across instances; in-memory under test.
       useFactory: (config: ConfigService<Env, true>, redis: Redis) => ({
         throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }],
+        skipIf: () => !config.get('RATE_LIMIT_ENABLED', { infer: true }),
         storage: config.get('NODE_ENV', { infer: true }) === 'test' ? undefined : new ThrottlerStorageRedisService(redis),
       }),
     }),
+    MailModule,
     HealthModule,
+    AuthModule,
+    UsersModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_PIPE, useClass: ZodValidationPipe },
+    // Guard order matters: rate limit, then authenticate, then role, then venue scope.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: VenueScopeGuard },
   ],
 })
 export class AppModule {}

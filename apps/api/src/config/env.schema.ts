@@ -22,6 +22,8 @@ export const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   /** Number of reverse proxies in front of the app (Railway/ALB = 1). Needed so rate limits key on the real client IP. */
+  /** Kill switch for the HTTP rate limiter (integration tests only; keep true everywhere else). */
+  RATE_LIMIT_ENABLED: z.stringbool().default(true),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   DATABASE_URL: z.url(),
   /** node-postgres pool size per API instance. */
@@ -29,6 +31,12 @@ export const envSchema = z.object({
   REDIS_URL: z.url(),
   CORS_ORIGINS: corsOrigins,
   SENTRY_DSN: optional(z.url()),
+  /** HS256 signing secret for access tokens. At least 32 random characters; never reuse across environments. */
+  JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  /** Base for links in emails (verify, reset). The mobile app scheme by default. */
+  APP_LINK_BASE_URL: z.string().min(1).default('drukbooking://'),
 });
 
 export type Env = z.infer<typeof envSchema>;

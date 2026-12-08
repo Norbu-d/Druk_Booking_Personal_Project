@@ -9,7 +9,8 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "test:int": "turbo run test:int"
   },
   "devDependencies": {
     "turbo": "2.11.14"

@@ -2,6 +2,7 @@ import { type ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, 
 import { SentryExceptionCaptured } from '@sentry/nestjs';
 import { ErrorCode, errorCodeForStatus, type ErrorResponse } from '@druk/shared';
 import type { Request, Response } from 'express';
+import { ZodValidationException } from 'nestjs-zod';
 import { ZodError } from 'zod';
 
 const KNOWN_CODES = new Set<string>(Object.values(ErrorCode));
@@ -30,6 +31,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
 /** Pure mapping from any thrown value to the public error body. Exported for unit tests. */
 export function toErrorResponse(exception: unknown, requestId: string): ErrorResponse {
+  // nestjs-zod's pipe wraps the ZodError in a 400 HttpException: unwrap it so clients get field details.
+  if (exception instanceof ZodValidationException) {
+    const inner = exception.getZodError();
+    if (inner instanceof ZodError) exception = inner;
+  }
   if (exception instanceof ZodError) {
     return {
       statusCode: HttpStatus.BAD_REQUEST,

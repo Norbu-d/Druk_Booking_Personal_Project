@@ -5,9 +5,11 @@ import { errorResponseSchema } from '@druk/shared';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { Public } from '../src/common/decorators/public.decorator';
 
 /** Test-only route: the global ThrottlerGuard applies to every matched route not marked @SkipThrottle. */
 @Controller('ping')
+@Public() // routes are private by default since the auth guard landed
 class PingController {
   @Get()
   ping(): { pong: true } {

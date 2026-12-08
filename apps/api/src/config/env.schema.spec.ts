@@ -1,6 +1,6 @@
 import { validateEnv } from './env.schema';
 
-const base = { DATABASE_URL: 'postgresql://u:p@localhost:5432/db', REDIS_URL: 'redis://localhost:6379', CORS_ORIGINS: 'http://localhost:5173' };
+const base = { JWT_ACCESS_SECRET: 'x'.repeat(32), DATABASE_URL: 'postgresql://u:p@localhost:5432/db', REDIS_URL: 'redis://localhost:6379', CORS_ORIGINS: 'http://localhost:5173' };
 
 describe('validateEnv', () => {
   it('applies defaults and parses CORS origins into a list', () => {
