@@ -40,17 +40,41 @@ Goal: Working monorepo with local infra, CI, health endpoint and observability b
 - apps/api/test/ -> e2e: health, error shape, request id, Helmet, CORS, 429 RATE_LIMITED; setup-env.ts for test env
 - Verified: build, lint, 28 tests green (11 shared, 17 api); live run against Docker Redis/Postgres; pnpm audit --audit-level=high passes
 
+### Session 2026-12-08 (2)
+- railway.json -> Railway builds apps/api/Dockerfile, health check /api/v1/health, restart on failure
+- vercel.json -> Vercel builds only @druk/admin (static Vite output, SPA rewrite, security headers)
+- .github/dependabot.yml -> ignores planned majors (NestJS, TS, Prisma, Expo SDK), groups patches
+- apps/admin/ -> Vite 8 + React 19 + Tailwind 4 + TanStack Query shell; API status card validated with shared schema; Vitest tests
+- apps/admin/src/lib/api.ts -> API base from VITE_API_URL, health fetch
+- apps/mobile/ -> Expo SDK 58 dev-build app, Expo Router, NativeWind 4, i18n en (dz falls back to en), TanStack Query
+- apps/mobile/app/_layout.tsx, app/index.tsx -> root providers and home screen showing API status
+- apps/mobile/src/lib/api.ts -> API base from EXPO_PUBLIC_API_URL, health fetch; jest-expo tests
+- apps/mobile/src/i18n/ -> i18next setup with device-language detection, en.json, dz.json (empty until translated)
+- apps/mobile/eas.json -> development (dev client), preview (APK), production profiles
+- apps/mobile/app.json -> name Druk Booking, slug druk-booking, scheme drukbooking, ids bt.drukbooking.app
+- Verified: build, lint (incl. mobile tsc), tests in all 5 packages; Android JS bundle exports; expo-doctor 20/20; admin dev server serves @druk/shared; audit high clean
+- CI on main green for commit e56cc1d (red X on GitHub came from Dependabot major-bump PRs 5-9)
+
 ## Remaining
-- [ ] Create GitHub repo, first commit, push, branch protection (CI must pass). Needs the developer.
-- [ ] Confirm `docker build -f apps/api/Dockerfile .` completes (started 2026-12-08, slow network, result unknown)
-- [ ] Scaffold apps/admin (Vite + React + TS + Tailwind) with lint/test/build scripts (NEXT ACTION)
-- [ ] Scaffold apps/mobile (Expo + TypeScript, Expo Router, NativeWind), first EAS dev build
-- [ ] Deploy apps/api to Railway staging (set TRUST_PROXY_HOPS=1); admin to Vercel. Needs accounts.
-- [ ] CI goes green on a PR
+- [x] GitHub repo created, first commits pushed to main (Norbu-d/Druk_Booking_Personal_Project)
+- [ ] Branch protection on main (CI must pass) once CI is green. Needs the developer in GitHub settings.
+- [x] API Docker image builds and runs: health 200, runs as non-root node user
+- [ ] Slim the API image (759 MB; @prisma/client peer pulls prisma CLI + react into prod deps). Phase 8 at latest.
+- [ ] Link Expo project: run eas init in apps/mobile (adds projectId to app.json). Needs the developer.
+- [ ] First EAS dev build: eas build --profile development --platform android (set real API URL in eas.json first)
+- [ ] Railway: add Postgres + Redis services and API env vars (DATABASE_URL, REDIS_URL, CORS_ORIGINS, TRUST_PROXY_HOPS=1, NODE_ENV=production); confirm /api/v1/health
+- [ ] Vercel: set VITE_API_URL to the Railway API URL, project root = repo root; confirm admin shows API online
+- [ ] Close Dependabot PRs 5-9 (planned majors); merge 1-4 (Actions bumps)
+- [ ] CI green on main after pushing admin + mobile
 - [ ] Integration test for Redis throttler storage (Testcontainers), see docs/testing.md
 - Moved to Phase 2: first Prisma migration (needs the real schema from docs/data-model.md)
 
 ## Gotchas
+- NativeWind under pnpm: react-native-css-interop must be a direct mobile dependency or Metro cannot resolve its jsx-runtime.
+- TS 6 checks side-effect imports: global.css needs a declare module in apps/mobile/nativewind-env.d.ts.
+- Mobile React is pinned by Expo (19.3.0); admin uses 19.3.1. The react peer warning from react-dom is web-only, harmless.
+- @druk/shared is CommonJS: admin needs optimizeDeps.include for the Vite dev server.
+- Expo templates and prisma init add AI-agent files (.claude, AGENTS.md): remove them, the project uses CLAUDE.md.
 - Pin every dependency version; no "latest". New native library = new dev build (30-40 min, use EAS cloud build).
 - Never commit .env. Root .env is the only env file; apps/api reads ../../.env, Prisma config loads it too.
 - NestJS 12 is ESM-only and ts-jest does not support TypeScript 7: stay on Nest 11 + TS 6 (docs/decisions.md).

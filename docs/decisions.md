@@ -25,6 +25,9 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - PROPOSED Jest for apps/api, Vitest for apps/admin: Jest is Nest's default (fewer decorator/SWC issues); Vitest is native to Vite.
 - PROPOSED NestJS 11 (CommonJS) + TypeScript 6 over NestJS 12 + TypeScript 7 (2026-12-08): Nest 12 is ESM-only and ts-jest does not support TS 7 yet; upgrade later as its own task.
 - PROPOSED Prisma 7.10 (last stable) over Prisma 8 release candidates: no RC dependencies in the booking core.
+- PROPOSED NativeWind 4.2 + Tailwind 3 in mobile, Tailwind 4 in admin (2026-12-08): NativeWind 5 is RC; revisit when it is stable.
+- PROPOSED dz locale falls back to English until a native speaker supplies translations, over machine-guessed Dzongkha.
+- PROPOSED Dependabot ignores majors for NestJS, TypeScript, Prisma and Expo SDK/minor for Expo: those upgrades are planned tasks, not drive-by PRs.
 - PROPOSED Testcontainers over mocking Postgres/Redis: lock and constraint tests need the real thing.
 - PROPOSED k6 (load), Maestro (mobile E2E), Playwright (admin E2E).
 - PROPOSED ECS Fargate over raw EC2 for production: rolling deploys and restarts without managing servers.

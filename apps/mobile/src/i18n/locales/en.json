@@ -1,0 +1,4 @@
+{
+  "app": { "title": "Druk Booking", "tagline": "Book cinema, futsal, sports and events in Bhutan" },
+  "health": { "label": "API status", "checking": "Checking…", "online": "API online", "offline": "API unreachable" }
+}

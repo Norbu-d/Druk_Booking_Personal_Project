@@ -16,9 +16,9 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 1 Foundation -> docs/phases/phase-1-foundation.md
-- Last completed (2026-12-08): monorepo tooling, packages/config, packages/shared, apps/api foundation (health, env, error filter, logging, request id, Helmet, CORS, throttler, Sentry, Prisma, Dockerfile). Build, lint, 28 tests green.
-- NEXT ACTION: scaffold apps/admin (Vite + React + TS + Tailwind) -> apps/admin/package.json with build/lint/test scripts so turbo picks it up
-- Blockers: GitHub repo/first commit, Railway and Vercel accounts need the developer. API Docker image build not yet confirmed (slow network). Phase 0 (venue owner talk) runs in parallel.
+- Last completed (2026-12-08): apps/admin and apps/mobile scaffolded, railway.json + vercel.json deploy config, Dependabot rules. All 5 packages build, lint and test green; mobile bundle + expo-doctor pass.
+- NEXT ACTION: once Railway/Vercel/EAS are confirmed live (see phase file Remaining), mark Phase 1 DONE and start Phase 2 with apps/api/prisma/schema.prisma
+- Blockers (developer): Railway Postgres/Redis + env vars, Vercel VITE_API_URL, eas init + first dev build, branch protection. Phase 0 runs in parallel.
 
 ## Phase map
 | # | Phase | Status | Detail file | Key files |
