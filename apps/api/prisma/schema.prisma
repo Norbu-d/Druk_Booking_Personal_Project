@@ -1,0 +1,12 @@
+// Druk Booking schema. Tables and DB-level rules: docs/data-model.md (models land in Phase 2).
+// Hand-written SQL (exclusion constraints, partial indexes) goes in migrations, see docs/decisions.md.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}

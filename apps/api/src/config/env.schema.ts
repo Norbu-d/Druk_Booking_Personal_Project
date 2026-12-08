@@ -1,0 +1,44 @@
+import { z } from 'zod';
+
+/** Treat empty strings from .env files as "not set" so optional vars can be left blank. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+
+const corsOrigins = z
+  .string()
+  .transform((s) => s.split(',').map((o) => o.trim()).filter(Boolean))
+  .pipe(
+    z
+      .array(z.url().refine((o) => !o.includes('*'), 'wildcards are not allowed; list each origin'))
+      .min(1, 'at least one origin is required'),
+  );
+
+/**
+ * Every env var the API reads. Validated once at startup: the app refuses to boot on bad config.
+ * Add a var here when code starts using it (and to .env.example), not before.
+ */
+export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /** Number of reverse proxies in front of the app (Railway/ALB = 1). Needed so rate limits key on the real client IP. */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  DATABASE_URL: z.url(),
+  /** node-postgres pool size per API instance. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  REDIS_URL: z.url(),
+  CORS_ORIGINS: corsOrigins,
+  SENTRY_DSN: optional(z.url()),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Used by ConfigModule. Error lists variable names and problems only, never the values (they may be secrets). */
+export function validateEnv(raw: Record<string, unknown>): Env {
+  const result = envSchema.safeParse(raw);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`);
+    throw new Error(`Invalid environment configuration:\n${lines.join('\n')}`);
+  }
+  return result.data;
+}

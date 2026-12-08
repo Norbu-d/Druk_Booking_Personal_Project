@@ -1,0 +1,46 @@
+import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { SentryModule } from '@sentry/nestjs/setup';
+import type Redis from 'ioredis';
+import { LoggerModule } from 'nestjs-pino';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { type Env, validateEnv } from './config/env.schema';
+import { loggerConfig } from './config/logger.config';
+import { HealthModule } from './health/health.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { REDIS, RedisModule } from './redis/redis.module';
+
+@Module({
+  imports: [
+    SentryModule.forRoot(),
+    ConfigModule.forRoot({ isGlobal: true, cache: true, envFilePath: ['.env', '../../.env'],
+      ignoreEnvFile: process.env.NODE_ENV === 'test', // tests must not depend on a developer's local .env
+      validate: validateEnv,
+     }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        loggerConfig({ NODE_ENV: config.get('NODE_ENV', { infer: true }), LOG_LEVEL: config.get('LOG_LEVEL', { infer: true }) }),
+    }),
+    PrismaModule,
+    RedisModule,
+    ThrottlerModule.forRootAsync({
+      imports: [RedisModule],
+      inject: [ConfigService, REDIS],
+      // Default: 100 requests/min per client. Redis storage so limits hold across instances; in-memory under test.
+      useFactory: (config: ConfigService<Env, true>, redis: Redis) => ({
+        throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }],
+        storage: config.get('NODE_ENV', { infer: true }) === 'test' ? undefined : new ThrottlerStorageRedisService(redis),
+      }),
+    }),
+    HealthModule,
+  ],
+  providers: [
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
+})
+export class AppModule {}

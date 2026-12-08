@@ -1,0 +1,22 @@
+{
+  "name": "druk-booking",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "2.11.14"
+  },
+  "pnpm": {
+    "overrides": {
+      "effect@<3.22.1": "3.22.6"
+    }
+  }
+}

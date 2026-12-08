@@ -1,0 +1,34 @@
+# Data model (PostgreSQL via Prisma)
+All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on users, venues, schedules, events, bookings, reviews.
+
+## Core tables (from original plan)
+- users: full_name, email (unique), phone (unique), password_hash, role (USER|VENUE_ADMIN|SUPER_ADMIN), is_verified, avatar_url
+- venues: admin_user_id, venue_type (cinema|football|futsal|basketball|archery|event|hotel), name, description, location, city, phone, email, cover_image_url, status (pending|approved|suspended), commission_rate (default 8%), subscription_status
+- venue_settings: venue_id, setting_key, setting_value (key/value, e.g. slot_duration, has_vip_seats)
+- schedules: venue_id, title (movie/event/court), description, poster_url, start_time, end_time, total_capacity, available_count, base_price, status (upcoming|active|completed|cancelled)
+- events: venue_id, title, description, location_text, event_date, notify_days_before, ticket_type (general_admission|seated), total_tickets, tickets_sold, price_per_ticket, status (scheduled|active|ended|cancelled)
+- seats: schedule_id, identifier (A1 or 6:00-7:00), seat_type (standard|vip|premium), price, status (available|booked)
+- bookings: user_id, venue_id, schedule_id, total_amount, platform_fee (8%), venue_amount (92%), payment_status, booking_status, qr_token, cancelled_at
+- booking_seats: booking_id, seat_id, price
+- payments: booking_id, user_id, amount, currency, method (mbob|bnb|pay2go|stripe|cash), transaction_ref (unique), status (pending|success|failed|refunded), paid_at
+- subscriptions: venue_id, status (active|past_due|cancelled), current_period_start, current_period_end
+- notifications: user_id, title, body, type (booking_confirmed|reminder|cancellation|promotion|new_venue|event_tickets_open), is_read, data (JSONB)
+- reviews: user_id, venue_id, booking_id, rating 1-5, comment
+
+## Tables missing from the original plan (add in Phase 2/3/4)
+- refresh_tokens: user_id, token_hash, expires_at, revoked_at, replaced_by (rotation + reuse detection)
+- push_tokens: user_id, expo_token, platform, last_seen_at (needed for push)
+- idempotency_keys: key, user_id, endpoint, request_hash, response_snapshot, expires_at
+- webhook_events: provider, event_id (unique), payload, processed_at (idempotency + replay)
+- audit_logs: actor_id, action, target_type, target_id, metadata, created_at (approve/suspend/ban/refund)
+- support_tickets: user_id, booking_id, payment_id, status, subject, body, assigned_to
+- notification_preferences: user_id, type, enabled
+- venues additions: country, timezone (IANA), currency; payments/bookings carry currency
+
+## DB-level rules (hand-written SQL in migrations)
+- Unique active booking per seat: unique(seat_id) on booking_seats where booking is confirmed/pending.
+- Sports slots: exclusion constraint on (resource_id, tstzrange(start,end)) for active bookings.
+- Events: CHECK (tickets_sold <= total_tickets); sell with an atomic UPDATE, never read-then-write.
+- Payments: unique(transaction_ref); webhook_events unique(provider, event_id).
+- Indexes on every foreign key and on (venue_id, start_time), (user_id, created_at), (status, event_date).
+- Money columns are integers (minor units).
