@@ -6,6 +6,9 @@ Goal: Pass Gate B with real users in a controlled beta.
 - Nothing yet.
 
 ## Remaining
+- [ ] Slim the API image (759 MB; @prisma/client peer pulls prisma CLI + react into prod deps) (from Phase 1)
+- [ ] Integration test for Redis throttler storage with Testcontainers (from Phase 1)
+- [ ] Rate limit unmatched routes too (throttler guard only runs on matched routes) (from Phase 1)
 - [ ] ASVS L2 self-audit using docs/security.md; fix findings
 - [ ] External penetration test; fix findings
 - [ ] Performance: indexes, N+1 review, slow-query log, gzip, p95 < 200 ms

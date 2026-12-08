@@ -24,8 +24,8 @@ self-sustaining business before graduation (~18 months), built so it can be port
 | # | Phase | Status | Detail file | Key files |
 |---|-------|--------|-------------|-----------|
 | 0 | Validation and business setup | IN PROGRESS | docs/phases/phase-0-validation.md | docs/business.md |
-| 1 | Foundation (monorepo, CI, health) | IN PROGRESS | docs/phases/phase-1-foundation.md | turbo.json, docker-compose.yml, .github/workflows/ci.yml |
-| 2 | Core backend (auth, venues, schema) | TODO | docs/phases/phase-2-core-backend.md | apps/api/prisma/schema.prisma, apps/api/src/modules/auth |
+| 1 | Foundation (monorepo, CI, health) | DONE | docs/phases/phase-1-foundation.md | turbo.json, docker-compose.yml, .github/workflows/ci.yml |
+| 2 | Core backend (auth, venues, schema) | IN PROGRESS | docs/phases/phase-2-core-backend.md | apps/api/prisma/schema.prisma, apps/api/src/modules/auth |
 | 3 | Booking engine (seats, slots, locks, QR) | TODO | docs/phases/phase-3-booking-engine.md | apps/api/src/modules/bookings |
 | 4 | Payments and subscriptions | TODO | docs/phases/phase-4-payments.md | apps/api/src/modules/payments |
 | 5 | Launch verticals UI (cinema + futsal) | TODO | docs/phases/phase-5-launch-verticals.md | apps/mobile/app, apps/admin/src/pages |

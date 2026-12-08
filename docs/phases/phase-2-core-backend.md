@@ -1,11 +1,12 @@
 # Phase 2: Core backend
-Status: TODO
+Status: IN PROGRESS
 Goal: Auth with three roles, venue registration/approval, full Prisma schema, notification and email plumbing.
 
 ## Done
 - Nothing yet.
 
 ## Remaining
+- [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01 (railway config migrate, then cutover) (from Phase 1)
 - [ ] First Prisma migration (moved from Phase 1): models in apps/api/prisma/schema.prisma, run db:migrate from apps/api
 - [ ] apps/api/prisma/schema.prisma: all tables in docs/data-model.md (incl. refresh_tokens, push_tokens, idempotency_keys, webhook_events, audit_logs, support_tickets)
 - [ ] Hand-written SQL migration for constraints/indexes listed in docs/data-model.md

@@ -1,5 +1,5 @@
 # Phase 1: Foundation
-Status: IN PROGRESS
+Status: DONE (2026-12-08)
 Goal: Working monorepo with local infra, CI, health endpoint and observability baseline. Includes learning TypeScript, NestJS, Prisma and Expo basics via small practice projects.
 
 ## Done
@@ -66,19 +66,9 @@ Goal: Working monorepo with local infra, CI, health endpoint and observability b
 - CI green on main (f98b72e, e37aea4)
 
 ## Remaining
-- [x] GitHub repo created, first commits pushed to main (Norbu-d/Druk_Booking_Personal_Project)
-- [ ] Branch protection on main (CI must pass) once CI is green. Needs the developer in GitHub settings.
-- [x] API Docker image builds and runs: health 200, runs as non-root node user
-- [ ] Slim the API image (759 MB; @prisma/client peer pulls prisma CLI + react into prod deps). Phase 8 at latest.
-- [x] Expo project linked: @norbu_506/drukbookingproject (id 5cef77bf-ac8a-4a3d-bbf3-0413ca285e95), Android keystore created on EAS
-- [ ] Expo GitHub settings: base directory apps/mobile (needed for Build from GitHub). Developer, in expo.dev.
-- [x] First EAS Android dev build finished (build 049c27bb, APK on expo.dev builds page)
-- [ ] Install the dev build on a phone, run the dev server, confirm the home screen shows API online
-- [ ] Vercel: add VITE_API_URL for Preview deployments too
-- [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01 (railway config migrate, then cutover). Service settings already match, so deploys keep working regardless.
-- [ ] Close Dependabot PRs 5-9 (planned majors); merge 1-4 (Actions bumps)
-- [ ] Integration test for Redis throttler storage (Testcontainers), see docs/testing.md
-- Moved to Phase 2: first Prisma migration (needs the real schema from docs/data-model.md)
+- Nothing. Phone check passed 2026-12-08 (dev build shows API online).
+- Moved: slim API image + Redis throttler integration test -> Phase 8; Railway IaC migration (deadline 2027-01-01) -> Phase 2.
+- Developer chores tracked in progress.md Blockers: branch protection, Dependabot PRs 5-9, Expo GitHub base directory, Vercel preview env.
 
 ## Gotchas
 - Expo slug differs from the display name (drukbookingproject vs Druk_Booking_project): link with eas init --id.

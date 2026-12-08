@@ -11,6 +11,7 @@
     ]
   },
   "deploy": {
+    "preDeployCommand": "npx --no-install prisma migrate deploy",
     "startCommand": "node dist/main.js",
     "healthcheckPath": "/api/v1/health",
     "healthcheckTimeout": 60,
