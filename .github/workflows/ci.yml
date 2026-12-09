@@ -21,6 +21,6 @@ jobs:
       # Generated API description and client types must match the code (fix: pnpm api:generate, then commit)
       - run: pnpm api:generate && git diff --exit-code -- packages/shared/openapi.json packages/shared/src/api/schema.ts
       - run: pnpm audit --audit-level=high
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
