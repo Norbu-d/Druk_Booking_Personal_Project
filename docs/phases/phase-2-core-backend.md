@@ -36,7 +36,8 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 
 ## Remaining
 - [ ] Users: GET /users/me/bookings (Phase 3), notifications list/read (with Notifications module)
-- [ ] Developer: create Resend account, verify a sending domain, set RESEND_API_KEY + MAIL_FROM on Railway (until then production mail is dropped)
+- [x] Resend account + RESEND_API_KEY (sending access) on Railway; mail verified sent 2026-12-09
+- [ ] Developer (after funding): verify a sending domain and set MAIL_FROM (until then mail reaches only the Resend account owner)
 - [x] Venues module: registration, document upload (S3), pending -> approved/rejected/suspended, audit logging
 - [x] Super admin approval endpoints + emails
 - [ ] Notifications module (rows + Expo push sender, preferences)
@@ -72,3 +73,4 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - Seed runs from dist (pnpm db:seed builds first); there is no tsx/ts-node in the repo.
 - Railway config changes reach the platform only via railway config plan/apply, not on git push. The IaC partial name must match [a-zA-Z0-9._-]+.
 - Run one-off commands in the container with railway ssh; send them base64-encoded from PowerShell or the quoting breaks.
+- Setting Railway variables from PowerShell 5.1: pipe to --stdin adds an invisible BOM (key fails re_ check); pass --set NAME=value instead.
