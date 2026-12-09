@@ -17,9 +17,27 @@ describe('renderMail', () => {
   });
 
   it('renders every template with a subject', () => {
-    for (const template of ['verify-email', 'reset-password', 'account-exists'] as const) {
-      expect(renderMail({ to: 'a@b.bt', template, link: 'https://x.bt/l' }).subject.length).toBeGreaterThan(0);
+    const templates = [
+      'verify-email',
+      'reset-password',
+      'account-exists',
+      'venue-submitted',
+      'venue-approved',
+      'venue-rejected',
+      'venue-suspended',
+      'venue-reinstated',
+    ] as const;
+    for (const template of templates) {
+      expect(renderMail({ to: 'a@b.bt', template, link: 'https://x.bt/l', venueName: 'V', reason: 'R' }).subject.length).toBeGreaterThan(0);
     }
+  });
+
+  it('escapes owner-supplied venue names and admin reasons in HTML', () => {
+    const mail = renderMail({ to: 'a@b.bt', template: 'venue-rejected', venueName: '<img src=x onerror=alert(1)>', reason: '<b>blurry</b>' });
+    expect(mail.html).not.toContain('<img');
+    expect(mail.html).not.toContain('<b>');
+    expect(mail.text).toContain('Reason: <b>blurry</b>');
+    expect(mail.html).not.toContain('did not request this');
   });
 });
 

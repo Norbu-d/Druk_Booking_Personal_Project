@@ -24,6 +24,8 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - support_tickets: user_id, booking_id, payment_id, status, subject, body, assigned_to
 - notification_preferences: user_id, type, enabled
 - venues additions: country, timezone (IANA), currency; payments/bookings carry currency
+- venues review: status pending|approved|rejected|suspended, submitted_at (null = draft), rejection_reason, approved_at, commission_rate_bps
+- venue_documents: venue_id, kind (business_license|owner_id|photo), s3_key (random, unique), content_type (sniffed), size_bytes
 
 ## DB-level rules (hand-written SQL in migrations)
 - Unique active booking per seat: unique(seat_id) on booking_seats where booking is confirmed/pending.

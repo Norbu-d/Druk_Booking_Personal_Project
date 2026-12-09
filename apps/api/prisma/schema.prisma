@@ -238,7 +238,9 @@ model Venue {
   phone             String      @db.VarChar(20)
   email             String      @db.VarChar(254)
   coverImageUrl     String?     @map("cover_image_url")
+  /// PENDING with submittedAt null = draft (owner still editing); set when the owner submits for review.
   status            VenueStatus @default(PENDING)
+  submittedAt       DateTime?   @map("submitted_at") @db.Timestamptz(3)
   rejectionReason   String?     @map("rejection_reason")
   /// Platform commission in basis points (800 = 8%).
   commissionRateBps Int         @default(800) @map("commission_rate_bps")

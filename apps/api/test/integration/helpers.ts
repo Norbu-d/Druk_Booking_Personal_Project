@@ -5,6 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
 import { MailService } from '../../src/modules/mail/mail.service';
+import { PrismaService } from '../../src/prisma/prisma.service';
 
 export const PASSWORD = 'correct-horse-battery';
 
@@ -27,4 +28,23 @@ export async function signUp(app: NestExpressApplication, email: string, passwor
   await http().post('/api/v1/auth/verify-email').send({ token }).expect(204);
   const res = await http().post('/api/v1/auth/login').send({ email, password }).expect(200);
   return authTokensSchema.parse(res.body);
+}
+
+/** A SUPER_ADMIN account (promoted directly in the DB, as the seed script will do), signed in. */
+export async function signUpSuperAdmin(app: NestExpressApplication, email: string): Promise<AuthTokens> {
+  await signUp(app, email);
+  await app.get(PrismaService).user.updateMany({ where: { email }, data: { role: 'SUPER_ADMIN' } });
+  const res = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: PASSWORD }).expect(200);
+  return authTokensSchema.parse(res.body);
+}
+
+/** Rotates the refresh token: picks up role and venueId changes. */
+export async function refresh(app: NestExpressApplication, tokens: AuthTokens): Promise<AuthTokens> {
+  const res = await request(app.getHttpServer()).post('/api/v1/auth/refresh').send({ refreshToken: tokens.refreshToken }).expect(200);
+  return authTokensSchema.parse(res.body);
+}
+
+/** Reads (without verifying) the access token's claims. */
+export function claims(accessToken: string): { sub: string; role: string; vid: string | null } {
+  return JSON.parse(Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString('utf8'));
 }

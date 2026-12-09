@@ -44,3 +44,9 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - PROPOSED booking_seats.is_active + partial unique index over a cross-table rule: one live booking per seat enforced by Postgres.
 - PROPOSED venue status REJECTED (with reason) and commission in basis points (800 = 8%).
 - DECIDED mobile UI: dark theme with amber accent, rounded glass cards, pill buttons and floating pill tab bar (details in docs/phases/phase-5-launch-verticals.md), set by the developer 2026-12-09.
+- DECIDED venue draft = PENDING with submitted_at null, then an explicit submit, over a DRAFT enum value: Postgres cannot use a new enum value in the migration that adds it.
+- DECIDED the venue owner stays USER until approval and manages the registration at /venues/mine (looked up by JWT user); approval sets role VENUE_ADMIN, effective at the next token refresh.
+- DECIDED documents upload straight to an S3-compatible private bucket via presigned PUT (type and size signed), then a confirm step that checks size and magic bytes, over proxying files through the API.
+- DECIDED storage is optional config (503 STORAGE_UNAVAILABLE when S3_BUCKET is unset) so dev and staging run without paid storage until funding.
+- DECIDED withdrawing a venue is a hard delete, only if never approved (no bookings can exist); approved venues close through support.
+- DECIDED suspension keeps the VENUE_ADMIN role; venue-admin routes must check the venue is APPROVED.

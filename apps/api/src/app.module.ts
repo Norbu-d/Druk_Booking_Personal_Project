@@ -15,11 +15,14 @@ import { type Env, validateEnv } from './config/env.schema';
 import { loggerConfig } from './config/logger.config';
 import { HealthModule } from './health/health.module';
 import { JobsModule } from './jobs/jobs.module';
+import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MailModule } from './modules/mail/mail.module';
 import { UsersModule } from './modules/users/users.module';
+import { VenuesModule } from './modules/venues/venues.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { REDIS, RedisModule } from './redis/redis.module';
+import { StorageModule } from './storage/storage.module';
 
 @Module({
   imports: [
@@ -47,9 +50,12 @@ import { REDIS, RedisModule } from './redis/redis.module';
     }),
     JobsModule.register(),
     MailModule,
+    StorageModule,
+    AuditModule,
     HealthModule,
     AuthModule,
     UsersModule,
+    VenuesModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

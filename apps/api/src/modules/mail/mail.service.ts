@@ -5,10 +5,24 @@ import type { Queue } from 'bullmq';
 import type { Env } from '../../config/env.schema';
 import { QUEUE } from '../../jobs/queues';
 
+export type MailTemplate =
+  | 'verify-email'
+  | 'reset-password'
+  | 'account-exists'
+  | 'venue-submitted'
+  | 'venue-approved'
+  | 'venue-rejected'
+  | 'venue-suspended'
+  | 'venue-reinstated';
+
 export interface OutgoingMail {
   to: string;
-  template: 'verify-email' | 'reset-password' | 'account-exists';
+  template: MailTemplate;
   link?: string;
+  /** Venue mails: the venue's name (owner-supplied text, escaped when rendered). */
+  venueName?: string;
+  /** venue-rejected / venue-suspended: the super admin's reason. */
+  reason?: string;
 }
 
 /** p***@example.bt: logs must never contain full emails. */

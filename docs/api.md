@@ -10,7 +10,8 @@
 ## Endpoints
 - Auth: POST register, login, logout, refresh, verify-email, forgot-password, reset-password
 - Users: GET/PATCH/DELETE /users/me; GET /users/me/bookings, /users/me/notifications; PATCH /users/me/notifications/read; POST /users/me/push-token (new)
-- Venues: POST /venues; GET /venues, /venues/:id, /venues/:id/schedules, /venues/type/:type; PATCH /venues/:id
+- Venues: POST /venues (USER registers a draft); GET /venues (?type=&city=, approved only), /venues/:id, /venues/:id/schedules; PATCH /venues/:id (own VENUE_ADMIN or SUPER_ADMIN: contact details)
+- My venue (owner, found by JWT user): GET/PATCH/DELETE /venues/mine; POST /venues/mine/submit; POST /venues/mine/documents/upload-url, /venues/mine/documents; DELETE /venues/mine/documents/:documentId
 - Schedules: POST /schedules; GET /schedules/:id, /schedules/:id/seats; PATCH/DELETE /schedules/:id
 - Events: POST /events; GET /events (ACTIVE only, cursor); GET/PATCH /events/:id; DELETE /events/:id (soft cancel)
 - Bookings: POST /bookings; POST /bookings/:id/confirm, /cancel; GET /bookings/:id, /bookings/:id/qr
@@ -18,6 +19,6 @@
 - Payments: POST /payments/initiate, /payments/verify, /payments/webhook; GET /payments/:id
 - Reviews (new): POST /reviews; GET /venues/:id/reviews; POST /reviews/:id/reply (venue admin)
 - Support (new): POST /support/tickets; GET /support/tickets/:id
-- Super admin: GET /admin/venues/pending; PATCH /admin/venues/:id/approve, /suspend; GET /admin/bookings, /revenue, /users; PATCH /admin/users/:id/ban; POST /admin/featured
+- Super admin: GET /admin/venues (?status=, default the PENDING review queue), /admin/venues/:id, /admin/venues/:id/documents/:documentId/url; PATCH /admin/venues/:id/approve, /reject, /suspend, /reinstate; GET /admin/bookings, /revenue, /users; PATCH /admin/users/:id/ban; POST /admin/featured
 - Venue admin: GET /venue-admin/dashboard, /bookings, /revenue; POST /venue-admin/schedules; PATCH /venue-admin/seats/bulk
 - Ops: GET /health (200, no auth, no secrets)

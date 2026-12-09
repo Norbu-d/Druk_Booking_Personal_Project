@@ -22,15 +22,28 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/api/src/jobs/ -> BullMQ (own Redis connection), mail queue (3 attempts, exponential backoff, failed jobs kept), MailProcessor -> Resend HTTP API with idempotency key; templates (text + escaped HTML); not registered under test
 - apps/admin/src/pages/ -> public /verify-email (confirm on click) and /reset-password pages; token stripped from the URL on load
 - Railway env: APP_LINK_BASE_URL now the Vercel admin URL (email links are web pages, not drukbooking://)
+- apps/api/prisma/migrations/*_venue_submitted_at -> venues.submitted_at (PENDING + null = draft, set on submit)
+- packages/shared/src/venues.ts, pagination.ts -> venue enums and schemas, upload limits (jpg/png/webp, 5 MB, 12 docs), cursor page schema; venue/document/storage error codes
+- apps/api/src/storage/ -> StorageService: S3-compatible presigned PUT (type + size signed) and GET, in-memory under test, disabled (503) when S3_BUCKET unset; image magic-byte sniffing
+- apps/api/src/modules/audit/ -> AuditService, writes audit_logs inside the caller's transaction
+- apps/api/src/modules/venues/ -> owner: register draft, GET/PATCH/DELETE /venues/mine, submit (needs license + owner ID, emails super admins); documents upload-url, confirm (key scoped to venue, size, magic bytes), delete
+- apps/api/src/modules/venues/ -> public GET /venues (approved, type/city filter, cursor) and /venues/:id; PATCH /venues/:id (VenueScoped contact details)
+- apps/api/src/modules/venues/ -> super admin: review queue, detail, audited document view link; approve (owner -> VENUE_ADMIN), reject, suspend, reinstate as conditional updates + audit + owner email
+- apps/api/src/jobs/mail/templates.ts -> venue-submitted/approved/rejected/suspended/reinstated (escaped, no auth footer)
+- apps/api/test/integration/venues.int.spec.ts -> 10 tests incl. venue-isolation 403 and mass-assignment; 25 integration tests total, all green
 
 ## Remaining
 - [ ] Users: GET /users/me/bookings (Phase 3), notifications list/read (with Notifications module)
 - [ ] Developer: create Resend account, verify a sending domain, set RESEND_API_KEY + MAIL_FROM on Railway (until then production mail is dropped)
-- [ ] Venues module: registration, document upload (S3), pending -> approved/rejected/suspended, audit logging
-- [ ] Super admin approval endpoints + emails
+- [x] Venues module: registration, document upload (S3), pending -> approved/rejected/suspended, audit logging
+- [x] Super admin approval endpoints + emails
 - [ ] Notifications module (rows + Expo push sender, preferences)
-- [ ] Seed script (super admin, sample venues)
-- [ ] Venue-isolation 403 integration tests once venue routes exist (guard unit-tested already)
+- [ ] Seed script (super admin, sample venues): no other way to create a SUPER_ADMIN, so nobody can approve venues yet
+- [ ] Developer: S3-compatible private bucket for staging (S3_* vars on Railway + CORS PUT/GET from the admin origin); until then uploads answer 503 and venues cannot be submitted
+- [ ] Local S3 server in docker-compose (MinIO images left Docker Hub; RustFS 1.0.7 is a candidate) + one test against real S3 signing
+- [ ] Public venue cover photos (registration documents are private, never public)
+- [ ] In-app notifications for venue decisions (with Notifications module)
+- [x] Venue-isolation 403 integration tests once venue routes exist (guard unit-tested already)
 - [ ] Swagger docs generated; OpenAPI -> packages/shared client generation wired
 - [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01 (railway config migrate, then cutover) (from Phase 1)
 - [ ] Admin web auth via httpOnly cookies + CSRF (security.md); mobile keeps Bearer. Needed by Phase 5 admin pages.
@@ -47,3 +60,9 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - userId/venueId only from JWT. Test this explicitly.
 - Rate-limit auth endpoints separately and strictly.
 - Do not return password_hash or token hashes anywhere.
+- AWS SDK v3 default checksums break presigned PUTs and non-AWS providers: keep requestChecksumCalculation WHEN_REQUIRED.
+- Presigned PUT signs Content-Length: the declared sizeBytes must equal the file size (browsers set the header themselves).
+- S3StorageService is so far tested only via the in-memory fake, never against a real bucket.
+- Integration suites share one DB: give each spec file its own email domain.
+- Venue-admin routes must check the venue is APPROVED: suspended admins keep their role and vid.
+- pnpm "unexpected virtual store" here: run pnpm install from D:/ (capital) with --config.confirmModulesPurge=false once.
