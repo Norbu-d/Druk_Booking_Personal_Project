@@ -15,10 +15,13 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/api/src/modules/mail/ -> stub MailService (dev logs link, test outbox, prod drops until Resend)
 - apps/api/test/integration/ -> Testcontainers Postgres + Redis; 9 auth flow tests; CI runs pnpm test:int
 - Railway env: JWT_ACCESS_SECRET, APP_LINK_BASE_URL set
+- Verified 2026-12-09: Railway deploy + CI green for auth commit; live auth smoke test OK
+- apps/api/src/modules/users/ -> UsersService: PATCH /users/me (409 PHONE_IN_USE), DELETE /users/me (password re-entry, soft delete, sessions + push tokens removed, blocked while managing a venue), POST /users/me/push-token (upsert, moves between accounts)
+- packages/shared/src/users.ts -> updateMe, deleteMe, pushToken schemas
+- apps/api/test/integration/helpers.ts -> createTestApp, signUp; users.int.spec.ts (6 tests, 15 integration total)
 
 ## Remaining
-- [ ] Confirm Railway deploy and CI for commit c1a9b89 (check was interrupted)
-- [ ] Users module: PATCH/DELETE /users/me (soft delete + revoke sessions), POST /users/me/push-token, notifications list/read
+- [ ] Users: GET /users/me/bookings (Phase 3), notifications list/read (with Notifications module)
 - [ ] Redis module + BullMQ queues scaffold
 - [ ] Mail via Resend behind BullMQ (until then production users cannot verify email, so cannot log in)
 - [ ] Venues module: registration, document upload (S3), pending -> approved/rejected/suspended, audit logging

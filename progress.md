@@ -16,8 +16,8 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 2 Core backend -> docs/phases/phase-2-core-backend.md
-- Last completed (2026-12-08): Phase 1 DONE. Phase 2: full schema + constraint migrations (live on Railway), auth module + guards + /users/me, Testcontainers integration tests in CI.
-- NEXT ACTION: confirm Railway deploy + CI for c1a9b89, then finish the Users module in apps/api/src/modules/users (PATCH/DELETE /users/me, push-token)
+- Last completed (2026-12-09): Users module (PATCH/DELETE /users/me, push-token) with integration tests; auth live on Railway. Mobile UI direction recorded in docs/phases/phase-5-launch-verticals.md.
+- NEXT ACTION: BullMQ queues scaffold + Resend mail transport -> apps/api/src/jobs (so production sign-up emails are delivered)
 - Blockers (developer): branch protection on main, close Dependabot PRs 5-9, Expo GitHub base directory apps/mobile. Production email not wired yet (Resend), so prod sign-up cannot verify.
 
 ## Phase map

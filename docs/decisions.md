@@ -43,3 +43,4 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - PROPOSED email must be verified before login; register/forgot/resend always return the same 202 (no account enumeration).
 - PROPOSED booking_seats.is_active + partial unique index over a cross-table rule: one live booking per seat enforced by Postgres.
 - PROPOSED venue status REJECTED (with reason) and commission in basis points (800 = 8%).
+- DECIDED mobile UI: dark theme with amber accent, rounded glass cards, pill buttons and floating pill tab bar (details in docs/phases/phase-5-launch-verticals.md), set by the developer 2026-12-09.
