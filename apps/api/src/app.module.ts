@@ -18,6 +18,7 @@ import { JobsModule } from './jobs/jobs.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MailModule } from './modules/mail/mail.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { UsersModule } from './modules/users/users.module';
 import { VenuesModule } from './modules/venues/venues.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -55,6 +56,7 @@ import { StorageModule } from './storage/storage.module';
     HealthModule,
     AuthModule,
     UsersModule,
+    NotificationsModule,
     VenuesModule,
   ],
   providers: [

@@ -50,3 +50,5 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - DECIDED storage is optional config (503 STORAGE_UNAVAILABLE when S3_BUCKET is unset) so dev and staging run without paid storage until funding.
 - DECIDED withdrawing a venue is a hard delete, only if never approved (no bookings can exist); approved venues close through support.
 - DECIDED suspension keeps the VENUE_ADMIN role; venue-admin routes must check the venue is APPROVED.
+- DECIDED notification preferences cover only optional types (reminder, promotion, new venue, event tickets open); switched off means no inbox row and no push. Booking confirmed, cancellation and system always go out.
+- DECIDED one push job per notify() call, tokens read at send time, Expo HTTP API without the SDK; DeviceNotRegistered tickets delete the token. Push receipts are not polled yet.

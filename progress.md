@@ -16,8 +16,8 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 2 Core backend -> docs/phases/phase-2-core-backend.md
-- Last completed (2026-12-10): Venues module (draft -> submit -> approve/reject, suspend/reinstate, audited, emailed), optional S3 document uploads, venue-isolation tests, seed script (super admin + sample venues); deployed to Railway, 29 integration tests green.
-- NEXT ACTION: Notifications module (notification rows, list/read endpoints, Expo push sender job, preferences) -> apps/api/src/modules/notifications.
+- Last completed (2026-12-10): Notifications module (inbox, unread count, mark read, per-type preferences, Expo push queue with retries; venue decisions notify owners). Earlier today: venues module, seed, Railway IaC cutover, Resend live.
+- NEXT ACTION: Swagger docs + OpenAPI -> packages/shared generated client (apps/api/src/main.ts, packages/shared). Then the admin web cookie auth (httpOnly + CSRF), last Phase 2 items.
 - Blockers (developer): review open Dependabot PRs 1-4 and 10-14 (main ruleset: no deletion, no force push; direct pushes allowed). Finish the super admin password from the reset email. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway.
 
 ## Phase map

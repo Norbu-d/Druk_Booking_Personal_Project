@@ -33,20 +33,25 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/api/test/integration/venues.int.spec.ts -> 10 tests incl. venue-isolation 403 and mass-assignment; 25 integration tests total, all green
 - apps/api/src/scripts/seed.ts -> idempotent seed: create or promote SUPER_ADMIN (SEED_SUPER_ADMIN_*), sample approved venues (SEED_SAMPLE_DATA, refused in production); compiled into dist so it runs on Railway via railway ssh; 4 integration tests (29 total)
 - .railway/railway.ts -> Railway service config as code (partial druk-api, variables unmanaged); railway.json removed after cutover
+- packages/shared/src/notifications.ts -> notification types, configurable subset, inbox/mark-read/preferences schemas
+- apps/api/src/modules/notifications/ -> notify() (inbox rows + push job, respects preferences, never fails the caller); inbox list/unread-count/mark-read; preferences; venue decisions notify the owner
+- apps/api/src/jobs/push/ -> push queue (3 attempts, failed jobs kept), PushProcessor (batches of 100, deletes DeviceNotRegistered tokens), ExpoPushClient (optional EXPO_ACCESS_TOKEN)
+- apps/api/test/integration/notifications.int.spec.ts -> 5 tests (34 integration total); src/jobs/push/push.spec.ts unit tests
 
 ## Remaining
-- [ ] Users: GET /users/me/bookings (Phase 3), notifications list/read (with Notifications module)
+- [ ] Users: GET /users/me/bookings (Phase 3)
 - [x] Resend account + RESEND_API_KEY (sending access) on Railway; mail verified sent 2026-12-09
 - [ ] Developer (after funding): verify a sending domain and set MAIL_FROM (until then mail reaches only the Resend account owner)
 - [x] Venues module: registration, document upload (S3), pending -> approved/rejected/suspended, audit logging
 - [x] Super admin approval endpoints + emails
-- [ ] Notifications module (rows + Expo push sender, preferences)
+- [x] Notifications module (rows + Expo push sender, preferences)
+- [ ] Push receipts: poll Expo receipts ~15 min after sending and drop DeviceNotRegistered tokens found there; rich (image) pushes
 - [x] Seed script (super admin, sample venues)
 - [x] Production SUPER_ADMIN created with the seed (random password generated in the container; owner sets theirs via forgot-password)
 - [ ] Developer: S3-compatible private bucket for staging (S3_* vars on Railway + CORS PUT/GET from the admin origin); until then uploads answer 503 and venues cannot be submitted
 - [ ] Local S3 server in docker-compose (MinIO images left Docker Hub; RustFS 1.0.7 is a candidate) + one test against real S3 signing
 - [ ] Public venue cover photos (registration documents are private, never public)
-- [ ] In-app notifications for venue decisions (with Notifications module)
+- [x] In-app notifications for venue decisions (with Notifications module)
 - [x] Venue-isolation 403 integration tests once venue routes exist (guard unit-tested already)
 - [ ] Swagger docs generated; OpenAPI -> packages/shared client generation wired
 - [x] Migrate railway.json to .railway/railway.ts before 2027-01-01 (from Phase 1)
@@ -74,3 +79,4 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - Railway config changes reach the platform only via railway config plan/apply, not on git push. The IaC partial name must match [a-zA-Z0-9._-]+.
 - Run one-off commands in the container with railway ssh; send them base64-encoded from PowerShell or the quoting breaks.
 - Setting Railway variables from PowerShell 5.1: pipe to --stdin adds an invisible BOM (key fails re_ check); pass --set NAME=value instead.
+- nestjs-zod createZodDto cannot take a z.union: use one object with optional fields + refine.

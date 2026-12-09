@@ -41,6 +41,8 @@ export const envSchema = z.object({
   RESEND_API_KEY: optional(z.string().startsWith('re_', 'RESEND_API_KEY must start with re_')),
   /** Sender. Resend's onboarding@resend.dev only delivers to the Resend account owner until a domain is verified. */
   MAIL_FROM: z.string().min(3).default('Druk Booking <onboarding@resend.dev>'),
+  /** Expo push access token (only if enhanced push security is enabled on the Expo project). Unset is fine. */
+  EXPO_ACCESS_TOKEN: optional(z.string().min(10)),
   /**
    * S3-compatible private bucket for venue documents (AWS S3, MinIO locally, R2, B2...). Unset: upload endpoints
    * answer 503 STORAGE_UNAVAILABLE. Clients upload straight to the bucket with presigned URLs; the API never proxies files.

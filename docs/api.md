@@ -9,7 +9,8 @@
 
 ## Endpoints
 - Auth: POST register, login, logout, refresh, verify-email, forgot-password, reset-password
-- Users: GET/PATCH/DELETE /users/me; GET /users/me/bookings, /users/me/notifications; PATCH /users/me/notifications/read; POST /users/me/push-token (new)
+- Users: GET/PATCH/DELETE /users/me; GET /users/me/bookings; POST /users/me/push-token (new)
+- Notifications: GET /users/me/notifications (?unreadOnly=, cursor), /users/me/notifications/unread-count; PATCH /users/me/notifications/read ({ids} or {all:true}); GET/PATCH /users/me/notification-preferences
 - Venues: POST /venues (USER registers a draft); GET /venues (?type=&city=, approved only), /venues/:id, /venues/:id/schedules; PATCH /venues/:id (own VENUE_ADMIN or SUPER_ADMIN: contact details)
 - My venue (owner, found by JWT user): GET/PATCH/DELETE /venues/mine; POST /venues/mine/submit; POST /venues/mine/documents/upload-url, /venues/mine/documents; DELETE /venues/mine/documents/:documentId
 - Schedules: POST /schedules; GET /schedules/:id, /schedules/:id/seats; PATCH/DELETE /schedules/:id

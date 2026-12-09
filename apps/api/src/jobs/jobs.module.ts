@@ -4,7 +4,16 @@ import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.schema';
 import { MailProcessor } from './mail/mail.processor';
 import { ResendClient } from './mail/resend.client';
+import { ExpoPushClient } from './push/expo-push.client';
+import { PushProcessor } from './push/push.processor';
 import { QUEUE } from './queues';
+
+const RETRY_3 = {
+  attempts: 3,
+  backoff: { type: 'exponential', delay: 5_000 },
+  removeOnComplete: 1_000,
+  removeOnFail: 5_000, // kept as the dead-letter record
+} as const;
 
 /**
  * BullMQ queues and processors (run in the API process for now: modular monolith).
@@ -25,17 +34,13 @@ export class JobsModule {
             connection: { url: config.get('REDIS_URL', { infer: true }), maxRetriesPerRequest: null, family: 0 },
           }),
         }),
-        BullModule.registerQueue({
-          name: QUEUE.MAIL,
-          defaultJobOptions: {
-            attempts: 3,
-            backoff: { type: 'exponential', delay: 5_000 },
-            removeOnComplete: 1_000,
-            removeOnFail: 5_000, // kept as the dead-letter record
-          },
-        }),
+        BullModule.registerQueue(
+          { name: QUEUE.MAIL, defaultJobOptions: RETRY_3 },
+          // Product rule: pushes retry 3 times, then stay in the failed set (dead letter).
+          { name: QUEUE.PUSH, defaultJobOptions: RETRY_3 },
+        ),
       ],
-      providers: [ResendClient, MailProcessor],
+      providers: [ResendClient, MailProcessor, ExpoPushClient, PushProcessor],
       exports: [BullModule],
     };
   }
