@@ -16,9 +16,9 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 2 Core backend -> docs/phases/phase-2-core-backend.md
-- Last completed (2026-12-10): Venues module (draft -> submit -> approve/reject, suspend/reinstate, audited, emailed), S3-compatible document uploads (optional, 503 when unset), venue-isolation 403 tests; 25 integration tests green.
-- NEXT ACTION: Seed script (SUPER_ADMIN from env vars, sample approved venues) -> apps/api/prisma/seed.ts; without it nobody can approve venues.
-- Blockers (developer): branch protection on main, close Dependabot PRs 5-9, Expo GitHub base directory apps/mobile. Replace the exposed Resend key with a sending-access key on Railway. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway.
+- Last completed (2026-12-10): Venues module (draft -> submit -> approve/reject, suspend/reinstate, audited, emailed), optional S3 document uploads, venue-isolation tests, seed script (super admin + sample venues); deployed to Railway, 29 integration tests green.
+- NEXT ACTION: Notifications module (notification rows, list/read endpoints, Expo push sender job, preferences) -> apps/api/src/modules/notifications. Railway config migrate is due before 2027-01-01 (phase 2 Remaining).
+- Blockers (developer): branch protection on main, close Dependabot PRs 5-9, Expo GitHub base directory apps/mobile. Replace the exposed Resend key with a sending-access key on Railway. Create the production SUPER_ADMIN with the seed via railway ssh. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway.
 
 ## Phase map
 | # | Phase | Status | Detail file | Key files |

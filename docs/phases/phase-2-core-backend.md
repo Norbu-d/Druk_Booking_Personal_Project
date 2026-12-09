@@ -31,6 +31,7 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/api/src/modules/venues/ -> super admin: review queue, detail, audited document view link; approve (owner -> VENUE_ADMIN), reject, suspend, reinstate as conditional updates + audit + owner email
 - apps/api/src/jobs/mail/templates.ts -> venue-submitted/approved/rejected/suspended/reinstated (escaped, no auth footer)
 - apps/api/test/integration/venues.int.spec.ts -> 10 tests incl. venue-isolation 403 and mass-assignment; 25 integration tests total, all green
+- apps/api/src/scripts/seed.ts -> idempotent seed: create or promote SUPER_ADMIN (SEED_SUPER_ADMIN_*), sample approved venues (SEED_SAMPLE_DATA, refused in production); compiled into dist so it runs on Railway via railway ssh; 4 integration tests (29 total)
 
 ## Remaining
 - [ ] Users: GET /users/me/bookings (Phase 3), notifications list/read (with Notifications module)
@@ -38,7 +39,8 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - [x] Venues module: registration, document upload (S3), pending -> approved/rejected/suspended, audit logging
 - [x] Super admin approval endpoints + emails
 - [ ] Notifications module (rows + Expo push sender, preferences)
-- [ ] Seed script (super admin, sample venues): no other way to create a SUPER_ADMIN, so nobody can approve venues yet
+- [x] Seed script (super admin, sample venues)
+- [ ] Developer: create the production SUPER_ADMIN with the seed (railway ssh)
 - [ ] Developer: S3-compatible private bucket for staging (S3_* vars on Railway + CORS PUT/GET from the admin origin); until then uploads answer 503 and venues cannot be submitted
 - [ ] Local S3 server in docker-compose (MinIO images left Docker Hub; RustFS 1.0.7 is a candidate) + one test against real S3 signing
 - [ ] Public venue cover photos (registration documents are private, never public)
@@ -66,3 +68,4 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - Integration suites share one DB: give each spec file its own email domain.
 - Venue-admin routes must check the venue is APPROVED: suspended admins keep their role and vid.
 - pnpm "unexpected virtual store" here: run pnpm install from D:/ (capital) with --config.confirmModulesPurge=false once.
+- Seed runs from dist (pnpm db:seed builds first); there is no tsx/ts-node in the repo.

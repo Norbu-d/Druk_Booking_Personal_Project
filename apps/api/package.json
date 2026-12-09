@@ -17,7 +17,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
-    "db:seed": "prisma db seed",
+    "db:seed": "pnpm build && node dist/scripts/seed.js",
     "test:int": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/jest-integration.json"
   },
   "dependencies": {
