@@ -52,3 +52,6 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - DECIDED suspension keeps the VENUE_ADMIN role; venue-admin routes must check the venue is APPROVED.
 - DECIDED notification preferences cover only optional types (reminder, promotion, new venue, event tickets open); switched off means no inbox row and no push. Booking confirmed, cancellation and system always go out.
 - DECIDED one push job per notify() call, tokens read at send time, Expo HTTP API without the SDK; DeviceNotRegistered tickets delete the token. Push receipts are not polled yet.
+- DECIDED every response is declared with @ZodResponse and validated by ZodSerializerInterceptor (unknown fields stripped, mismatch = logged 500) over unchecked controller returns: docs, types and runtime stay in one schema and internals cannot leak.
+- DECIDED typed client = openapi-typescript types + openapi-fetch, exported as @druk/shared/api, over a generated SDK class: tiny, no codegen runtime; CI fails when openapi.json or schema.ts is stale.
+- DECIDED Swagger UI only outside production; the committed openapi.json is the public contract.

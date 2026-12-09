@@ -10,7 +10,8 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "test:int": "turbo run test:int"
+    "test:int": "turbo run test:int",
+    "api:generate": "pnpm --filter @druk/api openapi && pnpm --filter @druk/shared generate:api && pnpm --filter @druk/shared build"
   },
   "devDependencies": {
     "railway": "3.21.0",

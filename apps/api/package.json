@@ -18,7 +18,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "db:seed": "pnpm build && node dist/scripts/seed.js",
-    "test:int": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/jest-integration.json"
+    "test:int": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/jest-integration.json",
+    "openapi": "nest build && node dist/scripts/openapi.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1187.0",

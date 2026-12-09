@@ -6,16 +6,27 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "default": "./dist/api/index.js"
+    }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "lint": "eslint .",
-    "test": "jest"
+    "test": "jest",
+    "generate:api": "openapi-typescript openapi.json -o src/api/schema.ts"
   },
   "dependencies": {
+    "openapi-fetch": "0.17.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -24,12 +35,22 @@
     "@types/node": "22.20.7",
     "eslint": "10.16.0",
     "jest": "30.5.2",
+    "openapi-typescript": "7.13.0",
     "ts-jest": "29.4.15",
     "typescript": "6.0.3"
   },
   "jest": {
     "testEnvironment": "node",
-    "roots": ["<rootDir>/src"],
-    "transform": { "^.+[.]ts$": ["ts-jest", { "tsconfig": "tsconfig.json" }] }
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "transform": {
+      "^.+[.]ts$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.json"
+        }
+      ]
+    }
   }
 }

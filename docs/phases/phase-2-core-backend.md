@@ -37,6 +37,9 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/api/src/modules/notifications/ -> notify() (inbox rows + push job, respects preferences, never fails the caller); inbox list/unread-count/mark-read; preferences; venue decisions notify the owner
 - apps/api/src/jobs/push/ -> push queue (3 attempts, failed jobs kept), PushProcessor (batches of 100, deletes DeviceNotRegistered tokens), ExpoPushClient (optional EXPO_ACCESS_TOKEN)
 - apps/api/test/integration/notifications.int.spec.ts -> 5 tests (34 integration total); src/jobs/push/push.spec.ts unit tests
+- apps/api/src/openapi.ts, common/dto/responses.ts -> OpenAPI from controllers + shared Zod schemas; every route declares its response (@ZodResponse), errors documented as ErrorResponse, public routes security []; Swagger UI at /api/docs (not production)
+- apps/api/src/scripts/openapi.ts -> writes packages/shared/openapi.json; drift unit test + CI step (pnpm api:generate, git diff)
+- packages/shared/src/api/ -> generated schema.ts + createApiClient (openapi-fetch, bearer middleware), exported as @druk/shared/api
 
 ## Remaining
 - [ ] Users: GET /users/me/bookings (Phase 3)
@@ -53,7 +56,8 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - [ ] Public venue cover photos (registration documents are private, never public)
 - [x] In-app notifications for venue decisions (with Notifications module)
 - [x] Venue-isolation 403 integration tests once venue routes exist (guard unit-tested already)
-- [ ] Swagger docs generated; OpenAPI -> packages/shared client generation wired
+- [x] Swagger docs generated; OpenAPI -> packages/shared client generation wired
+- [ ] Mobile and admin: switch existing fetch calls to createApiClient (with Phase 5 screens)
 - [x] Migrate railway.json to .railway/railway.ts before 2027-01-01 (from Phase 1)
 - [ ] Admin web auth via httpOnly cookies + CSRF (security.md); mobile keeps Bearer. Needed by Phase 5 admin pages.
 
@@ -80,3 +84,6 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - Run one-off commands in the container with railway ssh; send them base64-encoded from PowerShell or the quoting breaks.
 - Setting Railway variables from PowerShell 5.1: pipe to --stdin adds an invisible BOM (key fails re_ check); pass --set NAME=value instead.
 - nestjs-zod createZodDto cannot take a z.union: use one object with optional fields + refine.
+- @ZodResponse without status documents a "default" response, which clients treat as the error type: always pass status.
+- Response DTO class names become OpenAPI schema names: keep them all in common/dto/responses.ts so they stay unique.
+- apps/api builds with node16 module resolution: no relative dynamic import() without .js; set env in a first side-effect import instead (scripts/openapi-env.ts).

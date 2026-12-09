@@ -1,4 +1,5 @@
 # API (prefix /api/v1, documented via Swagger from NestJS decorators)
+Docs: Swagger UI at /api/docs outside production. Contract: packages/shared/openapi.json; typed client: @druk/shared/api (regenerate with pnpm api:generate).
 
 ## Conventions
 - Errors: {statusCode, message, errorCode, requestId}. 400 validation, 401 unauthenticated, 403 wrong role/tenant, 409 conflict (SEAT_LOCKED), 429 rate limited.
