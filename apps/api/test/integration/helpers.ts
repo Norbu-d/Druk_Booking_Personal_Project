@@ -22,7 +22,7 @@ export async function signUp(app: NestExpressApplication, email: string, passwor
   const http = () => request(app.getHttpServer());
   await http().post('/api/v1/auth/register').send({ fullName: 'Test User', email, password }).expect(202);
   const mail = [...app.get(MailService).outbox].reverse().find((m) => m.to === email && m.template === 'verify-email');
-  const token = mail?.link && new URL(mail.link.replace('drukbooking://', 'https://app/')).searchParams.get('token');
+  const token = mail?.link && new URL(mail.link).searchParams.get('token');
   if (!token) throw new Error(`no verify-email mail for ${email}`);
   await http().post('/api/v1/auth/verify-email').send({ token }).expect(204);
   const res = await http().post('/api/v1/auth/login').send({ email, password }).expect(200);

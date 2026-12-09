@@ -1,0 +1,4 @@
+/** BullMQ queue names. One place so producers and processors cannot drift. */
+export const QUEUE = {
+  MAIL: 'mail',
+} as const;

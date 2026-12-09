@@ -1,5 +1,5 @@
 # Druk Booking: progress.md (router)
-Last updated: 2026-12-08. Keep under 100 lines. Details live in docs/, never duplicate them here.
+Last updated: 2026-12-09. Keep under 100 lines. Details live in docs/, never duplicate them here.
 
 Goal: One mobile app where people in Bhutan book cinema, futsal, sports, archery, event and hotel slots, run as a
 self-sustaining business before graduation (~18 months), built so it can be ported to other markets later.
@@ -16,9 +16,9 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 2 Core backend -> docs/phases/phase-2-core-backend.md
-- Last completed (2026-12-09): Users module (PATCH/DELETE /users/me, push-token) with integration tests; auth live on Railway. Mobile UI direction recorded in docs/phases/phase-5-launch-verticals.md.
-- NEXT ACTION: BullMQ queues scaffold + Resend mail transport -> apps/api/src/jobs (so production sign-up emails are delivered)
-- Blockers (developer): branch protection on main, close Dependabot PRs 5-9, Expo GitHub base directory apps/mobile. Production email not wired yet (Resend), so prod sign-up cannot verify.
+- Last completed (2026-12-09): BullMQ jobs module + Resend mail transport (apps/api/src/jobs); public verify-email / reset-password pages on the admin site; Railway APP_LINK_BASE_URL -> Vercel URL.
+- NEXT ACTION: Venues module (registration, document upload, pending -> approved/rejected/suspended, audit log) -> apps/api/src/modules/venues
+- Blockers (developer): branch protection on main, close Dependabot PRs 5-9, Expo GitHub base directory apps/mobile. Resend: RESEND_API_KEY + verified domain + MAIL_FROM needed on Railway, or prod sign-up cannot verify.
 
 ## Phase map
 | # | Phase | Status | Detail file | Key files |

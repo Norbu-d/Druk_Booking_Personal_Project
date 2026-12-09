@@ -35,8 +35,12 @@ export const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
-  /** Base for links in emails (verify, reset). The mobile app scheme by default. */
-  APP_LINK_BASE_URL: z.string().min(1).default('drukbooking://'),
+  /** Base for links in emails (verify, reset): the public web pages on the admin site, which call the API. */
+  APP_LINK_BASE_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:5173'),
+  /** Resend API key. Unset: mails are logged (development) or dropped with a warning (production). */
+  RESEND_API_KEY: optional(z.string().startsWith('re_', 'RESEND_API_KEY must start with re_')),
+  /** Sender. Resend's onboarding@resend.dev only delivers to the Resend account owner until a domain is verified. */
+  MAIL_FROM: z.string().min(3).default('Druk Booking <onboarding@resend.dev>'),
 });
 
 export type Env = z.infer<typeof envSchema>;

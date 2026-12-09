@@ -166,7 +166,7 @@ export class AuthService {
   }
 
   private link(path: string, token: string): string {
-    // drukbooking:// + verify-email -> drukbooking://verify-email; https://x.bt -> https://x.bt/verify-email
+    // https://x.bt + verify-email -> https://x.bt/verify-email (a public page on the admin site that calls the API)
     const base = this.linkBase.endsWith('/') ? this.linkBase : `${this.linkBase}/`;
     return `${base}${path}?token=${encodeURIComponent(token)}`;
   }

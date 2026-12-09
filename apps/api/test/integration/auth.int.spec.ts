@@ -18,7 +18,7 @@ describe('auth (integration: real Postgres + Redis)', () => {
   /** Pulls the token out of the newest mail of a template sent to an address. */
   const lastToken = (to: string, template: 'verify-email' | 'reset-password'): string => {
     const found = [...mail.outbox].reverse().find((m) => m.to === to && m.template === template);
-    const token = found?.link && new URL(found.link.replace('drukbooking://', 'https://app/')).searchParams.get('token');
+    const token = found?.link && new URL(found.link).searchParams.get('token');
     if (!token) throw new Error(`no ${template} mail for ${to}`);
     return token;
   };

@@ -1,6 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { Queue } from 'bullmq';
 import type { Env } from '../../config/env.schema';
+import { QUEUE } from '../../jobs/queues';
 
 export interface OutgoingMail {
   to: string;
@@ -15,19 +18,24 @@ export function maskEmail(email: string): string {
 }
 
 /**
- * Outgoing email. For now a stub transport: development logs the link (so you can verify accounts locally),
- * test keeps an in-memory outbox, production only logs that a mail was queued.
- * Replaced by Resend behind a BullMQ queue later in Phase 2.
+ * Outgoing email entry point. Never sends inline: mail is queued (BullMQ) and sent by MailProcessor via Resend,
+ * so a slow provider cannot slow down sign-up. Test: in-memory outbox. No RESEND_API_KEY: development logs the
+ * link, production drops with a warning.
  */
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly env: Env['NODE_ENV'];
+  private readonly hasTransport: boolean;
   /** Test-only: inspect sent mails in integration tests. */
   readonly outbox: OutgoingMail[] = [];
 
-  constructor(config: ConfigService<Env, true>) {
+  constructor(
+    config: ConfigService<Env, true>,
+    @Optional() @InjectQueue(QUEUE.MAIL) private readonly queue?: Queue<OutgoingMail>,
+  ) {
     this.env = config.get('NODE_ENV', { infer: true });
+    this.hasTransport = Boolean(config.get('RESEND_API_KEY', { infer: true })) && Boolean(queue);
   }
 
   async send(mail: OutgoingMail): Promise<void> {
@@ -35,10 +43,14 @@ export class MailService {
       this.outbox.push(mail);
       return;
     }
-    if (this.env === 'development') {
-      this.logger.log({ to: maskEmail(mail.to), template: mail.template, link: mail.link }, 'DEV mail (not sent)');
+    if (this.hasTransport && this.queue) {
+      await this.queue.add(mail.template, mail);
       return;
     }
-    this.logger.warn({ to: maskEmail(mail.to), template: mail.template }, 'Mail transport not configured yet; mail dropped');
+    if (this.env === 'development') {
+      this.logger.log({ to: maskEmail(mail.to), template: mail.template, link: mail.link }, 'DEV mail (no RESEND_API_KEY, not sent)');
+      return;
+    }
+    this.logger.warn({ to: maskEmail(mail.to), template: mail.template }, 'RESEND_API_KEY not set; mail dropped');
   }
 }

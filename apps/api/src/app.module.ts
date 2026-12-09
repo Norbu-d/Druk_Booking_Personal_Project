@@ -14,6 +14,7 @@ import { VenueScopeGuard } from './common/guards/venue-scope.guard';
 import { type Env, validateEnv } from './config/env.schema';
 import { loggerConfig } from './config/logger.config';
 import { HealthModule } from './health/health.module';
+import { JobsModule } from './jobs/jobs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MailModule } from './modules/mail/mail.module';
 import { UsersModule } from './modules/users/users.module';
@@ -44,6 +45,7 @@ import { REDIS, RedisModule } from './redis/redis.module';
         storage: config.get('NODE_ENV', { infer: true }) === 'test' ? undefined : new ThrottlerStorageRedisService(redis),
       }),
     }),
+    JobsModule.register(),
     MailModule,
     HealthModule,
     AuthModule,
