@@ -32,6 +32,7 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/api/src/jobs/mail/templates.ts -> venue-submitted/approved/rejected/suspended/reinstated (escaped, no auth footer)
 - apps/api/test/integration/venues.int.spec.ts -> 10 tests incl. venue-isolation 403 and mass-assignment; 25 integration tests total, all green
 - apps/api/src/scripts/seed.ts -> idempotent seed: create or promote SUPER_ADMIN (SEED_SUPER_ADMIN_*), sample approved venues (SEED_SAMPLE_DATA, refused in production); compiled into dist so it runs on Railway via railway ssh; 4 integration tests (29 total)
+- .railway/railway.ts -> Railway service config as code (partial druk-api, variables unmanaged); railway.json removed after cutover
 
 ## Remaining
 - [ ] Users: GET /users/me/bookings (Phase 3), notifications list/read (with Notifications module)
@@ -40,14 +41,14 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - [x] Super admin approval endpoints + emails
 - [ ] Notifications module (rows + Expo push sender, preferences)
 - [x] Seed script (super admin, sample venues)
-- [ ] Developer: create the production SUPER_ADMIN with the seed (railway ssh)
+- [x] Production SUPER_ADMIN created with the seed (random password generated in the container; owner sets theirs via forgot-password)
 - [ ] Developer: S3-compatible private bucket for staging (S3_* vars on Railway + CORS PUT/GET from the admin origin); until then uploads answer 503 and venues cannot be submitted
 - [ ] Local S3 server in docker-compose (MinIO images left Docker Hub; RustFS 1.0.7 is a candidate) + one test against real S3 signing
 - [ ] Public venue cover photos (registration documents are private, never public)
 - [ ] In-app notifications for venue decisions (with Notifications module)
 - [x] Venue-isolation 403 integration tests once venue routes exist (guard unit-tested already)
 - [ ] Swagger docs generated; OpenAPI -> packages/shared client generation wired
-- [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01: file written and committed (variables unmanaged, railway SDK pinned at root); developer still runs cutover, then deletes railway.json and pushes, then railway config plan/apply (from Phase 1)
+- [x] Migrate railway.json to .railway/railway.ts before 2027-01-01 (from Phase 1)
 - [ ] Admin web auth via httpOnly cookies + CSRF (security.md); mobile keeps Bearer. Needed by Phase 5 admin pages.
 
 ## Gotchas
@@ -69,3 +70,5 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - Venue-admin routes must check the venue is APPROVED: suspended admins keep their role and vid.
 - pnpm "unexpected virtual store" here: run pnpm install from D:/ (capital) with --config.confirmModulesPurge=false once.
 - Seed runs from dist (pnpm db:seed builds first); there is no tsx/ts-node in the repo.
+- Railway config changes reach the platform only via railway config plan/apply, not on git push. The IaC partial name must match [a-zA-Z0-9._-]+.
+- Run one-off commands in the container with railway ssh; send them base64-encoded from PowerShell or the quoting breaks.
