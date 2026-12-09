@@ -87,3 +87,4 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - @ZodResponse without status documents a "default" response, which clients treat as the error type: always pass status.
 - Response DTO class names become OpenAPI schema names: keep them all in common/dto/responses.ts so they stay unique.
 - apps/api builds with node16 module resolution: no relative dynamic import() without .js; set env in a first side-effect import instead (scripts/openapi-env.ts).
+- After editing versions in any package.json, run pnpm install: CI and the Railway image use --frozen-lockfile and fail on a stale lockfile.
