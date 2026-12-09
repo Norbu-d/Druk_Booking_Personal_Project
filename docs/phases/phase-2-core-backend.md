@@ -47,7 +47,7 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - [ ] In-app notifications for venue decisions (with Notifications module)
 - [x] Venue-isolation 403 integration tests once venue routes exist (guard unit-tested already)
 - [ ] Swagger docs generated; OpenAPI -> packages/shared client generation wired
-- [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01 (railway config migrate, then cutover) (from Phase 1)
+- [ ] Migrate railway.json to .railway/railway.ts before 2027-01-01: file written and committed (variables unmanaged, railway SDK pinned at root); developer still runs cutover, then deletes railway.json and pushes, then railway config plan/apply (from Phase 1)
 - [ ] Admin web auth via httpOnly cookies + CSRF (security.md); mobile keeps Bearer. Needed by Phase 5 admin pages.
 
 ## Gotchas
