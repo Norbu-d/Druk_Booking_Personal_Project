@@ -4,6 +4,7 @@ import { type AuthTokens, bookingSchema, ErrorCode, scheduleDetailSchema } from 
 import type Redis from 'ioredis';
 import request from 'supertest';
 import { BookingHoldsService } from '../../src/modules/bookings/booking-holds.service';
+import { ScheduleLifecycleService } from '../../src/modules/bookings/schedule-lifecycle.service';
 import { SeatLockService } from '../../src/modules/bookings/seat-lock.service';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { REDIS } from '../../src/redis/redis.module';
@@ -238,6 +239,35 @@ describe('booking engine (integration)', () => {
       expect(ok.body.status).toBe('CANCELLED');
       const late = await hold(customers[6]!, empty.id, [show(empty, 'A1')]).expect(404);
       expect(late.body.errorCode).toBe(ErrorCode.SCHEDULE_NOT_FOUND);
+    });
+  });
+
+  describe('lifecycle', () => {
+    it('activates started schedules and completes ended ones with their confirmed bookings', async () => {
+      const resourceId = await hall('Hall L1');
+      const ended = await showtime(resourceId);
+      const running = await showtime(resourceId);
+      const cancelled = await showtime(resourceId);
+      const held = await hold(customers[7]!, ended.id, [show(ended, 'A1')]).expect(201);
+      await http().post(`/api/v1/bookings/${held.body.id}/confirm`).set(bearer(customers[7]!)).set(key()).expect(200);
+      await http().post(`/api/v1/venues/${admin.venueId}/schedules/${cancelled.id}/cancel`).set(bearer(admin.tokens)).expect(200);
+
+      const ago = (h: number) => new Date(Date.now() - h * HOUR);
+      await prisma.schedule.update({ where: { id: ended.id }, data: { startTime: ago(30), endTime: ago(28) } });
+      await prisma.schedule.update({ where: { id: running.id }, data: { startTime: ago(1), endTime: new Date(Date.now() + HOUR) } });
+      await prisma.schedule.update({ where: { id: cancelled.id }, data: { startTime: ago(20), endTime: ago(18) } });
+
+      await app.get(ScheduleLifecycleService).advance();
+      const status = async (id: string) => (await prisma.schedule.findUniqueOrThrow({ where: { id } })).status;
+      expect(await status(ended.id)).toBe('COMPLETED');
+      expect(await status(running.id)).toBe('ACTIVE');
+      expect(await status(cancelled.id)).toBe('CANCELLED');
+      const booking = await http().get(`/api/v1/bookings/${held.body.id}`).set(bearer(customers[7]!)).expect(200);
+      expect(booking.body).toMatchObject({ bookingStatus: 'COMPLETED' });
+      expect(booking.body.qrToken).toMatch(/^v1\./); // still shown in history
+
+      const again = await app.get(ScheduleLifecycleService).advance();
+      expect(again.bookingsCompleted).toBe(0); // idempotent
     });
   });
 

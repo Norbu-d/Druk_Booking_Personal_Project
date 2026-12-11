@@ -15,9 +15,9 @@ self-sustaining business before graduation (~18 months), built so it can be port
 - Quality: Jest, Testcontainers, k6, Maestro, Playwright, Sentry, GitHub Actions
 
 ## CURRENT STATE (update every session)
-- Active phase: 3 Booking engine -> docs/phases/phase-3-booking-engine.md
-- Last completed (2026-12-12): Phase 2 closed with the admin web session (httpOnly cookies + CSRF, Vercel /api proxy, admin sign-in). Phase 3 core: halls/courts, schedules and slots, Redis holds + DB guard, bookings with idempotency, expiry sweep, signed QR tickets and scanning, realtime seat sockets, k6 script, richer sample seed.
-- NEXT ACTION: Phase 3 wrap-up: COMPLETED transitions job (bookings and schedules after end time) -> apps/api/src/modules/bookings; then start Phase 4 payments (docs/phases/phase-4-payments.md).
+- Active phase: 4 Payments and subscriptions -> docs/phases/phase-4-payments.md
+- Last completed (2026-12-12): Phase 2 closed with the admin web session (httpOnly cookies + CSRF, Vercel /api proxy, admin sign-in). Phase 3 core: halls/courts, schedules and slots, Redis holds + DB guard, bookings with idempotency, expiry sweep, signed QR tickets and scanning, realtime seat sockets, k6 script, richer sample seed, lifecycle job (ACTIVE/COMPLETED). Phase 3 closed.
+- NEXT ACTION: Phase 4: first Remaining item in docs/phases/phase-4-payments.md (PaymentProvider interface + mock provider replacing the MOCK_PAYMENTS confirm).
 - Blockers (developer): review open Dependabot PRs 1-4 and 10-14. Finish the super admin password from the reset email, then try the admin sign-in on Vercel. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway. MOCK_PAYMENTS is off on Railway, so bookings cannot be confirmed there until Phase 4 (set it to true only while no real users exist).
 
 ## Phase map
@@ -26,8 +26,8 @@ self-sustaining business before graduation (~18 months), built so it can be port
 | 0 | Validation and business setup | IN PROGRESS | docs/phases/phase-0-validation.md | docs/business.md |
 | 1 | Foundation (monorepo, CI, health) | DONE | docs/phases/phase-1-foundation.md | turbo.json, docker-compose.yml, .github/workflows/ci.yml |
 | 2 | Core backend (auth, venues, schema) | DONE | docs/phases/phase-2-core-backend.md | apps/api/prisma/schema.prisma, apps/api/src/modules/auth |
-| 3 | Booking engine (seats, slots, locks, QR) | IN PROGRESS | docs/phases/phase-3-booking-engine.md | apps/api/src/modules/bookings |
-| 4 | Payments and subscriptions | TODO | docs/phases/phase-4-payments.md | apps/api/src/modules/payments |
+| 3 | Booking engine (seats, slots, locks, QR) | DONE | docs/phases/phase-3-booking-engine.md | apps/api/src/modules/bookings |
+| 4 | Payments and subscriptions | IN PROGRESS | docs/phases/phase-4-payments.md | apps/api/src/modules/payments |
 | 5 | Launch verticals UI (cinema + futsal) | TODO | docs/phases/phase-5-launch-verticals.md | apps/mobile/app, apps/admin/src/pages |
 | 6 | Sports expansion (football, basketball) | TODO | docs/phases/phase-6-sports.md | apps/api/src/modules/schedules |
 | 7 | Archery and events | TODO | docs/phases/phase-7-archery-events.md | apps/api/src/modules/events, apps/api/src/jobs |

@@ -1,5 +1,5 @@
 # Phase 3: Booking engine (cinema seats and futsal slots)
-Status: IN PROGRESS
+Status: DONE (2026-12-12); open follow-ups below belong to Phase 4/5 or are developer tasks
 Goal: Race-safe seat/slot booking with signed QR tickets and real-time seat maps. Backend only; UI is Phase 5.
 
 ## Done
@@ -18,12 +18,12 @@ Goal: Race-safe seat/slot booking with signed QR tickets and real-time seat maps
 - packages/shared/src/bookings.ts SEAT_SOCKET, seatUpdateSchema -> the socket contract for mobile
 - apps/api/src/scripts/seed.ts -> sample data now also: Hall 1 (58 seats, VIP row) with 3 showtimes, Court 1 with 32 hourly slots, customer1..20@sample.invalid
 - apps/api/test/load/seat-contention.js -> k6: 20 customers, one seat, threshold exactly one winner and no 5xx (local only; k6 not installed here yet)
+- apps/api/src/modules/bookings/schedule-lifecycle.service.ts -> every 30 s with the sweep: schedules UPCOMING -> ACTIVE -> COMPLETED, CONFIRMED bookings -> COMPLETED after the end (unlocks reviews); 16 booking tests, 60 integration total
 - Railway env: QR_SIGNING_KEYS set (random, kid k1); MOCK_PAYMENTS unset (confirm answers 403 there)
 
 ## Remaining
 - [ ] Hold extension (+5 min when the payment provider is down): SeatLockService.extend exists; wire with Phase 4 payments (also move bookings.expires_at)
 - [ ] Run the k6 script once locally (install k6) and record the p95 here
-- [ ] Mark CONFIRMED bookings COMPLETED after the schedule ends (job), and schedules COMPLETED
 - [ ] Venue admin views: bookings per schedule, manual cancel with refunds (Phase 4/5)
 - [ ] Staff accounts that can scan tickets without full venue admin rights
 

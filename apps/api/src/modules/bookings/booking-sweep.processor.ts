@@ -3,18 +3,23 @@ import { Injectable, type OnApplicationBootstrap, Optional } from '@nestjs/commo
 import type { Queue } from 'bullmq';
 import { QUEUE } from '../../jobs/queues';
 import { BookingHoldsService } from './booking-holds.service';
+import { type LifecycleResult, ScheduleLifecycleService } from './schedule-lifecycle.service';
 
 export const SWEEP_EVERY_MS = 30_000;
 
-/** Runs the hold-expiry sweep every 30 s (one repeatable job, safe with several API instances). */
+/** Every 30 s: expire overdue holds, then advance schedule/booking statuses (one repeatable job, safe on several instances). */
 @Processor(QUEUE.BOOKINGS)
 export class BookingSweepProcessor extends WorkerHost {
-  constructor(private readonly holds: BookingHoldsService) {
+  constructor(
+    private readonly holds: BookingHoldsService,
+    private readonly lifecycle: ScheduleLifecycleService,
+  ) {
     super();
   }
 
-  async process(): Promise<{ expired: number }> {
-    return { expired: await this.holds.sweep() };
+  async process(): Promise<{ expired: number } & LifecycleResult> {
+    const expired = await this.holds.sweep();
+    return { expired, ...(await this.lifecycle.advance()) };
   }
 }
 
