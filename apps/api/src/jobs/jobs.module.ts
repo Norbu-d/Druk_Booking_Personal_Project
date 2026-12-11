@@ -40,6 +40,7 @@ export class JobsModule {
           { name: QUEUE.PUSH, defaultJobOptions: RETRY_3 },
           // Repeatable maintenance (hold-expiry sweep): no retries, the next run comes in 30 s anyway.
           { name: QUEUE.BOOKINGS, defaultJobOptions: { removeOnComplete: 100, removeOnFail: 1_000 } },
+          { name: QUEUE.PAYMENTS, defaultJobOptions: { removeOnComplete: 100, removeOnFail: 1_000 } },
         ),
       ],
       providers: [ResendClient, MailProcessor, ExpoPushClient, PushProcessor],

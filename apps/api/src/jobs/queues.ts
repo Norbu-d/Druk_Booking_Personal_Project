@@ -3,4 +3,5 @@ export const QUEUE = {
   MAIL: 'mail',
   PUSH: 'push',
   BOOKINGS: 'bookings',
+  PAYMENTS: 'payments',
 } as const;

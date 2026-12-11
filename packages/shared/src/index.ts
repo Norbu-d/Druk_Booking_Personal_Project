@@ -7,3 +7,4 @@ export * from './pagination';
 export * from './venues';
 export * from './notifications';
 export * from './bookings';
+export * from './payments';

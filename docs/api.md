@@ -4,7 +4,7 @@ Docs: Swagger UI at /api/docs outside production. Contract: packages/shared/open
 ## Conventions
 - Errors: {statusCode, message, errorCode, requestId}. 400 validation, 401 unauthenticated, 403 wrong role/tenant, 409 conflict (SEAT_LOCKED), 429 rate limited.
 - Lists: cursor pagination (?cursor=&limit=), default 20, max 100.
-- Idempotency-Key header (8-128 chars) required on POST /bookings, /bookings/:id/confirm, /bookings/:id/cancel, /payments/initiate. Same key + same request replays the stored answer (Idempotent-Replayed: true); same key + other request 422 IDEMPOTENCY_KEY_REUSED; still running 409; failures are not stored (retry with the same key). Kept 24 h per user and endpoint.
+- Idempotency-Key header (8-128 chars) required on POST /bookings, /bookings/:id/cancel, /payments/initiate. Same key + same request replays the stored answer (Idempotent-Replayed: true); same key + other request 422 IDEMPOTENCY_KEY_REUSED; still running 409; failures are not stored (retry with the same key). Kept 24 h per user and endpoint.
 - Rate limits: 100 req/min per user general; auth endpoints much stricter (e.g. 5 login attempts/min per IP+email).
 - ids for ownership come from the JWT, never body/params.
 
@@ -18,9 +18,9 @@ Docs: Swagger UI at /api/docs outside production. Contract: packages/shared/open
 - Halls and courts (venue admin of that venue or super admin): GET/POST /venues/:venueId/resources; PATCH/DELETE /venues/:venueId/resources/:resourceId. seatLayout rows for halls, null for courts (booked whole)
 - Schedules: GET /venues/:venueId/schedules (public, ?from=&to=&resourceId=, by start time, 31-day window); GET /schedules/:id (public, live seat map AVAILABLE/LOCKED/BOOKED); POST /venues/:venueId/schedules (one showtime), /venues/:venueId/schedules/slots (court slots for a date range, venue timezone, all or nothing), /venues/:venueId/schedules/:scheduleId/cancel (only while no seat is held or booked)
 - Events: POST /events; GET /events (ACTIVE only, cursor); GET/PATCH /events/:id; DELETE /events/:id (soft cancel)
-- Bookings: POST /bookings (hold 10 min, 409 SEAT_LOCKED = just taken); POST /bookings/:id/confirm (mock payment while MOCK_PAYMENTS, returns qrToken), /bookings/:id/cancel (PENDING only until refunds); GET /bookings/:id; GET /users/me/bookings (?status=, newest first)
+- Bookings: POST /bookings (hold 10 min, 409 SEAT_LOCKED = just taken); POST /bookings/:id/cancel (PENDING only until refunds); a booking is confirmed only by its payment (qrToken appears then); GET /bookings/:id; GET /users/me/bookings (?status=, newest first)
 - Tickets: POST /tickets/scan (VENUE_ADMIN of the ticket venue; signature, then used-once conditional update; 404 TICKET_INVALID, 409 TICKET_ALREADY_USED / TICKET_NOT_VALID_NOW)
-- Payments: POST /payments/initiate, /payments/verify, /payments/webhook; GET /payments/:id
+- Payments: POST /payments/initiate ({bookingId, method}; returns nextAction: redirect | mock | none; 503 PAYMENT_PROVIDER_UNAVAILABLE extends the hold once by 5 min); GET /payments/:id; POST /payments/:id/verify (asks the provider); POST /payments/:id/mock-complete (MOCK_PAYMENTS only); POST /payments/webhooks/:provider (public, signed raw body, duplicates acknowledged)
 - Reviews (new): POST /reviews; GET /venues/:id/reviews; POST /reviews/:id/reply (venue admin)
 - Support (new): POST /support/tickets; GET /support/tickets/:id
 - Super admin: GET /admin/venues (?status=, default the PENDING review queue), /admin/venues/:id, /admin/venues/:id/documents/:documentId/url; PATCH /admin/venues/:id/approve, /reject, /suspend, /reinstate; GET /admin/bookings, /revenue, /users; PATCH /admin/users/:id/ban; POST /admin/featured

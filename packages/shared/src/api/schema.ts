@@ -644,22 +644,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/bookings/{id}/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BookingsController_confirm"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/bookings/{id}/cancel": {
         parameters: {
             query?: never;
@@ -702,6 +686,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["TicketsController_scan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/initiate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_initiate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}/mock-complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_mockComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/webhooks/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_webhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1321,11 +1385,57 @@ export interface components {
             /** Format: date-time */
             scannedAt: string;
         };
+        InitiatePaymentDto: {
+            /** Format: uuid */
+            bookingId: string;
+            /** @enum {string} */
+            method: "MOCK" | "STRIPE" | "MBOB" | "BNB" | "PAY2GO" | "CASH";
+        };
+        PaymentDto_Output: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            bookingId: string;
+            amount: number;
+            currency: string;
+            /** @enum {string} */
+            method: "MOCK" | "STRIPE" | "MBOB" | "BNB" | "PAY2GO" | "CASH";
+            /** @enum {string} */
+            status: "PENDING" | "SUCCEEDED" | "FAILED" | "REFUNDED";
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            nextAction: {
+                /** @enum {string} */
+                type: "redirect";
+                /** Format: uri */
+                url: string;
+            } | {
+                /** @enum {string} */
+                type: "mock";
+                completePath: string;
+            } | {
+                /** @enum {string} */
+                type: "none";
+            };
+        };
+        MockCompleteDto: {
+            /**
+             * @default succeeded
+             * @enum {string}
+             */
+            outcome: "succeeded" | "failed";
+        };
+        WebhookAckDto_Output: {
+            /** @enum {boolean} */
+            received: true;
+        };
         ErrorResponseDto: {
             statusCode: number;
             message: string;
             /** @enum {string} */
-            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW";
+            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID";
             requestId: string;
             details?: {
                 path: string;
@@ -2891,39 +3001,6 @@ export interface operations {
             };
         };
     };
-    BookingsController_confirm: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Unique per attempt (8-128 chars); reuse it only to retry the same request */
-                "Idempotency-Key": string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookingDto_Output"];
-                };
-            };
-            /** @description Error: {statusCode, message, errorCode, requestId} */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
     BookingsController_cancel: {
         parameters: {
             query?: never;
@@ -3008,6 +3085,165 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketScanResultDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_initiate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per attempt (8-128 chars); reuse it only to retry the same request */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitiatePaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_mockComplete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockCompleteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookAckDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */

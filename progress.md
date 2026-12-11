@@ -16,9 +16,9 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 4 Payments and subscriptions -> docs/phases/phase-4-payments.md
-- Last completed (2026-12-12): Phase 2 closed with the admin web session (httpOnly cookies + CSRF, Vercel /api proxy, admin sign-in). Phase 3 core: halls/courts, schedules and slots, Redis holds + DB guard, bookings with idempotency, expiry sweep, signed QR tickets and scanning, realtime seat sockets, k6 script, richer sample seed, lifecycle job (ACTIVE/COMPLETED). Phase 3 closed.
-- NEXT ACTION: Phase 4: first Remaining item in docs/phases/phase-4-payments.md (PaymentProvider interface + mock provider replacing the MOCK_PAYMENTS confirm).
-- Blockers (developer): review open Dependabot PRs 1-4 and 10-14. Finish the super admin password from the reset email, then try the admin sign-in on Vercel. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway. MOCK_PAYMENTS is off on Railway, so bookings cannot be confirmed there until Phase 4 (set it to true only while no real users exist).
+- Last completed (2026-12-12): Phase 2 closed with the admin web session (httpOnly cookies + CSRF, Vercel /api proxy, admin sign-in). Phase 3 core: halls/courts, schedules and slots, Redis holds + DB guard, bookings with idempotency, expiry sweep, signed QR tickets and scanning, realtime seat sockets, k6 script, richer sample seed, lifecycle job (ACTIVE/COMPLETED). Phase 3 closed. Phase 4 started: payment pipeline (provider interface, mock provider, signed webhooks with dedup, verify, reconcile, circuit breaker, late-payment refunds).
+- NEXT ACTION: Phase 4 refund flow: venue refund rules + customer cancel of CONFIRMED bookings with policy-based refunds -> apps/api/src/modules/payments, bookings (Stripe adapter waits for a test account).
+- Blockers (developer): review open Dependabot PRs 1-4 and 10-14. Finish the super admin password from the reset email, then try the admin sign-in on Vercel. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway. MOCK_PAYMENTS is off on Railway, so no payment method is available there yet (set it to true only while no real users exist; Stripe needs a free test account).
 
 ## Phase map
 | # | Phase | Status | Detail file | Key files |

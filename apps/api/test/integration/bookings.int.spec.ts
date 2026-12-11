@@ -58,6 +58,13 @@ describe('booking engine (integration)', () => {
   const hold = (who: AuthTokens, scheduleId: string, seatIds: string[], headers = key()) =>
     http().post('/api/v1/bookings').set(bearer(who)).set(headers).send({ scheduleId, seatIds });
 
+  /** Pays with the mock provider (initiate + fake provider webhook) and returns the booking afterwards. */
+  async function pay(who: AuthTokens, bookingId: string): Promise<request.Response> {
+    const p = await http().post('/api/v1/payments/initiate').set(bearer(who)).set(key()).send({ bookingId, method: 'MOCK' }).expect(201);
+    await http().post(`/api/v1/payments/${p.body.id}/mock-complete`).set(bearer(who)).send({}).expect(200);
+    return http().get(`/api/v1/bookings/${bookingId}`).set(bearer(who)).expect(200);
+  }
+
   async function seatStates(scheduleId: string): Promise<Record<string, string>> {
     const detail = scheduleDetailSchema.parse((await http().get(`/api/v1/schedules/${scheduleId}`).expect(200)).body);
     return Object.fromEntries(detail.seats.map((s) => [s.identifier, s.state]));
@@ -177,10 +184,10 @@ describe('booking engine (integration)', () => {
       }
     });
 
-    it('confirms with the mock payment: QR ticket, payment row, BOOKED seats, notification', async () => {
+    it('confirms through a mock payment: QR ticket, payment row, BOOKED seats, notification', async () => {
       const show = await showtime(await hall('Hall C1'));
       const held = await hold(customers[2]!, show.id, [show.seats.A3!]).expect(201);
-      const res = await http().post(`/api/v1/bookings/${held.body.id}/confirm`).set(bearer(customers[2]!)).set(key()).expect(200);
+      const res = await pay(customers[2]!, held.body.id);
       const booking = bookingSchema.parse(res.body);
       expect(booking).toMatchObject({ bookingStatus: 'CONFIRMED', paymentStatus: 'SUCCEEDED', expiresAt: null });
       expect(booking.qrToken).toMatch(/^v1\./);
@@ -188,11 +195,11 @@ describe('booking engine (integration)', () => {
       expect(await seatStates(show.id)).toMatchObject({ A3: 'BOOKED' });
       expect(await prisma.notification.count({ where: { userId: customers[2]!.user.id, type: 'BOOKING_CONFIRMED' } })).toBe(1);
 
-      const again = await http().post(`/api/v1/bookings/${booking.id}/confirm`).set(bearer(customers[2]!)).set(key()).expect(409);
+      const again = await http().post('/api/v1/payments/initiate').set(bearer(customers[2]!)).set(key()).send({ bookingId: booking.id, method: 'MOCK' }).expect(409);
       expect(again.body.errorCode).toBe(ErrorCode.BOOKING_INVALID_STATE);
       await http().post(`/api/v1/bookings/${booking.id}/cancel`).set(bearer(customers[2]!)).set(key()).expect(409);
       await http().get(`/api/v1/bookings/${booking.id}`).set(bearer(customers[3]!)).expect(404);
-      await http().post(`/api/v1/bookings/${booking.id}/confirm`).set(bearer(customers[3]!)).set(key()).expect(404);
+      await http().post('/api/v1/payments/initiate').set(bearer(customers[3]!)).set(key()).send({ bookingId: booking.id, method: 'MOCK' }).expect(404);
 
       const mine = await http().get('/api/v1/users/me/bookings').set(bearer(customers[2]!)).query({ status: 'CONFIRMED' }).expect(200);
       expect(mine.body.items.map((b: { id: string }) => b.id)).toContain(booking.id);
@@ -221,7 +228,7 @@ describe('booking engine (integration)', () => {
 
       expect(await app.get(BookingHoldsService).sweep()).toBeGreaterThanOrEqual(1);
       expect((await prisma.booking.findUniqueOrThrow({ where: { id: a.body.id } })).bookingStatus).toBe('EXPIRED');
-      const late = await http().post(`/api/v1/bookings/${a.body.id}/confirm`).set(bearer(customers[0]!)).set(key()).expect(409);
+      const late = await http().post('/api/v1/payments/initiate').set(bearer(customers[0]!)).set(key()).send({ bookingId: a.body.id, method: 'MOCK' }).expect(409);
       expect(late.body.errorCode).toBe(ErrorCode.BOOKING_EXPIRED);
       expect(await seatStates(show.id)).toMatchObject({ A1: 'AVAILABLE', A2: 'LOCKED' });
       expect((await prisma.schedule.findUniqueOrThrow({ where: { id: show.id } })).availableCount).toBe(5);
@@ -249,7 +256,7 @@ describe('booking engine (integration)', () => {
       const running = await showtime(resourceId);
       const cancelled = await showtime(resourceId);
       const held = await hold(customers[7]!, ended.id, [show(ended, 'A1')]).expect(201);
-      await http().post(`/api/v1/bookings/${held.body.id}/confirm`).set(bearer(customers[7]!)).set(key()).expect(200);
+      await pay(customers[7]!, held.body.id);
       await http().post(`/api/v1/venues/${admin.venueId}/schedules/${cancelled.id}/cancel`).set(bearer(admin.tokens)).expect(200);
 
       const ago = (h: number) => new Date(Date.now() - h * HOUR);
@@ -275,7 +282,7 @@ describe('booking engine (integration)', () => {
     async function confirmedTicket(who: AuthTokens): Promise<string> {
       const s = await showtime(await hall(`Hall T${slotDay}`));
       const held = await hold(who, s.id, [s.seats.B3!]).expect(201);
-      const res = await http().post(`/api/v1/bookings/${held.body.id}/confirm`).set(bearer(who)).set(key()).expect(200);
+      const res = await pay(who, held.body.id);
       return res.body.qrToken;
     }
     const scan = (who: AuthTokens, token: string) => http().post('/api/v1/tickets/scan').set(bearer(who)).send({ token });

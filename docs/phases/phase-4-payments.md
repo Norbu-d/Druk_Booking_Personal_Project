@@ -1,25 +1,30 @@
 # Phase 4: Payments and subscriptions
-Status: TODO
+Status: IN PROGRESS
 Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, refunds, venue payouts ledger.
 
 ## Done
-- Nothing yet.
+- packages/shared/src/payments.ts -> PaymentMethod, initiate/mock-complete inputs, payment with nextAction (redirect | mock | none), webhook ack; payment error codes
+- apps/api/src/modules/payments/providers/payment-provider.ts -> PaymentProvider interface (create, fetch, refund, parseWebhook), never sees card data
+- apps/api/src/modules/payments/providers/provider-guard.ts -> 10 s timeout + circuit breaker (unit tested)
+- apps/api/src/modules/payments/providers/mock.provider.ts -> mock provider (Redis state, HMAC-signed webhooks); registered only with MOCK_PAYMENTS=true
+- apps/api/src/modules/payments/ -> initiate (Idempotency-Key, one payment row per attempt, hold +5 min once when the provider is down), get, verify, webhook (raw body signature, webhook_events dedup), settle (conditional, late money refunded), mock-complete
+- apps/api/src/modules/payments/payment-reconcile.processor.ts -> every minute: lost webhooks settled via the provider, failed late refunds retried
+- apps/api/src/modules/bookings/bookings.service.ts -> confirmPaid / announceConfirmed / extendHold; POST /bookings/:id/confirm removed (payments confirm bookings)
+- apps/api/test/integration/payments.int.spec.ts -> 9 tests: end to end, duplicate + out-of-order webhooks, forged/tampered/unknown, amount mismatch, retry after failure, late payment refund, provider down + hold extension, verify, reconcile, privacy (69 integration total)
 
 ## Remaining
-- [ ] PaymentProvider interface + mock provider (apps/api/src/modules/payments/providers/)
-- [ ] Payments module: initiate, verify, webhook, get; Idempotency-Key on initiate
-- [ ] webhook_events table: signature check, unique event id, silent ack of duplicates
-- [ ] Payment-reconcile job: confirm paid-but-unconfirmed bookings after a crash
-- [ ] Timeouts (10 s) and circuit breaker on provider calls; friendly error state
-- [ ] Stripe adapter in test mode (Connect only if commission splitting needs it; confirm entity path first, see docs/business.md)
-- [ ] Refund flow honouring each venue's refund policy
+- [ ] Stripe adapter in test mode (Connect only if commission splitting needs it; confirm entity path first, see docs/business.md). Developer: free Stripe test account and keys first
+- [ ] Refund flow honouring each venue's refund policy (venue refund rules column + customer cancel of CONFIRMED bookings + venue cancel of a schedule)
 - [ ] Venue payout ledger (weekly/monthly) and super-admin revenue queries
 - [ ] Subscription records; manual "mark paid" admin action for Nu 200/month
 - [ ] mBoB adapter when API access is granted
-- [ ] Tests: duplicate/out-of-order/forged webhooks, crash recovery, refund math, provider down
+- [ ] Payment amount mismatch: surface to super admin (now only logged)
 - [ ] Run Gate A in docs/gates.md
 
 ## Gotchas
 - Never store card data.
 - A duplicate webhook must never create a second booking or charge.
 - Test with Stripe CLI webhook replay.
+- Webhook signatures need the exact bytes: the app is created with rawBody: true (main.ts and the integration test helper).
+- BookingsModule.register() is memoized: it is imported by AppModule and PaymentsModule and must stay one instance.
+- The circuit breaker is per process: with several instances each opens on its own.

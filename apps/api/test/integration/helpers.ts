@@ -12,7 +12,7 @@ export const PASSWORD = 'correct-horse-battery';
 /** Boots the real app (all modules, guards, filters) against the Testcontainers DB and Redis. */
 export async function createTestApp(): Promise<NestExpressApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true });
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true, rawBody: true });
   configureApp(app);
   await app.init();
   return app;

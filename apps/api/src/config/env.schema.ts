@@ -67,7 +67,7 @@ export const envSchema = z.object({
       .transform((s) => s.split(',').map((p) => p.trim()).filter(Boolean))
       .pipe(z.array(z.string().regex(/^[a-z0-9]{1,8}:.{32,}$/, 'each entry is kid:secret, secret 32+ characters')).min(1)),
   ),
-  /** Lets POST /bookings/:id/confirm succeed without a payment (until Phase 4 payments). Never true for real users. */
+  /** Enables the mock payment provider (method MOCK, POST /payments/:id/mock-complete). Never true where real users pay. */
   MOCK_PAYMENTS: z.stringbool().default(false),
 }).refine((e) => e.NODE_ENV !== 'production' || e.QR_SIGNING_KEYS !== undefined, {
   path: ['QR_SIGNING_KEYS'],

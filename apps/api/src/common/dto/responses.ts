@@ -17,10 +17,12 @@ import {
   notificationSchema,
   ownVenueSchema,
   pageSchema,
+  paymentSchema,
   publicUserSchema,
   publicVenueSchema,
   unreadCountResponseSchema,
   venueDocumentSchema,
+  webhookAckSchema,
 } from '@druk/shared';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
@@ -58,6 +60,8 @@ export class ScheduleDetailDto extends createZodDto(scheduleDetailSchema) {}
 export class CreateSlotsResponseDto extends createZodDto(createSlotsResponseSchema) {}
 export class BookingDto extends createZodDto(bookingSchema) {}
 export class BookingPageDto extends createZodDto(pageSchema(bookingSchema)) {}
+export class PaymentDto extends createZodDto(paymentSchema) {}
+export class WebhookAckDto extends createZodDto(webhookAckSchema) {}
 export class TicketScanResultDto extends createZodDto(ticketScanResultSchema) {}
 
 export class ErrorResponseDto extends createZodDto(errorResponseSchema) {}

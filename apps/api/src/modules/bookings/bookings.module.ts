@@ -26,14 +26,19 @@ const providers: Provider[] = [
 /** Holds, confirmations, tickets. The sweep worker runs only where queues exist (not under test). */
 @Module({})
 export class BookingsModule {
+  private static registered?: DynamicModule;
+
+  /** Memoized: AppModule and PaymentsModule import the same instance (one set of routes, one gateway). */
   static register(): DynamicModule {
+    if (BookingsModule.registered) return BookingsModule.registered;
     const withQueue = process.env.NODE_ENV !== 'test';
-    return {
+    BookingsModule.registered = {
       module: BookingsModule,
       imports: [NotificationsModule],
       controllers: [BookingsController, MyBookingsController, TicketsController],
       providers: withQueue ? [...providers, BookingSweepProcessor] : providers,
-      exports: [BookingHoldsService, SeatEventsService],
+      exports: [BookingsService, BookingHoldsService, SeatEventsService],
     };
+    return BookingsModule.registered;
   }
 }

@@ -29,15 +29,6 @@ export class BookingsController {
     return this.bookings.get(auth.userId, id);
   }
 
-  /** Pay and confirm (mock payment until Phase 4; 403 where MOCK_PAYMENTS is off). Returns the QR ticket. */
-  @Post(':id/confirm')
-  @Idempotent()
-  @HttpCode(HttpStatus.OK)
-  @ZodResponse({ status: HttpStatus.OK, type: BookingDto })
-  confirm(@CurrentUser() auth: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<Booking> {
-    return this.bookings.confirm(auth.userId, id);
-  }
-
   /** Give up a hold before paying; the seats are free immediately. */
   @Post(':id/cancel')
   @Idempotent()

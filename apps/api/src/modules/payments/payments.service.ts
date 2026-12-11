@@ -1,0 +1,279 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ErrorCode, type InitiatePaymentInput, type Payment, type PaymentMethod, type PaymentNextAction } from '@druk/shared';
+import { AppException } from '../../common/exceptions/app.exception';
+import { PrismaService } from '../../prisma/prisma.service';
+import { BookingsService } from '../bookings/bookings.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { MockPaymentProvider } from './providers/mock.provider';
+import {
+  PAYMENT_PROVIDERS,
+  type PaymentProvider,
+  type ProviderPayment,
+  ProviderUnavailableError,
+  WebhookSignatureError,
+} from './providers/payment-provider';
+import { ProviderGuard } from './providers/provider-guard';
+
+const paymentSelect = {
+  id: true,
+  bookingId: true,
+  userId: true,
+  amount: true,
+  currency: true,
+  method: true,
+  status: true,
+  transactionRef: true,
+  paidAt: true,
+  createdAt: true,
+} as const;
+type PaymentRow = { id: string; bookingId: string; userId: string; amount: number; currency: string; method: PaymentMethod } & {
+  status: Payment['status'];
+  transactionRef: string | null;
+  paidAt: Date | null;
+  createdAt: Date;
+};
+
+const paymentNotFound = () => new AppException(404, ErrorCode.PAYMENT_NOT_FOUND, 'Payment not found');
+const unavailable = (detail: string) => new AppException(503, ErrorCode.PAYMENT_PROVIDER_UNAVAILABLE, detail);
+const RECONCILE_AFTER_MS = 60_000;
+const RECONCILE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Payments: the provider is the source of truth for "paid", the database for "booked". A payment settles from a
+ * verified webhook, from verify (customer back from the provider) or from the reconcile job, all through settle(),
+ * whose conditional updates make duplicates and out-of-order events no-ops. Money that arrives after the hold
+ * ended is refunded in full.
+ */
+@Injectable()
+export class PaymentsService {
+  private readonly logger = new Logger(PaymentsService.name);
+  private readonly guards = new Map<string, ProviderGuard>();
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly bookings: BookingsService,
+    private readonly notifications: NotificationsService,
+    @Inject(PAYMENT_PROVIDERS) private readonly providers: PaymentProvider[],
+  ) {}
+
+  /** Starts paying for a PENDING booking. Provider down: the hold gets +5 minutes once and the client retries. */
+  async initiate(userId: string, input: InitiatePaymentInput): Promise<Payment> {
+    const provider = this.providers.find((p) => p.method === input.method);
+    if (!provider) throw new AppException(400, ErrorCode.PAYMENT_METHOD_UNAVAILABLE, 'This payment method is not available');
+    const booking = await this.prisma.booking.findFirst({
+      where: { id: input.bookingId, userId, scheduleId: { not: null } },
+      select: { id: true, bookingStatus: true, expiresAt: true, totalAmount: true, currency: true, venue: { select: { name: true } }, schedule: { select: { title: true } } },
+    });
+    if (!booking) throw new AppException(404, ErrorCode.BOOKING_NOT_FOUND, 'Booking not found');
+    const holdOver = booking.bookingStatus === 'EXPIRED' || (booking.bookingStatus === 'PENDING' && (!booking.expiresAt || booking.expiresAt <= new Date()));
+    if (holdOver) throw new AppException(409, ErrorCode.BOOKING_EXPIRED, 'The hold ran out; choose your seats again');
+    if (booking.bookingStatus !== 'PENDING') throw new AppException(409, ErrorCode.BOOKING_INVALID_STATE, `The booking is ${booking.bookingStatus.toLowerCase()}`);
+
+    const payment = await this.prisma.payment.create({
+      data: { bookingId: booking.id, userId, amount: booking.totalAmount, currency: booking.currency, method: provider.method },
+      select: paymentSelect,
+    });
+    try {
+      const created = await this.guard(provider).call((signal) =>
+        provider.create(
+          { paymentId: payment.id, bookingId: booking.id, amount: payment.amount, currency: payment.currency, description: `${booking.schedule?.title ?? 'Booking'} at ${booking.venue.name}` },
+          signal,
+        ),
+      );
+      const row = await this.prisma.payment.update({ where: { id: payment.id }, data: { transactionRef: created.providerRef }, select: paymentSelect });
+      return toPayment(row, created.nextAction);
+    } catch (e) {
+      if (!(e instanceof ProviderUnavailableError)) throw e;
+      this.logger.warn({ err: e, provider: provider.name }, 'payment provider unavailable at initiate');
+      await this.prisma.payment.update({ where: { id: payment.id }, data: { status: 'FAILED' } });
+      const until = await this.bookings.extendHold(booking.id);
+      throw unavailable(
+        until
+          ? `The payment service is not responding. Your seats are held until ${until.toISOString()}; try again in 30 seconds.`
+          : 'The payment service is not responding; try again in 30 seconds.',
+      );
+    }
+  }
+
+  async get(userId: string, paymentId: string): Promise<Payment> {
+    const row = await this.prisma.payment.findFirst({ where: { id: paymentId, userId }, select: paymentSelect });
+    if (!row) throw paymentNotFound();
+    return toPayment(row, resumeAction(row));
+  }
+
+  /** The customer is back from the provider: ask the provider (never trust the client), settle, report. */
+  async verify(userId: string, paymentId: string): Promise<Payment> {
+    const row = await this.prisma.payment.findFirst({ where: { id: paymentId, userId }, select: paymentSelect });
+    if (!row) throw paymentNotFound();
+    if (row.status === 'PENDING' && row.transactionRef) {
+      const provider = this.providerFor(row.method);
+      if (provider) {
+        const ref = row.transactionRef;
+        const remote = await this.guard(provider)
+          .call((signal) => provider.fetch(ref, signal))
+          .catch((e: unknown) => {
+            throw e instanceof ProviderUnavailableError ? unavailable('The payment service is not responding; we will confirm automatically.') : e;
+          });
+        await this.settle(provider, ref, remote);
+      }
+    }
+    return this.get(userId, paymentId);
+  }
+
+  /**
+   * Provider webhook. Signature first; then (provider, event id) is recorded once: a duplicate delivery of a
+   * processed event is acknowledged without doing anything. A failure leaves it unprocessed so the retry runs it.
+   */
+  async handleWebhook(providerName: string, rawBody: Buffer | undefined, headers: Record<string, string | string[] | undefined>): Promise<void> {
+    const provider = this.providers.find((p) => p.name === providerName);
+    if (!provider) throw new AppException(404, ErrorCode.NOT_FOUND, 'Unknown payment provider');
+    if (!rawBody) throw new AppException(400, ErrorCode.WEBHOOK_INVALID, 'Empty webhook');
+    let event;
+    try {
+      event = provider.parseWebhook(rawBody, headers);
+    } catch (e) {
+      if (!(e instanceof WebhookSignatureError)) this.logger.warn({ err: e, provider: providerName }, 'unreadable webhook');
+      throw new AppException(400, ErrorCode.WEBHOOK_INVALID, 'Invalid webhook signature or body');
+    }
+    const record = await this.prisma.webhookEvent.upsert({
+      where: { provider_eventId: { provider: providerName, eventId: event.eventId } },
+      create: { provider: providerName, eventId: event.eventId, payload: JSON.parse(rawBody.toString('utf8')) },
+      update: {},
+      select: { id: true, processedAt: true },
+    });
+    if (record.processedAt) return;
+    if (event.kind !== 'other') {
+      const status = event.kind === 'payment.succeeded' ? 'succeeded' : 'failed';
+      await this.settle(provider, event.providerRef, { status, amount: event.amount, currency: event.currency });
+    }
+    await this.prisma.webhookEvent.update({ where: { id: record.id }, data: { processedAt: new Date() } });
+  }
+
+  /** Development only (mock provider): settle the payment at the fake provider, which then sends its webhook. */
+  async mockComplete(userId: string, paymentId: string, outcome: 'succeeded' | 'failed'): Promise<Payment> {
+    const mock = this.providers.find((p): p is MockPaymentProvider => p instanceof MockPaymentProvider);
+    if (!mock) throw new AppException(404, ErrorCode.NOT_FOUND, 'Not found');
+    const row = await this.prisma.payment.findFirst({ where: { id: paymentId, userId, method: 'MOCK' }, select: paymentSelect });
+    if (!row?.transactionRef) throw paymentNotFound();
+    const webhook = await mock.settle(row.transactionRef, outcome);
+    await this.handleWebhook(mock.name, webhook.rawBody, webhook.headers);
+    return this.get(userId, paymentId);
+  }
+
+  /**
+   * Safety net for lost webhooks and crashes, every minute: PENDING payments older than a minute are checked with
+   * the provider; SUCCEEDED payments whose booking never got confirmed (refund failed earlier) are refunded again.
+   */
+  async reconcile(): Promise<number> {
+    const now = Date.now();
+    const pending = await this.prisma.payment.findMany({
+      where: { status: 'PENDING', transactionRef: { not: null }, createdAt: { lte: new Date(now - RECONCILE_AFTER_MS), gte: new Date(now - RECONCILE_WINDOW_MS) } },
+      select: paymentSelect,
+      take: 100,
+    });
+    let settled = 0;
+    for (const row of pending) {
+      const provider = this.providerFor(row.method);
+      const ref = row.transactionRef;
+      if (!provider || !ref) continue;
+      try {
+        await this.settle(provider, ref, await this.guard(provider).call((signal) => provider.fetch(ref, signal)));
+        settled++;
+      } catch (e) {
+        this.logger.warn({ err: e, paymentId: row.id }, 'reconcile: provider check failed, next run retries');
+      }
+    }
+    const stranded = await this.prisma.payment.findMany({
+      where: { status: 'SUCCEEDED', booking: { bookingStatus: { notIn: ['CONFIRMED', 'COMPLETED'] } } },
+      select: paymentSelect,
+      take: 100,
+    });
+    for (const row of stranded) {
+      const provider = this.providerFor(row.method);
+      if (provider) await this.refundLate(provider, row);
+    }
+    return settled;
+  }
+
+  /** The single place a provider outcome changes our data. Every step is conditional, so repeats are harmless. */
+  private async settle(provider: PaymentProvider, providerRef: string, remote: ProviderPayment): Promise<void> {
+    const payment = await this.prisma.payment.findUnique({ where: { transactionRef: providerRef }, select: paymentSelect });
+    if (!payment || payment.method !== provider.method) {
+      this.logger.warn({ provider: provider.name, providerRef }, 'provider event for an unknown payment');
+      return;
+    }
+    if (remote.status === 'failed') {
+      await this.prisma.payment.updateMany({ where: { id: payment.id, status: 'PENDING' }, data: { status: 'FAILED' } });
+      return;
+    }
+    if (remote.status !== 'succeeded') return;
+    if (remote.amount !== payment.amount || remote.currency !== payment.currency) {
+      // Never confirm on a different amount; this needs a human (super admin) and stays visible as PENDING.
+      this.logger.error({ paymentId: payment.id, expected: payment.amount, got: remote.amount }, 'payment amount mismatch');
+      return;
+    }
+    const outcome = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.payment.updateMany({
+        where: { id: payment.id, status: { in: ['PENDING', 'FAILED'] } }, // FAILED: we gave up, the provider did not
+        data: { status: 'SUCCEEDED', paidAt: new Date() },
+      });
+      if (count === 0) return 'already-settled' as const;
+      return (await this.bookings.confirmPaid(tx, payment.bookingId)) ? ('confirmed' as const) : ('refund' as const);
+    });
+    if (outcome === 'confirmed') await this.bookings.announceConfirmed(payment.bookingId);
+    if (outcome === 'refund') await this.refundLate(provider, { ...payment, status: 'SUCCEEDED' });
+  }
+
+  /** Money for a booking we could not confirm (hold ended, or paid twice): refund it in full and tell the customer. */
+  private async refundLate(provider: PaymentProvider, payment: PaymentRow): Promise<void> {
+    const ref = payment.transactionRef;
+    if (!ref) return;
+    try {
+      await this.guard(provider).call((signal) => provider.refund(ref, payment.amount, signal));
+    } catch (e) {
+      this.logger.error({ err: e, paymentId: payment.id }, 'late-payment refund failed; reconcile retries');
+      return;
+    }
+    const { count } = await this.prisma.payment.updateMany({ where: { id: payment.id, status: 'SUCCEEDED' }, data: { status: 'REFUNDED' } });
+    if (count === 0) return;
+    await this.notifications.notify([payment.userId], {
+      type: 'CANCELLATION',
+      title: 'Payment refunded',
+      body: 'Your seats were released before the payment arrived, so we refunded it in full.',
+      data: { screen: 'booking', bookingId: payment.bookingId },
+    });
+  }
+
+  private providerFor(method: PaymentMethod): PaymentProvider | undefined {
+    return this.providers.find((p) => p.method === method);
+  }
+
+  private guard(provider: PaymentProvider): ProviderGuard {
+    let g = this.guards.get(provider.name);
+    if (!g) {
+      g = new ProviderGuard(provider.name);
+      this.guards.set(provider.name, g);
+    }
+    return g;
+  }
+}
+
+/** What a client resuming a PENDING mock payment should do; real providers resume from their own page. */
+function resumeAction(row: PaymentRow): PaymentNextAction {
+  if (row.status === 'PENDING' && row.method === 'MOCK') return { type: 'mock', completePath: `/api/v1/payments/${row.id}/mock-complete` };
+  return { type: 'none' };
+}
+
+function toPayment(row: PaymentRow, nextAction: PaymentNextAction): Payment {
+  return {
+    id: row.id,
+    bookingId: row.bookingId,
+    amount: row.amount,
+    currency: row.currency,
+    method: row.method,
+    status: row.status,
+    paidAt: row.paidAt ? row.paidAt.toISOString() : null,
+    createdAt: row.createdAt.toISOString(),
+    nextAction,
+  };
+}

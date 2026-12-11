@@ -23,6 +23,7 @@ import { UsersModule } from './modules/users/users.module';
 import { VenuesModule } from './modules/venues/venues.module';
 import { SchedulesModule } from './modules/schedules/schedules.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { REDIS, RedisModule } from './redis/redis.module';
 import { StorageModule } from './storage/storage.module';
@@ -62,6 +63,7 @@ import { StorageModule } from './storage/storage.module';
     VenuesModule,
     SchedulesModule,
     BookingsModule.register(),
+    PaymentsModule.register(),
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

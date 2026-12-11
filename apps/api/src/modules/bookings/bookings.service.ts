@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import {
   type Booking,
   type CreateBookingInput,
   ErrorCode,
+  HOLD_EXTENSION_MINUTES,
   type ListMyBookingsQuery,
   type Page,
   SEAT_LOCK_MINUTES,
@@ -15,7 +15,7 @@ import { isUniqueViolation } from '../../common/db-errors';
 import { AppException } from '../../common/exceptions/app.exception';
 import { pageTake, toPage } from '../../common/pagination';
 import { uuidv7 } from '../../common/uuid7';
-import type { Env } from '../../config/env.schema';
+import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { compareSeats } from '../schedules/schedule.mapper';
@@ -35,8 +35,6 @@ const ticketInvalid = () => new AppException(404, ErrorCode.TICKET_INVALID, 'Not
 
 @Injectable()
 export class BookingsService {
-  private readonly mockPayments: boolean;
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly locks: SeatLockService,
@@ -44,10 +42,7 @@ export class BookingsService {
     private readonly events: SeatEventsService,
     private readonly signer: TicketSignerService,
     private readonly notifications: NotificationsService,
-    config: ConfigService<Env, true>,
-  ) {
-    this.mockPayments = config.get('MOCK_PAYMENTS', { infer: true });
-  }
+  ) {}
 
   /**
    * Holds seats for SEAT_LOCK_MINUTES as a PENDING booking. Redis lock first (cheap rejection under contention),
@@ -113,43 +108,55 @@ export class BookingsService {
   }
 
   /**
-   * Completes a hold. Until Phase 4 this is the mock payment (MOCK_PAYMENTS); the payment webhook will call the
-   * same transition. Conditional UPDATE: only a PENDING booking whose hold has not run out can be confirmed.
+   * Inside the payment transaction: PENDING -> CONFIRMED with a fresh QR token. Also confirms a hold whose time ran
+   * out but was not swept yet (its seats are still reserved in the DB). False when the hold already ended: the
+   * caller refunds.
    */
-  async confirm(userId: string, bookingId: string): Promise<Booking> {
-    if (!this.mockPayments) throw new AppException(403, ErrorCode.FORBIDDEN, 'Online payment is not available yet');
-    const now = new Date();
-    const qrToken = this.signer.sign(bookingId);
-    const confirmed = await this.prisma.$transaction(async (tx) => {
-      const { count } = await tx.booking.updateMany({
-        where: { id: bookingId, userId, bookingStatus: 'PENDING', expiresAt: { gt: now } },
-        data: { bookingStatus: 'CONFIRMED', paymentStatus: 'SUCCEEDED', qrToken },
-      });
-      if (count === 0) return null;
-      const b = await tx.booking.findUniqueOrThrow({ where: { id: bookingId }, select: { totalAmount: true, currency: true } });
-      await tx.payment.create({ data: { bookingId, userId, amount: b.totalAmount, currency: b.currency, method: 'MOCK', status: 'SUCCEEDED', paidAt: now } });
-      return true;
+  async confirmPaid(tx: Prisma.TransactionClient, bookingId: string): Promise<boolean> {
+    const { count } = await tx.booking.updateMany({
+      where: { id: bookingId, bookingStatus: 'PENDING' },
+      data: { bookingStatus: 'CONFIRMED', paymentStatus: 'SUCCEEDED', qrToken: this.signer.sign(bookingId) },
     });
+    return count === 1;
+  }
 
-    const booking = await this.get(userId, bookingId);
-    if (!confirmed) {
-      const overdue = booking.bookingStatus === 'EXPIRED' || (booking.bookingStatus === 'PENDING' && booking.expiresAt !== null && new Date(booking.expiresAt) <= now);
-      if (overdue) throw new AppException(409, ErrorCode.BOOKING_EXPIRED, 'The hold ran out; choose your seats again');
-      throw new AppException(409, ErrorCode.BOOKING_INVALID_STATE, `The booking is ${booking.bookingStatus.toLowerCase()}`);
-    }
+  /** After commit: free the Redis locks, paint the seats BOOKED, tell the customer. */
+  async announceConfirmed(bookingId: string): Promise<void> {
+    const owner = await this.prisma.booking.findUniqueOrThrow({ where: { id: bookingId }, select: { userId: true } });
+    const booking = await this.get(owner.userId, bookingId);
     const seatIds = booking.seats.map((s) => s.seatId);
     await this.locks.release(seatIds, bookingId);
     await this.events.publish(booking.scheduleId, seatIds.map((seatId) => ({ seatId, state: SeatState.BOOKED })));
-    await this.notifications.notify([userId], {
+    await this.notifications.notify([owner.userId], {
       type: 'BOOKING_CONFIRMED',
       title: 'Booking confirmed',
       body: `${booking.title} at ${booking.venueName}: ${booking.seats.map((s) => s.identifier).join(', ')}`,
       data: { screen: 'booking', bookingId },
     });
-    return booking;
   }
 
-  /** Cancels a hold (PENDING). Paid bookings are cancelled with refunds in Phase 4. */
+  /**
+   * Gives a PENDING hold HOLD_EXTENSION_MINUTES more, once (product rule: the payment provider is down).
+   * Compare-and-set on expires_at, so concurrent calls extend at most once. Returns the new expiry or null.
+   */
+  async extendHold(bookingId: string): Promise<Date | null> {
+    const b = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      select: { bookingStatus: true, expiresAt: true, createdAt: true, seats: { where: { isActive: true }, select: { seatId: true } } },
+    });
+    const now = Date.now();
+    if (!b || b.bookingStatus !== 'PENDING' || !b.expiresAt || b.expiresAt.getTime() <= now) return null;
+    if (b.expiresAt.getTime() > b.createdAt.getTime() + LOCK_MS + 60_000) return null; // already extended
+    const expiresAt = new Date(b.expiresAt.getTime() + HOLD_EXTENSION_MINUTES * 60_000);
+    const { count } = await this.prisma.booking.updateMany({
+      where: { id: bookingId, bookingStatus: 'PENDING', expiresAt: b.expiresAt },
+      data: { expiresAt },
+    });
+    if (count === 0) return null;
+    await this.locks.extend(b.seats.map((s) => s.seatId), bookingId, expiresAt.getTime() - now);
+    return expiresAt;
+  }
+  /** Cancels a hold (PENDING). Paid bookings are cancelled through refunds. */
   async cancel(userId: string, bookingId: string): Promise<Booking> {
     const owned = await this.prisma.booking.findFirst({ where: { id: bookingId, userId }, select: { id: true } });
     if (!owned) throw bookingNotFound();
