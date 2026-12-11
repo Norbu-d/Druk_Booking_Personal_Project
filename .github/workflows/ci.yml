@@ -16,7 +16,19 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       # Integration tests: real Postgres + Redis via Testcontainers (Docker is available on ubuntu runners)
-      - run: pnpm test:int
+      - name: Integration tests
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm test:int 2>&1 | tee test-int.log
+      # Logs need a GitHub login; annotations are public, so a failure stays diagnosable (no secrets in this output)
+      - name: Annotate integration failure
+        if: failure()
+        shell: bash
+        run: |
+          [ -f test-int.log ] || exit 0
+          sed -E "s/\x1b\[[0-9;]*m//g" test-int.log | grep -E "●|FAIL|Error|error|Timeout|thrown|Tests:|Test Suites:|at .*\.ts:" | tail -80 > test-int-tail.txt || true
+          echo "::error title=test:int output::$(sed "s/%/%25/g" test-int-tail.txt | awk "{printf \"%s%%0A\", \$0}")"
       - run: pnpm build
       # Generated API description and client types must match the code (fix: pnpm api:generate, then commit)
       - run: pnpm api:generate && git diff --exit-code -- packages/shared/openapi.json packages/shared/src/api/schema.ts

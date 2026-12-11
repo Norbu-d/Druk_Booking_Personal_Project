@@ -54,7 +54,7 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - BookingsModule.register() is memoized: it is imported by AppModule and PaymentsModule and must stay one instance.
 - Refund money first, notify second: the notification says 'on its way'; refundPending on the booking shows when the provider has not confirmed yet.
 - The circuit breaker is per process: with several instances each opens on its own.
-- CI integration tests failed twice (448f9ad, 266fe6b) but never locally (4 clean runs, also TZ=UTC): a timing flake on the slower runner. Find the test name in the check-run annotations (github-actions reporter), fix the cause, do not just add retries.
+- CI integration tests failed on 448f9ad, 266fe6b, 7b9c47e but never locally (4 clean runs, also TZ=UTC), with no failed-test annotation: likely outside a test (container start, suite setup, teardown). .github/workflows/ci.yml now posts the filtered tail of the test:int output as a public annotation on failure; read it via the check-runs annotations API, fix the cause, do not just add retries.
 - Only one @Processor per BullMQ queue: a second one would also receive the other job names. Dispatch by job.name.
 - Revenue reads payments by paid_at/refunded_at: tests that check totals must move their money into a window no other suite uses (ledger test uses 2020).
 - Changing an applied migration locally: drop its objects and its _prisma_migrations row, then migrate deploy (integration tests use fresh Testcontainers DBs).
