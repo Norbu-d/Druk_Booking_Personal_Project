@@ -7,7 +7,7 @@
  *   const { data, error } = await api.GET('/api/v1/venues', { params: { query: { city: 'Thimphu' } } });
  *   // error is the shared ErrorResponse: switch on error.errorCode, never on the message.
  */
-import createClient, { type Middleware } from 'openapi-fetch';
+import createClient, { type Client, type Middleware } from 'openapi-fetch';
 import type { components, paths } from './schema';
 
 export type { components, paths };
@@ -22,7 +22,7 @@ export interface ApiClientOptions {
   fetch?: typeof globalThis.fetch;
 }
 
-export function createApiClient(options: ApiClientOptions) {
+export function createApiClient(options: ApiClientOptions): Client<paths> {
   const client = createClient<paths>({ baseUrl: options.baseUrl, fetch: options.fetch });
   const getToken = options.getAccessToken;
   if (getToken) {

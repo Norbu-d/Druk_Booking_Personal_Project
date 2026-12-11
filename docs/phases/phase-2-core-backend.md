@@ -40,6 +40,9 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/api/src/openapi.ts, common/dto/responses.ts -> OpenAPI from controllers + shared Zod schemas; every route declares its response (@ZodResponse), errors documented as ErrorResponse, public routes security []; Swagger UI at /api/docs (not production)
 - apps/api/src/scripts/openapi.ts -> writes packages/shared/openapi.json; drift unit test + CI step (pnpm api:generate, git diff)
 - packages/shared/src/api/ -> generated schema.ts + createApiClient (openapi-fetch, bearer middleware), exported as @druk/shared/api
+- apps/api/src/modules/auth/web-auth.controller.ts, web-session.ts -> admin cookie session (login/refresh/logout, rotation, CSRF); JwtAuthGuard accepts Bearer or cookie + CSRF; web-auth.int.spec.ts (8 tests, 42 integration total)
+- vercel.json /api rewrite + apps/admin/vite.config.ts dev proxy -> admin reaches the API same-origin
+- apps/admin/src/lib/session.ts, pages/LoginPage.tsx, App.tsx -> sign-in, forgot password, refresh-on-401 (single flight), CSRF header, sign-out, non-admin notice; first use of @druk/shared/api
 
 ## Remaining
 - [ ] Users: GET /users/me/bookings (Phase 3)
@@ -59,7 +62,8 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - [x] Swagger docs generated; OpenAPI -> packages/shared client generation wired
 - [ ] Mobile and admin: switch existing fetch calls to createApiClient (with Phase 5 screens)
 - [x] Migrate railway.json to .railway/railway.ts before 2027-01-01 (from Phase 1)
-- [ ] Admin web auth via httpOnly cookies + CSRF (security.md); mobile keeps Bearer. Needed by Phase 5 admin pages.
+- [x] Admin web auth via httpOnly cookies + CSRF (security.md); mobile keeps Bearer
+- [ ] Admin bundle ~770 kB: @druk/shared is CommonJS so nothing tree-shakes; add an ESM build (Phase 5)
 
 ## Gotchas
 - Prisma 7 loads its query compiler via dynamic import: Jest tests that query the DB need node --experimental-vm-modules (test:int does this).
@@ -88,3 +92,7 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - Response DTO class names become OpenAPI schema names: keep them all in common/dto/responses.ts so they stay unique.
 - apps/api builds with node16 module resolution: no relative dynamic import() without .js; set env in a first side-effect import instead (scripts/openapi-env.ts).
 - After editing versions in any package.json, run pnpm install: CI and the Railway image use --frozen-lockfile and fail on a stale lockfile.
+- Shared exports that return library types need an explicit named return type: an inferred createClient.Client<> is any under the admin bundler resolution.
+- Admin traffic reaches Railway via Vercel egress IPs: per-IP throttles group admins together (account lockout still per email). Do not raise TRUST_PROXY_HOPS for it: direct mobile clients could then spoof X-Forwarded-For.
+- Admin dev: Secure cookies work on http://localhost in Chrome/Firefox, not in Safari; use Chrome for local admin work.
+- jsdom refuses __Host-/Secure cookies over http: admin tests stub document.cookie.

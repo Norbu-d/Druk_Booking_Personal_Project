@@ -7,10 +7,11 @@ import { LoginAttemptsService } from './login-attempts.service';
 import { OneTimeTokenService } from './one-time-token.service';
 import { PasswordService } from './password.service';
 import { RefreshTokenService } from './refresh-token.service';
+import { WebAuthController } from './web-auth.controller';
 
 @Module({
   imports: [JwtModule.register({})], // secrets are passed per call from AccessTokenService
-  controllers: [AuthController],
+  controllers: [AuthController, WebAuthController],
   providers: [AuthService, AccessTokenService, PasswordService, RefreshTokenService, OneTimeTokenService, LoginAttemptsService],
   exports: [AccessTokenService, PasswordService, RefreshTokenService],
 })

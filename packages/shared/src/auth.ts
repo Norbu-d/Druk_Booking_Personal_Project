@@ -64,3 +64,18 @@ export type AuthTokens = z.infer<typeof authTokensSchema>;
 /** Generic reply for register / forgot-password / resend-verification: identical whether or not the account exists. */
 export const acceptedResponseSchema = z.object({ message: z.string() });
 export type AcceptedResponse = z.infer<typeof acceptedResponseSchema>;
+
+/**
+ * Admin web session (browser): tokens live in httpOnly cookies set by POST /auth/web/login, never in JS.
+ * Every state-changing request made with the cookie must echo the CSRF cookie in the CSRF header (double submit).
+ * The mobile app keeps Bearer tokens and never uses these.
+ */
+export const WEB_SESSION = {
+  accessCookie: '__Host-druk_at',
+  refreshCookie: '__Secure-druk_rt',
+  /** Readable by the admin's JS (not httpOnly) so it can copy it into the header. */
+  csrfCookie: '__Host-druk_csrf',
+  csrfHeader: 'X-CSRF-Token',
+  /** The refresh cookie is only sent to the web auth routes. */
+  refreshCookiePath: '/api/v1/auth/web',
+} as const;

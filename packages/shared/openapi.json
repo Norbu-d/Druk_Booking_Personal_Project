@@ -348,6 +348,105 @@
         "security": []
       }
     },
+    "/api/v1/auth/web/login": {
+      "post": {
+        "operationId": "WebAuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicUserDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {statusCode, message, errorCode, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WebAuth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/web/refresh": {
+      "post": {
+        "operationId": "WebAuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicUserDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {statusCode, message, errorCode, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WebAuth"
+        ],
+        "security": []
+      }
+    },
+    "/api/v1/auth/web/logout": {
+      "post": {
+        "operationId": "WebAuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error: {statusCode, message, errorCode, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WebAuth"
+        ],
+        "security": []
+      }
+    },
     "/api/v1/users/me": {
       "get": {
         "operationId": "UsersController_me",
@@ -2960,6 +3059,7 @@
               "EMAIL_NOT_VERIFIED",
               "INVALID_TOKEN",
               "WEAK_PASSWORD",
+              "CSRF_INVALID",
               "PHONE_IN_USE",
               "VENUE_ADMIN_HAS_VENUE",
               "VENUE_NOT_FOUND",

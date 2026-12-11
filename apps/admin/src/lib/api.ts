@@ -1,10 +1,13 @@
 import { errorResponseSchema, type HealthResponse, healthResponseSchema } from '@druk/shared';
 
-/** API origin from the build env; local API by default. Every call goes through /api/v1. */
-export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+/**
+ * Every call is same-origin under /api/v1: Vercel rewrites /api/* to the API in production and the Vite dev
+ * server proxies it locally. Same-origin keeps the session cookies first-party and needs no CORS.
+ */
+const API_BASE = '/api/v1';
 
 export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  const res = await fetch(`${API_URL}/api/v1/health`, { signal });
+  const res = await fetch(`${API_BASE}/health`, { signal });
   if (!res.ok) throw new Error(`API responded ${res.status}`);
   // Validate the response against the shared schema: the admin never trusts the wire shape blindly.
   return healthResponseSchema.parse(await res.json());
@@ -21,19 +24,24 @@ export class ApiError extends Error {
   }
 }
 
+/** Turns an error body (anything) into an ApiError; unknown shapes get a generic message. */
+export function toApiError(body: unknown, status: number): ApiError {
+  const parsed = errorResponseSchema.safeParse(body);
+  if (parsed.success) {
+    const detail = parsed.data.details?.[0]?.message;
+    return new ApiError(detail ?? parsed.data.message, parsed.data.errorCode, status);
+  }
+  return new ApiError('Something went wrong. Please try again.', 'INTERNAL', status);
+}
+
 async function postJson(path: string, body: unknown): Promise<void> {
-  const res = await fetch(`${API_URL}/api/v1${path}`, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   if (res.ok) return;
-  const parsed = errorResponseSchema.safeParse(await res.json().catch(() => null));
-  if (parsed.success) {
-    const detail = parsed.data.details?.[0]?.message;
-    throw new ApiError(detail ?? parsed.data.message, parsed.data.errorCode, res.status);
-  }
-  throw new ApiError('Something went wrong. Please try again.', 'INTERNAL', res.status);
+  throw toApiError(await res.json().catch(() => null), res.status);
 }
 
 export const verifyEmail = (token: string) => postJson('/auth/verify-email', { token });

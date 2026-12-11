@@ -10,6 +10,7 @@ Docs: Swagger UI at /api/docs outside production. Contract: packages/shared/open
 
 ## Endpoints
 - Auth: POST register, login, logout, refresh, verify-email, forgot-password, reset-password
+- Admin web session: POST auth/web/login, auth/web/refresh, auth/web/logout. Tokens only in httpOnly cookies (never in the body); unsafe requests with the cookie need the X-CSRF-Token header equal to the CSRF cookie (403 CSRF_INVALID). Bearer requests need no CSRF.
 - Users: GET/PATCH/DELETE /users/me; GET /users/me/bookings; POST /users/me/push-token (new)
 - Notifications: GET /users/me/notifications (?unreadOnly=, cursor), /users/me/notifications/unread-count; PATCH /users/me/notifications/read ({ids} or {all:true}); GET/PATCH /users/me/notification-preferences
 - Venues: POST /venues (USER registers a draft); GET /venues (?type=&city=, approved only), /venues/:id, /venues/:id/schedules; PATCH /venues/:id (own VENUE_ADMIN or SUPER_ADMIN: contact details)

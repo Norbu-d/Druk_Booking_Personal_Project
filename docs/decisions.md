@@ -14,7 +14,8 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - PROPOSED Zod via nestjs-zod over class-validator: one schema set shared with mobile and admin through packages/shared.
 - PROPOSED argon2id over bcrypt: OWASP's first choice. bcrypt cost 12 is acceptable if argon2 causes build issues.
 - PROPOSED refresh-token rotation with reuse detection (hashed tokens in DB) over plain 7-day refresh tokens: limits stolen-token damage.
-- PROPOSED CSRF protection (SameSite=Strict + CSRF token) for the admin panel: it uses cookies; mobile uses Bearer tokens and needs none.
+- DECIDED admin web session = httpOnly Secure SameSite=Strict cookies (__Host- access, __Secure- refresh scoped to /api/v1/auth/web) + double-submit CSRF header on unsafe methods; mobile keeps Bearer and needs no CSRF. Bearer wins when both are sent.
+- DECIDED the admin calls the API same-origin through a Vercel rewrite (/api/* -> Railway; Vite proxy in dev) over cross-site CORS cookies: vercel.app and railway.app are different sites and Safari/Firefox block third-party cookies. Keep the proxy after a domain is bought (host-only CSRF cookie must stay readable by the admin page).
 - PROPOSED DB constraints as the source of truth over Redis-only locking: Redis lock is an optimization, Postgres decides.
 - PROPOSED sports slots as bookings with a tstzrange + exclusion constraint (hand-written SQL migration) over pre-generating a seat row per slot: overlap is impossible by construction, less data to manage. Prisma cannot express it, so raw SQL.
 - PROPOSED Redis-only lock state; drop locked_by/locked_until from the seats table: avoids two places disagreeing.
