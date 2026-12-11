@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { PrismaService } from '../../src/prisma/prisma.service';
-import { runSeed } from '../../src/scripts/seed';
+import { runSeed, SAMPLE_CUSTOMERS } from '../../src/scripts/seed';
 import { createTestApp, signUp } from './helpers';
 
 describe('seed script (integration)', () => {
@@ -50,5 +50,15 @@ describe('seed script (integration)', () => {
     expect(await prisma.venue.count({ where: { name: { startsWith: 'Sample ' } } })).toBe(3);
     const res = await request(app.getHttpServer()).get('/api/v1/venues?limit=100').expect(200);
     expect(res.body.items.map((v: { name: string }) => v.name)).toContain('Sample Futsal Arena');
+
+    // Schedules and customers for app development and the k6 contention script, also created once.
+    const hall = await prisma.resource.findFirstOrThrow({ where: { name: 'Hall 1', venue: { name: 'Sample Cinema Thimphu' } } });
+    expect(await prisma.schedule.count({ where: { resourceId: hall.id } })).toBe(3);
+    const court = await prisma.resource.findFirstOrThrow({ where: { name: 'Court 1', venue: { name: 'Sample Futsal Arena' } } });
+    expect(await prisma.schedule.count({ where: { resourceId: court.id } })).toBe(32);
+    const show = await prisma.schedule.findFirstOrThrow({ where: { resourceId: hall.id }, include: { seats: true } });
+    expect(show.seats).toHaveLength(58);
+    expect(await prisma.user.count({ where: { email: { endsWith: '@sample.invalid' }, role: 'USER', isVerified: true } })).toBe(SAMPLE_CUSTOMERS);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: 'customer1@sample.invalid', password: 'sample-owner-password' }).expect(200);
   });
 });

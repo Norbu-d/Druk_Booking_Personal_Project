@@ -14,12 +14,15 @@ Goal: Race-safe seat/slot booking with signed QR tickets and real-time seat maps
 - apps/api/src/modules/bookings/fees.ts -> platform fee / venue amount split (half up, parts add up)
 - apps/api/src/modules/bookings/seat-events.service.ts -> seat changes published to Redis channel seats:<scheduleId>
 - apps/api/test/integration/bookings.int.spec.ts -> 15 tests: overlap, slots, venue isolation, idempotent replay/reuse, Redis flushed, 8-way race with and without Redis, confirm, cancel, sweep + lazy expiry, schedule cancel, QR double scan and forgery (57 integration total)
+- apps/api/src/modules/bookings/seats.gateway.ts -> Socket.io namespace /seats (websocket only, public): join/leave one schedule room; each instance psubscribes Redis seats:* and forwards; realtime.int.spec.ts (2 tests, 59 integration total)
+- packages/shared/src/bookings.ts SEAT_SOCKET, seatUpdateSchema -> the socket contract for mobile
+- apps/api/src/scripts/seed.ts -> sample data now also: Hall 1 (58 seats, VIP row) with 3 showtimes, Court 1 with 32 hourly slots, customer1..20@sample.invalid
+- apps/api/test/load/seat-contention.js -> k6: 20 customers, one seat, threshold exactly one winner and no 5xx (local only; k6 not installed here yet)
 - Railway env: QR_SIGNING_KEYS set (random, kid k1); MOCK_PAYMENTS unset (confirm answers 403 there)
 
 ## Remaining
-- [ ] Realtime gateway (Socket.io) fed by Redis pub/sub (seats:<scheduleId> already published)
 - [ ] Hold extension (+5 min when the payment provider is down): SeatLockService.extend exists; wire with Phase 4 payments (also move bookings.expires_at)
-- [ ] k6 script in apps/api/test/load/ for one-seat contention
+- [ ] Run the k6 script once locally (install k6) and record the p95 here
 - [ ] Mark CONFIRMED bookings COMPLETED after the schedule ends (job), and schedules COMPLETED
 - [ ] Venue admin views: bookings per schedule, manual cancel with refunds (Phase 4/5)
 - [ ] Staff accounts that can scan tickets without full venue admin rights
@@ -31,4 +34,5 @@ Goal: Race-safe seat/slot booking with signed QR tickets and real-time seat maps
 - Prisma has no error code for exclusion violations: detect them by constraint name (common/db-errors.ts).
 - schedules.available_count counts held seats too: every hold release must give capacity back in the same transaction.
 - Booking ids are generated in the app (common/uuid7.ts) because the id is the Redis lock owner before the insert.
+- Vercel rewrites do not carry websockets: anything browser-side that needs seat sockets connects to the Railway URL directly (public data, no cookies).
 - QR_SIGNING_KEYS is required in production; locally unset means a per-process key (old tickets fail after a restart).

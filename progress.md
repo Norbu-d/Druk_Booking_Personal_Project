@@ -16,8 +16,8 @@ self-sustaining business before graduation (~18 months), built so it can be port
 
 ## CURRENT STATE (update every session)
 - Active phase: 3 Booking engine -> docs/phases/phase-3-booking-engine.md
-- Last completed (2026-12-12): Phase 2 closed with the admin web session (httpOnly cookies + CSRF, Vercel /api proxy, admin sign-in). Phase 3 core: halls/courts, schedules and slots, Redis holds + DB guard, bookings with idempotency, expiry sweep, signed QR tickets and scanning.
-- NEXT ACTION: Phase 3 realtime gateway (Socket.io, Redis pub/sub seats:<scheduleId>) -> apps/api/src/modules/bookings; then the k6 contention script.
+- Last completed (2026-12-12): Phase 2 closed with the admin web session (httpOnly cookies + CSRF, Vercel /api proxy, admin sign-in). Phase 3 core: halls/courts, schedules and slots, Redis holds + DB guard, bookings with idempotency, expiry sweep, signed QR tickets and scanning, realtime seat sockets, k6 script, richer sample seed.
+- NEXT ACTION: Phase 3 wrap-up: COMPLETED transitions job (bookings and schedules after end time) -> apps/api/src/modules/bookings; then start Phase 4 payments (docs/phases/phase-4-payments.md).
 - Blockers (developer): review open Dependabot PRs 1-4 and 10-14. Finish the super admin password from the reset email, then try the admin sign-in on Vercel. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway. MOCK_PAYMENTS is off on Railway, so bookings cannot be confirmed there until Phase 4 (set it to true only while no real users exist).
 
 ## Phase map

@@ -32,8 +32,10 @@
     "@nestjs/core": "11.2.12",
     "@nestjs/jwt": "11.0.2",
     "@nestjs/platform-express": "11.2.12",
+    "@nestjs/platform-socket.io": "11.2.12",
     "@nestjs/swagger": "11.4.8",
     "@nestjs/throttler": "6.8.0",
+    "@nestjs/websockets": "11.2.12",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@sentry/nestjs": "11.24.0",
@@ -48,6 +50,7 @@
     "prisma": "7.10.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
+    "socket.io": "4.8.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -64,6 +67,7 @@
     "eslint": "10.16.0",
     "jest": "30.5.2",
     "pino-pretty": "13.2.0",
+    "socket.io-client": "4.8.4",
     "supertest": "7.3.2",
     "testcontainers": "12.2.2",
     "ts-jest": "29.4.15",

@@ -223,3 +223,21 @@ export const ticketScanResultSchema = z.object({
   scannedAt: z.iso.datetime(),
 });
 export type TicketScanResult = z.infer<typeof ticketScanResultSchema>;
+
+// ───────────── Realtime seat map (Socket.io) ─────────────
+
+/**
+ * Seat map updates: connect to namespace /seats (websocket transport), emit `join` {scheduleId} (ack {ok}), then
+ * fetch GET /schedules/:id once; afterwards `seats` events carry changes. Disconnect when the screen closes.
+ * Courts and general admission poll GET /venues/:venueId/schedules every 10 s instead.
+ */
+export const SEAT_SOCKET = { namespace: '/seats', join: 'join', leave: 'leave', update: 'seats' } as const;
+
+export const seatSocketJoinSchema = z.object({ scheduleId: z.uuid() });
+export type SeatSocketJoin = z.infer<typeof seatSocketJoinSchema>;
+
+export const seatUpdateSchema = z.object({
+  scheduleId: z.uuid(),
+  seats: z.array(z.object({ seatId: z.uuid(), state: seatStateSchema })),
+});
+export type SeatUpdate = z.infer<typeof seatUpdateSchema>;

@@ -63,3 +63,4 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - DECIDED QR token = v1.kid.bookingId.nonce.HMAC-SHA256 with keys from QR_SIGNING_KEYS (first signs, all verify, rotate by prepending); scanning is one conditional UPDATE (used once, this venue, not ended). Only the VENUE_ADMIN scans until staff accounts exist.
 - DECIDED platform fee = commission rounded half up to a whole minor unit; the venue gets the remainder so parts always add up.
 - DECIDED until Phase 4, confirm is a mock payment behind MOCK_PAYMENTS (off on Railway); cancelling CONFIRMED bookings waits for refund rules.
+- DECIDED realtime seat maps: each API instance psubscribes Redis seats:* and emits to its own Socket.io room members, websocket transport only, over the Socket.io Redis adapter: no sticky sessions, one moving part fewer. Seat maps are public, so sockets are anonymous.

@@ -7,6 +7,7 @@ import { BookingsController, MyBookingsController, TicketsController } from './b
 import { BookingsService } from './bookings.service';
 import { SeatEventsService } from './seat-events.service';
 import { SeatLockService } from './seat-lock.service';
+import { SeatsGateway } from './seats.gateway';
 import { TicketSignerService } from './ticket-signer.service';
 
 const providers: Provider[] = [
@@ -17,6 +18,7 @@ const providers: Provider[] = [
   TicketSignerService,
   IdempotencyInterceptor,
   BookingSweepScheduler,
+  SeatsGateway,
 ];
 
 /** Holds, confirmations, tickets. The sweep worker runs only where queues exist (not under test). */

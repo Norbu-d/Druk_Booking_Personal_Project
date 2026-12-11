@@ -1,5 +1,6 @@
 /**
- * Seed: creates or promotes the SUPER_ADMIN, and (outside production) sample approved venues.
+ * Seed: creates or promotes the SUPER_ADMIN, and (outside production) sample data: approved venues, a cinema hall with
+ * showtimes, court slots, and verified customers customer1..20@sample.invalid (all with the sample password).
  * Idempotent: safe to run again. Run after `pnpm build`:
  *   local:    pnpm --filter @druk/api db:seed
  *   Railway:  railway ssh, then: SEED_SUPER_ADMIN_EMAIL=... node dist/scripts/seed.js
@@ -11,6 +12,8 @@ import { emailSchema, passwordSchema } from '@druk/shared';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 import { PasswordService } from '../modules/auth/password.service';
+import { layoutSeats } from '../modules/schedules/schedule.mapper';
+import { zonedToUtc } from '../modules/schedules/zoned-time';
 
 export interface SeedOptions {
   superAdminEmail?: string;
@@ -30,6 +33,15 @@ const SAMPLE_VENUES = [
   { ownerEmail: 'futsal.owner@sample.invalid', venueType: 'FUTSAL', name: 'Sample Futsal Arena', city: 'Thimphu', location: 'Changlimithang, Thimphu' },
   { ownerEmail: 'archery.owner@sample.invalid', venueType: 'ARCHERY', name: 'Sample Archery Ground', city: 'Paro', location: 'Paro town' },
 ] as const;
+
+export const SAMPLE_CUSTOMERS = 20;
+const HALL_LAYOUT = {
+  rows: [
+    ...['A', 'B', 'C', 'D'].map((label) => ({ label, seats: 12, seatType: 'STANDARD' as const })),
+    { label: 'E', seats: 10, seatType: 'VIP' as const },
+  ],
+};
+const DAY_MS = 86_400_000;
 
 export async function runSeed(prisma: PrismaClient, opts: SeedOptions, log: Log = (m) => process.stdout.write(`${m}\n`)): Promise<void> {
   const passwords = new PasswordService();
@@ -94,7 +106,53 @@ export async function runSeed(prisma: PrismaClient, opts: SeedOptions, log: Log 
         },
       });
     }
-    log(`Sample venues ready (${SAMPLE_VENUES.length}); owners sign in with password "${SAMPLE_PASSWORD}"`);
+    for (let i = 1; i <= SAMPLE_CUSTOMERS; i++) {
+      const email = `customer${i}@sample.invalid`;
+      if (await prisma.user.findFirst({ where: { email, deletedAt: null }, select: { id: true } })) continue;
+      await prisma.user.create({ data: { email, fullName: `Sample Customer ${i}`, passwordHash: hash, isVerified: true } });
+    }
+    await seedSampleSchedules(prisma);
+    log(`Sample venues, schedules and ${SAMPLE_CUSTOMERS} customers ready; all sign in with password "${SAMPLE_PASSWORD}"`);
+  }
+}
+
+/** A cinema hall with three evening showtimes and a futsal court with two days of hourly slots, if none are upcoming. */
+async function seedSampleSchedules(prisma: PrismaClient): Promise<void> {
+  const venues = await prisma.venue.findMany({
+    where: { name: { in: ['Sample Cinema Thimphu', 'Sample Futsal Arena'] }, deletedAt: null },
+    select: { id: true, name: true, timezone: true, currency: true },
+  });
+  for (const venue of venues) {
+    const isCinema = venue.name === 'Sample Cinema Thimphu';
+    const name = isCinema ? 'Hall 1' : 'Court 1';
+    const resource =
+      (await prisma.resource.findFirst({ where: { venueId: venue.id, name, deletedAt: null }, select: { id: true } })) ??
+      (await prisma.resource.create({ data: { venueId: venue.id, name, ...(isCinema ? { seatLayout: HALL_LAYOUT } : {}) }, select: { id: true } }));
+    const upcoming = await prisma.schedule.count({ where: { resourceId: resource.id, startTime: { gt: new Date() }, status: { not: 'CANCELLED' } } });
+    if (upcoming > 0) continue;
+
+    const day = (offset: number) => new Date(Date.now() + offset * DAY_MS).toISOString().slice(0, 10);
+    const windows = isCinema
+      ? [1, 2, 3].map((d) => ({ start: zonedToUtc(day(d), '18:00', venue.timezone), hours: 2.5 }))
+      : [1, 2].flatMap((d) => Array.from({ length: 16 }, (_, h) => ({ start: zonedToUtc(day(d), `${String(6 + h).padStart(2, '0')}:00`, venue.timezone), hours: 1 })));
+    const seats = layoutSeats(isCinema ? HALL_LAYOUT : null);
+    const price = (vip: boolean) => (isCinema ? (vip ? 50_000 : 30_000) : 80_000); // chhertum: Nu 300 / 500 / 800
+    for (const w of windows) {
+      await prisma.schedule.create({
+        data: {
+          venueId: venue.id,
+          resourceId: resource.id,
+          title: isCinema ? 'Sample Film' : 'Futsal',
+          startTime: w.start,
+          endTime: new Date(w.start.getTime() + w.hours * 3_600_000),
+          totalCapacity: seats.length,
+          availableCount: seats.length,
+          basePrice: price(false),
+          currency: venue.currency,
+          seats: { create: seats.map((s) => ({ ...s, price: price(s.seatType === 'VIP') })) },
+        },
+      });
+    }
   }
 }
 
