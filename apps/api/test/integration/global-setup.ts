@@ -16,6 +16,7 @@ export default async function globalSetup(): Promise<void> {
   process.env.DATABASE_URL = postgres.getConnectionUri();
   process.env.REDIS_URL = redis.getConnectionUrl();
   process.env.RATE_LIMIT_ENABLED = 'false';
+  process.env.MOCK_PAYMENTS = 'true';
 
   execSync('npx prisma migrate deploy', { cwd: path.resolve(__dirname, '../..'), env: process.env, stdio: 'pipe' });
   globalThis.__INTEGRATION_CONTAINERS__ = [postgres, redis];

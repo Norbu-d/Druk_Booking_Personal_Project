@@ -1,5 +1,5 @@
 # Druk Booking: progress.md (router)
-Last updated: 2026-12-10. Keep under 100 lines. Details live in docs/, never duplicate them here.
+Last updated: 2026-12-12. Keep under 100 lines. Details live in docs/, never duplicate them here.
 
 Goal: One mobile app where people in Bhutan book cinema, futsal, sports, archery, event and hotel slots, run as a
 self-sustaining business before graduation (~18 months), built so it can be ported to other markets later.
@@ -15,18 +15,18 @@ self-sustaining business before graduation (~18 months), built so it can be port
 - Quality: Jest, Testcontainers, k6, Maestro, Playwright, Sentry, GitHub Actions
 
 ## CURRENT STATE (update every session)
-- Active phase: 2 Core backend -> docs/phases/phase-2-core-backend.md
-- Last completed (2026-12-10): Swagger/OpenAPI + typed client (@druk/shared/api), response validation on every route, drift checks in tests and CI. Earlier today: notifications, venues, seed, Railway IaC, Resend live.
-- NEXT ACTION: Admin web auth via httpOnly cookies + CSRF (docs/security.md); mobile keeps Bearer -> apps/api/src/modules/auth, apps/admin/src. Last open Phase 2 item before Phase 3.
-- Blockers (developer): review open Dependabot PRs 1-4 and 10-14 (main ruleset: no deletion, no force push; direct pushes allowed). Finish the super admin password from the reset email. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway.
+- Active phase: 3 Booking engine -> docs/phases/phase-3-booking-engine.md
+- Last completed (2026-12-12): Phase 2 closed with the admin web session (httpOnly cookies + CSRF, Vercel /api proxy, admin sign-in). Phase 3 core: halls/courts, schedules and slots, Redis holds + DB guard, bookings with idempotency, expiry sweep, signed QR tickets and scanning.
+- NEXT ACTION: Phase 3 realtime gateway (Socket.io, Redis pub/sub seats:<scheduleId>) -> apps/api/src/modules/bookings; then the k6 contention script.
+- Blockers (developer): review open Dependabot PRs 1-4 and 10-14. Finish the super admin password from the reset email, then try the admin sign-in on Vercel. No domain until funding: mail reaches only the Resend account owner. No S3 bucket yet: venue uploads return 503 on Railway. MOCK_PAYMENTS is off on Railway, so bookings cannot be confirmed there until Phase 4 (set it to true only while no real users exist).
 
 ## Phase map
 | # | Phase | Status | Detail file | Key files |
 |---|-------|--------|-------------|-----------|
 | 0 | Validation and business setup | IN PROGRESS | docs/phases/phase-0-validation.md | docs/business.md |
 | 1 | Foundation (monorepo, CI, health) | DONE | docs/phases/phase-1-foundation.md | turbo.json, docker-compose.yml, .github/workflows/ci.yml |
-| 2 | Core backend (auth, venues, schema) | IN PROGRESS | docs/phases/phase-2-core-backend.md | apps/api/prisma/schema.prisma, apps/api/src/modules/auth |
-| 3 | Booking engine (seats, slots, locks, QR) | TODO | docs/phases/phase-3-booking-engine.md | apps/api/src/modules/bookings |
+| 2 | Core backend (auth, venues, schema) | DONE | docs/phases/phase-2-core-backend.md | apps/api/prisma/schema.prisma, apps/api/src/modules/auth |
+| 3 | Booking engine (seats, slots, locks, QR) | IN PROGRESS | docs/phases/phase-3-booking-engine.md | apps/api/src/modules/bookings |
 | 4 | Payments and subscriptions | TODO | docs/phases/phase-4-payments.md | apps/api/src/modules/payments |
 | 5 | Launch verticals UI (cinema + futsal) | TODO | docs/phases/phase-5-launch-verticals.md | apps/mobile/app, apps/admin/src/pages |
 | 6 | Sports expansion (football, basketball) | TODO | docs/phases/phase-6-sports.md | apps/api/src/modules/schedules |

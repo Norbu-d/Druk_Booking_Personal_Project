@@ -1,0 +1,75 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { type Booking, type Page, Role, type TicketScanResult } from '@druk/shared';
+import { ZodResponse } from 'nestjs-zod';
+import type { AuthUser } from '../../common/auth/auth-user';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { BookingDto, BookingPageDto, TicketScanResultDto } from '../../common/dto/responses';
+import { Idempotent } from '../../common/idempotency/idempotent.decorator';
+import { CreateBookingDto, ListMyBookingsQueryDto, ScanTicketDto } from './bookings.dto';
+import { BookingsService } from './bookings.service';
+
+@Controller('bookings')
+export class BookingsController {
+  constructor(private readonly bookings: BookingsService) {}
+
+  /** Hold seats for 10 minutes (PENDING). 409 SEAT_LOCKED = just taken: send the customer back to the seat map. */
+  @Post()
+  @Idempotent()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ZodResponse({ status: HttpStatus.CREATED, type: BookingDto })
+  create(@CurrentUser() auth: AuthUser, @Body() body: CreateBookingDto): Promise<Booking> {
+    return this.bookings.create(auth.userId, body);
+  }
+
+  @Get(':id')
+  @ZodResponse({ status: HttpStatus.OK, type: BookingDto })
+  get(@CurrentUser() auth: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<Booking> {
+    return this.bookings.get(auth.userId, id);
+  }
+
+  /** Pay and confirm (mock payment until Phase 4; 403 where MOCK_PAYMENTS is off). Returns the QR ticket. */
+  @Post(':id/confirm')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  @ZodResponse({ status: HttpStatus.OK, type: BookingDto })
+  confirm(@CurrentUser() auth: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<Booking> {
+    return this.bookings.confirm(auth.userId, id);
+  }
+
+  /** Give up a hold before paying; the seats are free immediately. */
+  @Post(':id/cancel')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  @ZodResponse({ status: HttpStatus.OK, type: BookingDto })
+  cancel(@CurrentUser() auth: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<Booking> {
+    return this.bookings.cancel(auth.userId, id);
+  }
+}
+
+@Controller('users/me/bookings')
+export class MyBookingsController {
+  constructor(private readonly bookings: BookingsService) {}
+
+  @Get()
+  @ZodResponse({ status: HttpStatus.OK, type: BookingPageDto })
+  list(@CurrentUser() auth: AuthUser, @Query() query: ListMyBookingsQueryDto): Promise<Page<Booking>> {
+    return this.bookings.listMine(auth.userId, query);
+  }
+}
+
+@Controller('tickets')
+export class TicketsController {
+  constructor(private readonly bookings: BookingsService) {}
+
+  /** Venue staff: validate and use a QR ticket for their venue (single use). */
+  @Post('scan')
+  @Roles(Role.VENUE_ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @ZodResponse({ status: HttpStatus.OK, type: TicketScanResultDto })
+  scan(@CurrentUser() auth: AuthUser, @Body() body: ScanTicketDto): Promise<TicketScanResult> {
+    return this.bookings.scan(auth, body.token);
+  }
+}

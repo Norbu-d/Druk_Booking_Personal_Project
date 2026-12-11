@@ -26,10 +26,13 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - venues additions: country, timezone (IANA), currency; payments/bookings carry currency
 - venues review: status pending|approved|rejected|suspended, submitted_at (null = draft), rejection_reason, approved_at, commission_rate_bps
 - venue_documents: venue_id, kind (business_license|owner_id|photo), s3_key (random, unique), content_type (sniffed), size_bytes
+- resources: venue_id, name (unique per venue among live rows), seat_layout JSONB (hall rows; null = booked whole), soft delete
+- schedules additions: resource_id (required); bookings additions: expires_at (hold end, required while PENDING)
 
 ## DB-level rules (hand-written SQL in migrations)
 - Unique active booking per seat: unique(seat_id) on booking_seats where booking is confirmed/pending.
-- Sports slots: exclusion constraint on (resource_id, tstzrange(start,end)) for active bookings.
+- Schedules: exclusion constraint on (resource_id, tstzrange(start_time, end_time, [) )) for non-cancelled, non-deleted rows (needs btree_gist).
+- Bookings: CHECK booking_status <> PENDING or expires_at is set.
 - Events: CHECK (tickets_sold <= total_tickets); sell with an atomic UPDATE, never read-then-write.
 - Payments: unique(transaction_ref); webhook_events unique(provider, event_id).
 - Indexes on every foreign key and on (venue_id, start_time), (user_id, created_at), (status, event_date).

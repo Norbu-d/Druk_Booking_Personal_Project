@@ -249,14 +249,15 @@ model Venue {
   updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt         DateTime?   @map("deleted_at") @db.Timestamptz(3)
 
-  admin          User            @relation(fields: [adminUserId], references: [id])
-  settings       VenueSetting[]
-  documents      VenueDocument[]
-  schedules      Schedule[]
-  events         Event[]
-  bookings       Booking[]
-  subscriptions  Subscription[]
-  reviews        Review[]
+  admin         User            @relation(fields: [adminUserId], references: [id])
+  settings      VenueSetting[]
+  documents     VenueDocument[]
+  resources     Resource[]
+  schedules     Schedule[]
+  events        Event[]
+  bookings      Booking[]
+  subscriptions Subscription[]
+  reviews       Review[]
 
   @@index([status, venueType, city])
   @@map("venues")
@@ -310,9 +311,30 @@ model Subscription {
 
 // ───────────────────────────── Schedules, events, seats ─────────────────────────────
 
+/// A bookable space of a venue: a cinema hall (seatLayout set: one seat per position) or a court, lane or pitch
+/// (seatLayout null: each schedule is booked whole). Schedules on one resource never overlap (exclusion constraint).
+model Resource {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  venueId    String    @map("venue_id") @db.Uuid
+  name       String    @db.VarChar(80)
+  /// Rows of seats for halls (shared seatLayoutSchema); null for whole-unit resources.
+  seatLayout Json?     @map("seat_layout")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  venue     Venue      @relation(fields: [venueId], references: [id])
+  schedules Schedule[]
+
+  @@index([venueId])
+  @@map("resources")
+}
+
+/// One showtime (hall) or one slot (court). Seats are copied from the resource layout when it is created.
 model Schedule {
   id             String         @id @default(uuid(7)) @db.Uuid
   venueId        String         @map("venue_id") @db.Uuid
+  resourceId     String         @map("resource_id") @db.Uuid
   title          String         @db.VarChar(160)
   description    String?
   posterUrl      String?        @map("poster_url")
@@ -328,10 +350,12 @@ model Schedule {
   deletedAt      DateTime?      @map("deleted_at") @db.Timestamptz(3)
 
   venue    Venue     @relation(fields: [venueId], references: [id])
+  resource Resource  @relation(fields: [resourceId], references: [id])
   seats    Seat[]
   bookings Booking[]
 
   @@index([venueId, startTime])
+  @@index([resourceId, startTime])
   @@index([status, startTime])
   @@map("schedules")
 }
@@ -402,6 +426,8 @@ model Booking {
   bookingStatus BookingStatus @default(PENDING) @map("booking_status")
   qrToken       String?       @unique @map("qr_token")
   qrUsedAt      DateTime?     @map("qr_used_at") @db.Timestamptz(3)
+  /// PENDING bookings hold their seats until this time (lock window); then the sweeper expires them.
+  expiresAt     DateTime?     @map("expires_at") @db.Timestamptz(3)
   cancelledAt   DateTime?     @map("cancelled_at") @db.Timestamptz(3)
   createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -420,6 +446,7 @@ model Booking {
   @@index([venueId, createdAt])
   @@index([scheduleId])
   @@index([eventId])
+  @@index([bookingStatus, expiresAt])
   @@map("bookings")
 }
 

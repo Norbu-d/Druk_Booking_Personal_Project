@@ -1,5 +1,5 @@
 # Phase 2: Core backend
-Status: IN PROGRESS
+Status: DONE (2026-12-12); open follow-ups below are tracked here and do not block Phase 3
 Goal: Auth with three roles, venue registration/approval, full Prisma schema, notification and email plumbing.
 
 ## Done
@@ -45,7 +45,7 @@ Goal: Auth with three roles, venue registration/approval, full Prisma schema, no
 - apps/admin/src/lib/session.ts, pages/LoginPage.tsx, App.tsx -> sign-in, forgot password, refresh-on-401 (single flight), CSRF header, sign-out, non-admin notice; first use of @druk/shared/api
 
 ## Remaining
-- [ ] Users: GET /users/me/bookings (Phase 3)
+- [x] Users: GET /users/me/bookings (done in Phase 3)
 - [x] Resend account + RESEND_API_KEY (sending access) on Railway; mail verified sent 2026-12-09
 - [ ] Developer (after funding): verify a sending domain and set MAIL_FROM (until then mail reaches only the Resend account owner)
 - [x] Venues module: registration, document upload (S3), pending -> approved/rejected/suspended, audit logging

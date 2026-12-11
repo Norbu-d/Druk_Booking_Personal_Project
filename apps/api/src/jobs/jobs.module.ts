@@ -38,6 +38,8 @@ export class JobsModule {
           { name: QUEUE.MAIL, defaultJobOptions: RETRY_3 },
           // Product rule: pushes retry 3 times, then stay in the failed set (dead letter).
           { name: QUEUE.PUSH, defaultJobOptions: RETRY_3 },
+          // Repeatable maintenance (hold-expiry sweep): no retries, the next run comes in 30 s anyway.
+          { name: QUEUE.BOOKINGS, defaultJobOptions: { removeOnComplete: 100, removeOnFail: 1_000 } },
         ),
       ],
       providers: [ResendClient, MailProcessor, ExpoPushClient, PushProcessor],

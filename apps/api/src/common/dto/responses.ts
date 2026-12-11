@@ -1,5 +1,11 @@
 import {
   acceptedResponseSchema,
+  bookingSchema,
+  createSlotsResponseSchema,
+  resourceSchema,
+  scheduleDetailSchema,
+  scheduleSchema,
+  ticketScanResultSchema,
   adminVenueSchema,
   authTokensSchema,
   documentUploadUrlResponseSchema,
@@ -17,6 +23,7 @@ import {
   venueDocumentSchema,
 } from '@druk/shared';
 import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
 
 /**
  * Response DTOs for @ZodResponse: one schema drives the OpenAPI docs, the compile-time return type, and run-time
@@ -43,4 +50,14 @@ export class MarkNotificationsReadResponseDto extends createZodDto(markNotificat
 export class NotificationPreferenceDto extends createZodDto(notificationPreferenceSchema) {}
 
 /** Body of every error (4xx/5xx). Documented as each operation's default response. */
+export class ResourceDto extends createZodDto(resourceSchema) {}
+export class ResourceListDto extends createZodDto(z.object({ items: z.array(resourceSchema) })) {}
+export class ScheduleDto extends createZodDto(scheduleSchema) {}
+export class SchedulePageDto extends createZodDto(pageSchema(scheduleSchema)) {}
+export class ScheduleDetailDto extends createZodDto(scheduleDetailSchema) {}
+export class CreateSlotsResponseDto extends createZodDto(createSlotsResponseSchema) {}
+export class BookingDto extends createZodDto(bookingSchema) {}
+export class BookingPageDto extends createZodDto(pageSchema(bookingSchema)) {}
+export class TicketScanResultDto extends createZodDto(ticketScanResultSchema) {}
+
 export class ErrorResponseDto extends createZodDto(errorResponseSchema) {}

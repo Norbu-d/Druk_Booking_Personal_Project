@@ -56,6 +56,22 @@ export const envSchema = z.object({
   /** Static credentials. Leave both unset on AWS to use the task's IAM role. */
   S3_ACCESS_KEY_ID: optional(z.string().min(1)),
   S3_SECRET_ACCESS_KEY: optional(z.string().min(1)),
+  /**
+   * QR ticket signing keys, "kid:secret" comma-separated (secret 32+ chars, kid [a-z0-9]{1,8}). The first key signs,
+   * all keys verify (rotate by prepending a new key, drop the old one after its tickets are used). Required in
+   * production; elsewhere unset means a random key per process (tickets stop verifying after a restart).
+   */
+  QR_SIGNING_KEYS: optional(
+    z
+      .string()
+      .transform((s) => s.split(',').map((p) => p.trim()).filter(Boolean))
+      .pipe(z.array(z.string().regex(/^[a-z0-9]{1,8}:.{32,}$/, 'each entry is kid:secret, secret 32+ characters')).min(1)),
+  ),
+  /** Lets POST /bookings/:id/confirm succeed without a payment (until Phase 4 payments). Never true for real users. */
+  MOCK_PAYMENTS: z.stringbool().default(false),
+}).refine((e) => e.NODE_ENV !== 'production' || e.QR_SIGNING_KEYS !== undefined, {
+  path: ['QR_SIGNING_KEYS'],
+  message: 'required in production',
 }).refine((e) => Boolean(e.S3_ACCESS_KEY_ID) === Boolean(e.S3_SECRET_ACCESS_KEY), {
   path: ['S3_SECRET_ACCESS_KEY'],
   message: 'set S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY together, or neither',

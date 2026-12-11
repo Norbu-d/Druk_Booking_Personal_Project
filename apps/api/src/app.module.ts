@@ -21,6 +21,8 @@ import { MailModule } from './modules/mail/mail.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { UsersModule } from './modules/users/users.module';
 import { VenuesModule } from './modules/venues/venues.module';
+import { SchedulesModule } from './modules/schedules/schedules.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { REDIS, RedisModule } from './redis/redis.module';
 import { StorageModule } from './storage/storage.module';
@@ -58,6 +60,8 @@ import { StorageModule } from './storage/storage.module';
     UsersModule,
     NotificationsModule,
     VenuesModule,
+    SchedulesModule,
+    BookingsModule.register(),
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

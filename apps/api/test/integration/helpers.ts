@@ -48,3 +48,32 @@ export async function refresh(app: NestExpressApplication, tokens: AuthTokens): 
 export function claims(accessToken: string): { sub: string; role: string; vid: string | null } {
   return JSON.parse(Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString('utf8'));
 }
+
+/** An APPROVED venue whose owner is signed in as its VENUE_ADMIN (token carries vid). Built directly in the DB. */
+export async function liveVenueAdmin(
+  app: NestExpressApplication,
+  email: string,
+  name: string,
+  venueType: 'CINEMA' | 'FUTSAL' = 'CINEMA',
+): Promise<{ tokens: AuthTokens; venueId: string }> {
+  const owner = await signUp(app, email);
+  const prisma = app.get(PrismaService);
+  const venue = await prisma.venue.create({
+    data: {
+      adminUserId: owner.user.id,
+      venueType,
+      name,
+      location: 'Norzin Lam',
+      city: 'Thimphu',
+      phone: '+97517000000',
+      email,
+      status: 'APPROVED',
+      submittedAt: new Date(),
+      approvedAt: new Date(),
+    },
+    select: { id: true },
+  });
+  await prisma.user.update({ where: { id: owner.user.id }, data: { role: 'VENUE_ADMIN' } });
+  const res = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: PASSWORD }).expect(200);
+  return { tokens: authTokensSchema.parse(res.body), venueId: venue.id };
+}

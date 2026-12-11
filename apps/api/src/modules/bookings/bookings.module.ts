@@ -1,0 +1,35 @@
+import { type DynamicModule, Module, type Provider } from '@nestjs/common';
+import { IdempotencyInterceptor } from '../../common/idempotency/idempotency.interceptor';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { BookingHoldsService } from './booking-holds.service';
+import { BookingSweepProcessor, BookingSweepScheduler } from './booking-sweep.processor';
+import { BookingsController, MyBookingsController, TicketsController } from './bookings.controller';
+import { BookingsService } from './bookings.service';
+import { SeatEventsService } from './seat-events.service';
+import { SeatLockService } from './seat-lock.service';
+import { TicketSignerService } from './ticket-signer.service';
+
+const providers: Provider[] = [
+  BookingsService,
+  BookingHoldsService,
+  SeatLockService,
+  SeatEventsService,
+  TicketSignerService,
+  IdempotencyInterceptor,
+  BookingSweepScheduler,
+];
+
+/** Holds, confirmations, tickets. The sweep worker runs only where queues exist (not under test). */
+@Module({})
+export class BookingsModule {
+  static register(): DynamicModule {
+    const withQueue = process.env.NODE_ENV !== 'test';
+    return {
+      module: BookingsModule,
+      imports: [NotificationsModule],
+      controllers: [BookingsController, MyBookingsController, TicketsController],
+      providers: withQueue ? [...providers, BookingSweepProcessor] : providers,
+      exports: [BookingHoldsService, SeatEventsService],
+    };
+  }
+}

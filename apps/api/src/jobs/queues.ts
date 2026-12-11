@@ -2,4 +2,5 @@
 export const QUEUE = {
   MAIL: 'mail',
   PUSH: 'push',
+  BOOKINGS: 'bookings',
 } as const;

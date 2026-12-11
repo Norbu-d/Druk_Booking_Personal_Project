@@ -56,3 +56,10 @@ Status: DECIDED = in the original plan. PROPOSED = added in the 2026-12-08 revie
 - DECIDED every response is declared with @ZodResponse and validated by ZodSerializerInterceptor (unknown fields stripped, mismatch = logged 500) over unchecked controller returns: docs, types and runtime stay in one schema and internals cannot leak.
 - DECIDED typed client = openapi-typescript types + openapi-fetch, exported as @druk/shared/api, over a generated SDK class: tiny, no codegen runtime; CI fails when openapi.json or schema.ts is stale.
 - DECIDED Swagger UI only outside production; the committed openapi.json is the public contract.
+- DECIDED bookable spaces are resources (hall with a seat layout, or a court/lane booked whole); a showtime or court slot is one schedule with its own seats (courts: one WHOLE seat). No overlapping schedules per resource: Postgres exclusion constraint (btree_gist), not app checks.
+- DECIDED the hold is a PENDING booking created at lock time (expires_at = +10 min); seat colour is derived from active booking_seats, seats.status is unused. Redis SET NX PX lock first (fails open if Redis is down), partial unique index on booking_seats is the final guard.
+- DECIDED hold expiry = BullMQ repeatable sweep every 30 s plus lazy expiry of stale holds inside booking create, over one delayed job per booking: correctness never waits on a job.
+- DECIDED Idempotency-Key per user + endpoint, 24 h, only successful answers stored (failures may be retried with the same key), 422 on reuse with a different request.
+- DECIDED QR token = v1.kid.bookingId.nonce.HMAC-SHA256 with keys from QR_SIGNING_KEYS (first signs, all verify, rotate by prepending); scanning is one conditional UPDATE (used once, this venue, not ended). Only the VENUE_ADMIN scans until staff accounts exist.
+- DECIDED platform fee = commission rounded half up to a whole minor unit; the venue gets the remainder so parts always add up.
+- DECIDED until Phase 4, confirm is a mock payment behind MOCK_PAYMENTS (off on Railway); cancelling CONFIRMED bookings waits for refund rules.
