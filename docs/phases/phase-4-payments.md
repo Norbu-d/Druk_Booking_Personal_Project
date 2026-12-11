@@ -20,6 +20,7 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - [ ] mBoB adapter when API access is granted
 - [ ] Payment amount mismatch: surface to super admin (now only logged)
 - [ ] Run Gate A in docs/gates.md
+- [ ] SonarCloud gate: pin actions in .github/workflows/ci.yml to SHAs; duplication on new code (17%) mostly from generated packages/shared/src/api/schema.ts: exclude generated files in SonarCloud settings
 
 ## Gotchas
 - Never store card data.
