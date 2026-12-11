@@ -112,3 +112,22 @@ export const payoutSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export type Payout = z.infer<typeof payoutSchema>;
+
+// ───────────── Amount mismatches ─────────────
+
+/** A payment the provider reported with another amount or currency: never confirmed, needs a human. */
+export const paymentMismatchSchema = z.object({
+  paymentId: z.uuid(),
+  bookingId: z.uuid(),
+  venueId: z.uuid(),
+  venueName: z.string(),
+  method: paymentMethodSchema,
+  status: paymentStatusSchema,
+  expectedAmount: z.number().int(),
+  expectedCurrency: z.string(),
+  reportedAmount: z.number().int(),
+  reportedCurrency: z.string(),
+  transactionRef: z.string().nullable(),
+  detectedAt: z.iso.datetime(),
+});
+export type PaymentMismatch = z.infer<typeof paymentMismatchSchema>;

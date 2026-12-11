@@ -29,6 +29,7 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - resources: venue_id, name (unique per venue among live rows), seat_layout JSONB (hall rows; null = booked whole), soft delete
 - schedules additions: resource_id (required); bookings additions: expires_at (hold end, required while PENDING), refund_policy (snapshot at hold time)
 - venues: refund_policy JSONB (null = default rules); payments: refund_amount (decided refund), refunded_at (sent to the provider)
+- payments additions: mismatch_amount, mismatch_currency, mismatch_at (what the provider reported when it differs; set once, all three or none)
 - payouts: venue_id, period_start, period_end, currency, gross, refunds, platform_fee, net_amount, payment_count, status (pending|paid), reference, paid_at, created_by_id (frozen venue statement per period; revenue itself is computed from payments)
 - subscriptions additions: amount, currency, reference, paid_at, recorded_by_id (one row = one paid period; status ACTIVE or CANCELLED = voided); venues: subscription_fee (monthly, minor units, default 20000 = Nu 200)
 

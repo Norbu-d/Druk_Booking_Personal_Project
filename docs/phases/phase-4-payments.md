@@ -25,6 +25,8 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - apps/api/src/modules/payments/subscriptions.service.ts + controller -> record payment (continues from last paid end or now), void, venue detail, admin list by state (SQL)
 - apps/api/src/modules/payments/months.ts -> calendar month addition in UTC with day clamping (unit tested)
 - apps/api/test/integration/subscriptions.int.spec.ts -> 3 tests: default state, back-to-back periods, overlap, roles, past due list, void and re-record, audit (82 integration total)
+- apps/api/prisma/migrations/*_payment_mismatch -> payments.mismatch_amount/currency/at + all-or-none CHECK
+- apps/api/src/modules/payments/payments.service.ts flagMismatch/listMismatches -> mismatch stored once, super admins notified once; GET /admin/payments/mismatches (ledger.controller.ts)
 - apps/api/test/integration/payments.int.spec.ts -> 9 tests: end to end, duplicate + out-of-order webhooks, forged/tampered/unknown, amount mismatch, retry after failure, late payment refund, provider down + hold extension, verify, reconcile, privacy (69 integration total)
 
 ## Remaining
@@ -35,7 +37,8 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - [ ] Subscription reminders: notify venue admins 3 days before paidUntil and when past due (daily job)
 - [ ] Super admin can change a venue subscription_fee (now DB only)
 - [ ] mBoB adapter when API access is granted
-- [ ] Payment amount mismatch: surface to super admin (now only logged)
+- [x] Payment amount mismatch: surface to super admin (stored + notified + admin list)
+- [ ] Mismatch resolution action (refund the reported amount, or confirm by hand)
 - [ ] Run Gate A in docs/gates.md
 - [ ] SonarCloud gate: pin actions in .github/workflows/ci.yml to SHAs; duplication on new code (17%) mostly from generated packages/shared/src/api/schema.ts: exclude generated files in SonarCloud settings
 

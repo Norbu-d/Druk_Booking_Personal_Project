@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ErrorCode, type InitiatePaymentInput, type Payment, type PaymentMethod, type PaymentNextAction } from '@druk/shared';
+import { ErrorCode, type InitiatePaymentInput, type Page, type PageQuery, type Payment, type PaymentMethod, type PaymentMismatch, type PaymentNextAction } from '@druk/shared';
+import { pageTake, toPage } from '../../common/pagination';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BookingsService } from '../bookings/bookings.service';
@@ -203,6 +204,7 @@ export class PaymentsService {
     if (remote.amount !== payment.amount || remote.currency !== payment.currency) {
       // Never confirm on a different amount; this needs a human (super admin) and stays visible as PENDING.
       this.logger.error({ paymentId: payment.id, expected: payment.amount, got: remote.amount }, 'payment amount mismatch');
+      await this.flagMismatch(payment.id, remote.amount, remote.currency);
       return;
     }
     const outcome = await this.prisma.$transaction(async (tx) => {
@@ -226,6 +228,56 @@ export class PaymentsService {
       });
       await this.executeRefund(payment.id);
     }
+  }
+
+  /** Records what the provider reported, once (reconcile sees it every minute), and tells the super admins. */
+  private async flagMismatch(paymentId: string, amount: number, currency: string): Promise<void> {
+    const { count } = await this.prisma.payment.updateMany({
+      where: { id: paymentId, mismatchAt: null },
+      data: { mismatchAmount: amount, mismatchCurrency: currency, mismatchAt: new Date() },
+    });
+    if (count === 0) return;
+    const admins = await this.prisma.user.findMany({ where: { role: 'SUPER_ADMIN', deletedAt: null }, select: { id: true } });
+    await this.notifications.notify(
+      admins.map((a) => a.id),
+      { type: 'SYSTEM', title: 'Payment amount mismatch', body: 'A provider reported a different amount; the booking was not confirmed.', data: { screen: 'payment-mismatches', paymentId } },
+    );
+  }
+
+  /** Super admin: payments the provider reported with another amount, newest first. */
+  async listMismatches(query: PageQuery): Promise<Page<PaymentMismatch>> {
+    const rows = await this.prisma.payment.findMany({
+      where: { mismatchAt: { not: null }, id: query.cursor ? { lt: query.cursor } : undefined },
+      orderBy: { id: 'desc' },
+      take: pageTake(query.limit),
+      select: {
+        id: true,
+        bookingId: true,
+        method: true,
+        status: true,
+        amount: true,
+        currency: true,
+        transactionRef: true,
+        mismatchAmount: true,
+        mismatchCurrency: true,
+        mismatchAt: true,
+        booking: { select: { venueId: true, venue: { select: { name: true } } } },
+      },
+    });
+    return toPage(rows, query.limit, (r) => ({
+      paymentId: r.id,
+      bookingId: r.bookingId,
+      venueId: r.booking.venueId,
+      venueName: r.booking.venue.name,
+      method: r.method,
+      status: r.status,
+      expectedAmount: r.amount,
+      expectedCurrency: r.currency,
+      reportedAmount: r.mismatchAmount ?? 0,
+      reportedCurrency: r.mismatchCurrency ?? r.currency,
+      transactionRef: r.transactionRef,
+      detectedAt: (r.mismatchAt ?? new Date(0)).toISOString(),
+    }));
   }
 
   /**

@@ -1,4 +1,5 @@
 import {
+  pageQuerySchema,
   listSubscriptionsQuerySchema,
   recordSubscriptionPaymentSchema,
   voidSubscriptionSchema, createPayoutSchema, initiatePaymentSchema, listPayoutsQuerySchema, markPayoutPaidSchema, mockCompleteSchema, revenueQuerySchema } from '@druk/shared';
@@ -14,3 +15,4 @@ export class VenuePayoutsQueryDto extends createZodDto(listPayoutsQuerySchema.om
 export class RecordSubscriptionPaymentDto extends createZodDto(recordSubscriptionPaymentSchema) {}
 export class VoidSubscriptionDto extends createZodDto(voidSubscriptionSchema) {}
 export class ListSubscriptionsQueryDto extends createZodDto(listSubscriptionsQuerySchema) {}
+export class PageQueryDto extends createZodDto(pageQuerySchema) {}

@@ -1,21 +1,32 @@
 import { Body, Controller, Get, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { type Page, type Payout, type RevenueReport, Role } from '@druk/shared';
+import { type Page, type PaymentMismatch, type Payout, type RevenueReport, Role } from '@druk/shared';
 import { ZodResponse } from 'nestjs-zod';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { VenueScoped } from '../../common/decorators/venue-scoped.decorator';
-import { PayoutDto, PayoutPageDto, RevenueReportDto } from '../../common/dto/responses';
+import { PaymentMismatchPageDto, PayoutDto, PayoutPageDto, RevenueReportDto } from '../../common/dto/responses';
 import { LedgerService } from './ledger.service';
-import { CreatePayoutDto, ListPayoutsQueryDto, MarkPayoutPaidDto, RevenueQueryDto, VenuePayoutsQueryDto } from './payments.dto';
+import { CreatePayoutDto, ListPayoutsQueryDto, MarkPayoutPaidDto, PageQueryDto, RevenueQueryDto, VenuePayoutsQueryDto } from './payments.dto';
+import { PaymentsService } from './payments.service';
 
 const uuid = new ParseUUIDPipe();
 
-/** Super admin: platform revenue and venue payouts (statements frozen per period, then marked paid). */
+/** Super admin: platform revenue, venue payouts (statements frozen per period, then marked paid), payment issues. */
 @Controller('admin')
 @Roles(Role.SUPER_ADMIN)
 export class AdminLedgerController {
-  constructor(private readonly ledger: LedgerService) {}
+  constructor(
+    private readonly ledger: LedgerService,
+    private readonly payments: PaymentsService,
+  ) {}
+
+  /** Payments a provider reported with another amount or currency (never confirmed): settle them by hand. */
+  @Get('payments/mismatches')
+  @ZodResponse({ status: HttpStatus.OK, type: PaymentMismatchPageDto })
+  mismatches(@Query() query: PageQueryDto): Promise<Page<PaymentMismatch>> {
+    return this.payments.listMismatches(query);
+  }
 
   @Get('revenue')
   @ZodResponse({ status: HttpStatus.OK, type: RevenueReportDto })

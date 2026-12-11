@@ -6,7 +6,7 @@ import { BookingHoldsService } from '../../src/modules/bookings/booking-holds.se
 import { PaymentsService } from '../../src/modules/payments/payments.service';
 import { MockPaymentProvider } from '../../src/modules/payments/providers/mock.provider';
 import { PrismaService } from '../../src/prisma/prisma.service';
-import { createTestApp, liveVenueAdmin, signUp } from './helpers';
+import { createTestApp, liveVenueAdmin, signUp, signUpSuperAdmin } from './helpers';
 
 const DAY = 86_400_000;
 
@@ -17,6 +17,7 @@ describe('payments (integration)', () => {
   let admin: { tokens: AuthTokens; venueId: string };
   let buyer: AuthTokens;
   let stranger: AuthTokens;
+  let root: AuthTokens;
   let day = 3;
   const http = () => request(app.getHttpServer());
   const bearer = (t: AuthTokens) => ({ Authorization: `Bearer ${t.accessToken}` });
@@ -29,6 +30,7 @@ describe('payments (integration)', () => {
     admin = await liveVenueAdmin(app, 'owner@pay.test', 'Pay Cinema');
     buyer = await signUp(app, 'buyer@pay.test');
     stranger = await signUp(app, 'stranger@pay.test');
+    root = await signUpSuperAdmin(app, 'root@pay.test');
   });
 
   afterAll(async () => {
@@ -112,6 +114,21 @@ describe('payments (integration)', () => {
     await deliver(mock.signedEvent({ id: `evt_${randomUUID()}`, type: 'payment.succeeded', ref, amount: 100, currency: 'BTN' })).expect(200);
     expect((await paymentRow(p.id)).status).toBe('PENDING');
     expect(await booking(bookingId)).toMatchObject({ bookingStatus: 'PENDING' });
+
+    // Surfaced to the super admin once, however often the provider repeats it.
+    await deliver(mock.signedEvent({ id: `evt_${randomUUID()}`, type: 'payment.succeeded', ref, amount: 100, currency: 'BTN' })).expect(200);
+    await http().get('/api/v1/admin/payments/mismatches').set(bearer(buyer)).expect(403);
+    const list = await http().get('/api/v1/admin/payments/mismatches').set(bearer(root)).expect(200);
+    expect(list.body.items.find((m: { paymentId: string }) => m.paymentId === p.id)).toMatchObject({
+      bookingId,
+      venueId: admin.venueId,
+      expectedCurrency: 'BTN',
+      reportedAmount: 100,
+      reportedCurrency: 'BTN',
+      status: 'PENDING',
+    });
+    const rootId = (await prisma.user.findFirstOrThrow({ where: { email: 'root@pay.test' } })).id;
+    expect(await prisma.notification.count({ where: { userId: rootId, type: 'SYSTEM', title: 'Payment amount mismatch' } })).toBe(1);
   });
 
   it('lets the customer retry after a failed payment', async () => {

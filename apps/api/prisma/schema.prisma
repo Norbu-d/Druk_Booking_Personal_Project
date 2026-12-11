@@ -488,21 +488,25 @@ model BookingSeat {
 }
 
 model Payment {
-  id             String        @id @default(uuid(7)) @db.Uuid
-  bookingId      String        @map("booking_id") @db.Uuid
-  userId         String        @map("user_id") @db.Uuid
-  amount         Int
-  currency       String        @default("BTN") @db.Char(3)
-  method         PaymentMethod
+  id               String        @id @default(uuid(7)) @db.Uuid
+  bookingId        String        @map("booking_id") @db.Uuid
+  userId           String        @map("user_id") @db.Uuid
+  amount           Int
+  currency         String        @default("BTN") @db.Char(3)
+  method           PaymentMethod
   /// Provider reference; unique so a provider transaction is recorded once.
-  transactionRef String?       @unique @map("transaction_ref")
-  status         PaymentStatus @default(PENDING)
+  transactionRef   String?       @unique @map("transaction_ref")
+  status           PaymentStatus @default(PENDING)
   /// Decided refund (0 = none). Set first, then sent to the provider; refundedAt marks it done (reconcile retries).
-  refundAmount   Int           @default(0) @map("refund_amount")
-  refundedAt     DateTime?     @map("refunded_at") @db.Timestamptz(3)
-  paidAt         DateTime?     @map("paid_at") @db.Timestamptz(3)
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  refundAmount     Int           @default(0) @map("refund_amount")
+  refundedAt       DateTime?     @map("refunded_at") @db.Timestamptz(3)
+  /// What the provider reported when it differs from amount/currency: never confirmed, shown to the super admin.
+  mismatchAmount   Int?          @map("mismatch_amount")
+  mismatchCurrency String?       @map("mismatch_currency") @db.Char(3)
+  mismatchAt       DateTime?     @map("mismatch_at") @db.Timestamptz(3)
+  paidAt           DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   booking        Booking         @relation(fields: [bookingId], references: [id])
   user           User            @relation(fields: [userId], references: [id])
@@ -511,6 +515,7 @@ model Payment {
   @@index([bookingId])
   @@index([userId, createdAt])
   @@index([status, createdAt])
+  @@index([mismatchAt])
   @@map("payments")
 }
 

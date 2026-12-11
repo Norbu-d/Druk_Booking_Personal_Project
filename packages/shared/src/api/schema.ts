@@ -772,6 +772,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/payments/mismatches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminLedgerController_mismatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/revenue": {
         parameters: {
             query?: never;
@@ -1626,6 +1642,30 @@ export interface components {
         WebhookAckDto_Output: {
             /** @enum {boolean} */
             received: true;
+        };
+        PaymentMismatchPageDto_Output: {
+            items: {
+                /** Format: uuid */
+                paymentId: string;
+                /** Format: uuid */
+                bookingId: string;
+                /** Format: uuid */
+                venueId: string;
+                venueName: string;
+                /** @enum {string} */
+                method: "MOCK" | "STRIPE" | "MBOB" | "BNB" | "PAY2GO" | "CASH";
+                /** @enum {string} */
+                status: "PENDING" | "SUCCEEDED" | "FAILED" | "REFUNDED";
+                expectedAmount: number;
+                expectedCurrency: string;
+                reportedAmount: number;
+                reportedCurrency: string;
+                transactionRef: string | null;
+                /** Format: date-time */
+                detectedAt: string;
+            }[];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         RevenueReportDto_Output: {
             /** Format: date-time */
@@ -3598,6 +3638,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_mismatches: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMismatchPageDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */
