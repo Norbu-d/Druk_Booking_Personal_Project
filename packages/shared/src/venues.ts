@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { emailSchema, phoneSchema } from './auth';
 import { pageQuerySchema } from './pagination';
+import { refundPolicySchema } from './refunds';
 
 export const VenueType = {
   CINEMA: 'CINEMA',
@@ -55,9 +56,12 @@ export const updateMyVenueSchema = registerVenueSchema
   .refine(atLeastOne, 'Provide at least one field to update');
 export type UpdateMyVenueInput = z.infer<typeof updateMyVenueSchema>;
 
-/** PATCH /venues/:id (approved venue, its admin): contact details only. Name, type and city changes go through support. */
+/**
+ * PATCH /venues/:id (approved venue, its admin): contact details and refund policy (applies to new bookings only).
+ * Name, type and city changes go through support.
+ */
 export const updateVenueSchema = z
-  .object({ description: text(1, 2000).nullable(), phone: phoneSchema, email: emailSchema })
+  .object({ description: text(1, 2000).nullable(), phone: phoneSchema, email: emailSchema, refundPolicy: refundPolicySchema })
   .partial()
   .refine(atLeastOne, 'Provide at least one field to update');
 export type UpdateVenueInput = z.infer<typeof updateVenueSchema>;
@@ -117,6 +121,8 @@ export const publicVenueSchema = z.object({
   phone: z.string(),
   email: z.string(),
   coverImageUrl: z.string().nullable(),
+  /** Effective policy (the default when the venue has not set one); shown before booking. */
+  refundPolicy: refundPolicySchema,
 });
 export type PublicVenue = z.infer<typeof publicVenueSchema>;
 

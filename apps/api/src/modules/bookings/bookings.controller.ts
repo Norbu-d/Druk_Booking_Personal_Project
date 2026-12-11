@@ -28,15 +28,6 @@ export class BookingsController {
   get(@CurrentUser() auth: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<Booking> {
     return this.bookings.get(auth.userId, id);
   }
-
-  /** Give up a hold before paying; the seats are free immediately. */
-  @Post(':id/cancel')
-  @Idempotent()
-  @HttpCode(HttpStatus.OK)
-  @ZodResponse({ status: HttpStatus.OK, type: BookingDto })
-  cancel(@CurrentUser() auth: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<Booking> {
-    return this.bookings.cancel(auth.userId, id);
-  }
 }
 
 @Controller('users/me/bookings')

@@ -244,6 +244,8 @@ model Venue {
   rejectionReason   String?     @map("rejection_reason")
   /// Platform commission in basis points (800 = 8%).
   commissionRateBps Int         @default(800) @map("commission_rate_bps")
+  /// Refund rules (shared refundPolicySchema); null = DEFAULT_REFUND_POLICY. Copied onto each booking at hold time.
+  refundPolicy      Json?       @map("refund_policy")
   approvedAt        DateTime?   @map("approved_at") @db.Timestamptz(3)
   createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -426,6 +428,8 @@ model Booking {
   bookingStatus BookingStatus @default(PENDING) @map("booking_status")
   qrToken       String?       @unique @map("qr_token")
   qrUsedAt      DateTime?     @map("qr_used_at") @db.Timestamptz(3)
+  /// The venue refund rules the customer saw when booking (venue changes never apply retroactively).
+  refundPolicy  Json?         @map("refund_policy")
   /// PENDING bookings hold their seats until this time (lock window); then the sweeper expires them.
   expiresAt     DateTime?     @map("expires_at") @db.Timestamptz(3)
   cancelledAt   DateTime?     @map("cancelled_at") @db.Timestamptz(3)
@@ -479,6 +483,9 @@ model Payment {
   /// Provider reference; unique so a provider transaction is recorded once.
   transactionRef String?       @unique @map("transaction_ref")
   status         PaymentStatus @default(PENDING)
+  /// Decided refund (0 = none). Set first, then sent to the provider; refundedAt marks it done (reconcile retries).
+  refundAmount   Int           @default(0) @map("refund_amount")
+  refundedAt     DateTime?     @map("refunded_at") @db.Timestamptz(3)
   paidAt         DateTime?     @map("paid_at") @db.Timestamptz(3)
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)

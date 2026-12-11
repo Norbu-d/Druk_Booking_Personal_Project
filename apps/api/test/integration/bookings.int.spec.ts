@@ -197,7 +197,6 @@ describe('booking engine (integration)', () => {
 
       const again = await http().post('/api/v1/payments/initiate').set(bearer(customers[2]!)).set(key()).send({ bookingId: booking.id, method: 'MOCK' }).expect(409);
       expect(again.body.errorCode).toBe(ErrorCode.BOOKING_INVALID_STATE);
-      await http().post(`/api/v1/bookings/${booking.id}/cancel`).set(bearer(customers[2]!)).set(key()).expect(409);
       await http().get(`/api/v1/bookings/${booking.id}`).set(bearer(customers[3]!)).expect(404);
       await http().post('/api/v1/payments/initiate').set(bearer(customers[3]!)).set(key()).send({ bookingId: booking.id, method: 'MOCK' }).expect(404);
 
@@ -234,17 +233,16 @@ describe('booking engine (integration)', () => {
       expect((await prisma.schedule.findUniqueOrThrow({ where: { id: show.id } })).availableCount).toBe(5);
     });
 
-    it('cancels a schedule only while nobody holds a seat', async () => {
+    it('lets the venue cancel a schedule: holds end, the seats free up, new holds are refused', async () => {
       const resourceId = await hall('Hall S1');
       const busy = await showtime(resourceId);
-      await hold(customers[6]!, busy.id, [show(busy, 'A1')]).expect(201);
-      const refused = await http().post(`/api/v1/venues/${admin.venueId}/schedules/${busy.id}/cancel`).set(bearer(admin.tokens)).expect(409);
-      expect(refused.body.errorCode).toBe(ErrorCode.SCHEDULE_HAS_BOOKINGS);
-
-      const empty = await showtime(resourceId);
-      const ok = await http().post(`/api/v1/venues/${admin.venueId}/schedules/${empty.id}/cancel`).set(bearer(admin.tokens)).expect(200);
-      expect(ok.body.status).toBe('CANCELLED');
-      const late = await hold(customers[6]!, empty.id, [show(empty, 'A1')]).expect(404);
+      const held = await hold(customers[6]!, busy.id, [show(busy, 'A1')]).expect(201);
+      const ok = await http().post(`/api/v1/venues/${admin.venueId}/schedules/${busy.id}/cancel`).set(bearer(admin.tokens)).expect(200);
+      expect(ok.body).toMatchObject({ status: 'CANCELLED', availableCount: 6 });
+      expect((await prisma.booking.findUniqueOrThrow({ where: { id: held.body.id } })).bookingStatus).toBe('CANCELLED');
+      const again = await http().post(`/api/v1/venues/${admin.venueId}/schedules/${busy.id}/cancel`).set(bearer(admin.tokens)).expect(409);
+      expect(again.body.errorCode).toBe(ErrorCode.SCHEDULE_NOT_BOOKABLE);
+      const late = await hold(customers[6]!, busy.id, [show(busy, 'A2')]).expect(404);
       expect(late.body.errorCode).toBe(ErrorCode.SCHEDULE_NOT_FOUND);
     });
   });

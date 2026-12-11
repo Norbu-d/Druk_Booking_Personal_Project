@@ -1950,54 +1950,6 @@
         ]
       }
     },
-    "/api/v1/venues/{venueId}/schedules/{scheduleId}/cancel": {
-      "post": {
-        "operationId": "VenueSchedulesController_cancelSchedule",
-        "parameters": [
-          {
-            "name": "venueId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "scheduleId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScheduleDto_Output"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error: {statusCode, message, errorCode, requestId}",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "VenueSchedules"
-        ]
-      }
-    },
     "/api/v1/schedules/{id}": {
       "get": {
         "operationId": "SchedulesController_detail",
@@ -2098,55 +2050,6 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookingDto_Output"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error: {statusCode, message, errorCode, requestId}",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Bookings"
-        ]
-      }
-    },
-    "/api/v1/bookings/{id}/cancel": {
-      "post": {
-        "operationId": "BookingsController_cancel",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Unique per attempt (8-128 chars); reuse it only to retry the same request",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -2508,6 +2411,103 @@
           "Payments"
         ],
         "security": []
+      }
+    },
+    "/api/v1/bookings/{id}/cancel": {
+      "post": {
+        "operationId": "CancellationsController_cancelBooking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unique per attempt (8-128 chars); reuse it only to retry the same request",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {statusCode, message, errorCode, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cancellations"
+        ]
+      }
+    },
+    "/api/v1/venues/{venueId}/schedules/{scheduleId}/cancel": {
+      "post": {
+        "operationId": "CancellationsController_cancelSchedule",
+        "parameters": [
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scheduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {statusCode, message, errorCode, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cancellations"
+        ]
       }
     }
   },
@@ -3070,6 +3070,31 @@
             "type": "string",
             "nullable": true
           },
+          "refundPolicy": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "properties": {
+                "hoursBefore": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 720
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "hoursBefore",
+                "percent"
+              ],
+              "additionalProperties": false
+            }
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -3161,6 +3186,7 @@
           "phone",
           "email",
           "coverImageUrl",
+          "refundPolicy",
           "status",
           "submittedAt",
           "rejectionReason",
@@ -3394,6 +3420,31 @@
                 "coverImageUrl": {
                   "type": "string",
                   "nullable": true
+                },
+                "refundPolicy": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hoursBefore": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 720
+                      },
+                      "percent": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "hoursBefore",
+                      "percent"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -3408,7 +3459,8 @@
                 "currency",
                 "phone",
                 "email",
-                "coverImageUrl"
+                "coverImageUrl",
+                "refundPolicy"
               ],
               "additionalProperties": false
             }
@@ -3477,6 +3529,31 @@
           "coverImageUrl": {
             "type": "string",
             "nullable": true
+          },
+          "refundPolicy": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "properties": {
+                "hoursBefore": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 720
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "hoursBefore",
+                "percent"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -3491,7 +3568,8 @@
           "currency",
           "phone",
           "email",
-          "coverImageUrl"
+          "coverImageUrl",
+          "refundPolicy"
         ],
         "additionalProperties": false
       },
@@ -3562,6 +3640,30 @@
           },
           "email": {
             "type": "string"
+          },
+          "refundPolicy": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hoursBefore": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 720
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "hoursBefore",
+                "percent"
+              ]
+            }
           }
         }
       },
@@ -3621,6 +3723,31 @@
                 "coverImageUrl": {
                   "type": "string",
                   "nullable": true
+                },
+                "refundPolicy": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hoursBefore": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 720
+                      },
+                      "percent": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "hoursBefore",
+                      "percent"
+                    ],
+                    "additionalProperties": false
+                  }
                 },
                 "status": {
                   "type": "string",
@@ -3735,6 +3862,7 @@
                 "phone",
                 "email",
                 "coverImageUrl",
+                "refundPolicy",
                 "status",
                 "submittedAt",
                 "rejectionReason",
@@ -3811,6 +3939,31 @@
           "coverImageUrl": {
             "type": "string",
             "nullable": true
+          },
+          "refundPolicy": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "properties": {
+                "hoursBefore": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 720
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "hoursBefore",
+                "percent"
+              ],
+              "additionalProperties": false
+            }
           },
           "status": {
             "type": "string",
@@ -3925,6 +4078,7 @@
           "phone",
           "email",
           "coverImageUrl",
+          "refundPolicy",
           "status",
           "submittedAt",
           "rejectionReason",
@@ -4791,6 +4945,39 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "nullable": true
           },
+          "refundPolicy": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "properties": {
+                "hoursBefore": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 720
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "hoursBefore",
+                "percent"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refundAmount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "refundPending": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -4816,6 +5003,9 @@
           "qrToken",
           "qrUsedAt",
           "cancelledAt",
+          "refundPolicy",
+          "refundAmount",
+          "refundPending",
           "createdAt"
         ],
         "additionalProperties": false
@@ -4945,6 +5135,39 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                   "nullable": true
                 },
+                "refundPolicy": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hoursBefore": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 720
+                      },
+                      "percent": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "hoursBefore",
+                      "percent"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "refundAmount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "refundPending": {
+                  "type": "boolean"
+                },
                 "createdAt": {
                   "type": "string",
                   "format": "date-time",
@@ -4970,6 +5193,9 @@
                 "qrToken",
                 "qrUsedAt",
                 "cancelledAt",
+                "refundPolicy",
+                "refundAmount",
+                "refundPending",
                 "createdAt"
               ],
               "additionalProperties": false

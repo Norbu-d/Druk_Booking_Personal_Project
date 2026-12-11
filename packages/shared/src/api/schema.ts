@@ -580,22 +580,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/venues/{venueId}/schedules/{scheduleId}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["VenueSchedulesController_cancelSchedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/schedules/{id}": {
         parameters: {
             query?: never;
@@ -638,22 +622,6 @@ export interface paths {
         get: operations["BookingsController_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BookingsController_cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -766,6 +734,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["PaymentsController_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancellationsController_cancelBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/venues/{venueId}/schedules/{scheduleId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancellationsController_cancelSchedule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -908,6 +908,10 @@ export interface components {
             phone: string;
             email: string;
             coverImageUrl: string | null;
+            refundPolicy: {
+                hoursBefore: number;
+                percent: number;
+            }[];
             /** @enum {string} */
             status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
             /** Format: date-time */
@@ -987,6 +991,10 @@ export interface components {
                 phone: string;
                 email: string;
                 coverImageUrl: string | null;
+                refundPolicy: {
+                    hoursBefore: number;
+                    percent: number;
+                }[];
             }[];
             /** Format: uuid */
             nextCursor: string | null;
@@ -1006,6 +1014,10 @@ export interface components {
             phone: string;
             email: string;
             coverImageUrl: string | null;
+            refundPolicy: {
+                hoursBefore: number;
+                percent: number;
+            }[];
         };
         RegisterVenueDto: {
             /** @enum {string} */
@@ -1021,6 +1033,10 @@ export interface components {
             description?: string | null;
             phone?: string;
             email?: string;
+            refundPolicy?: {
+                hoursBefore: number;
+                percent: number;
+            }[];
         };
         AdminVenuePageDto_Output: {
             items: {
@@ -1038,6 +1054,10 @@ export interface components {
                 phone: string;
                 email: string;
                 coverImageUrl: string | null;
+                refundPolicy: {
+                    hoursBefore: number;
+                    percent: number;
+                }[];
                 /** @enum {string} */
                 status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
                 /** Format: date-time */
@@ -1083,6 +1103,10 @@ export interface components {
             phone: string;
             email: string;
             coverImageUrl: string | null;
+            refundPolicy: {
+                hoursBefore: number;
+                percent: number;
+            }[];
             /** @enum {string} */
             status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
             /** Format: date-time */
@@ -1327,6 +1351,12 @@ export interface components {
             qrUsedAt: string | null;
             /** Format: date-time */
             cancelledAt: string | null;
+            refundPolicy: {
+                hoursBefore: number;
+                percent: number;
+            }[];
+            refundAmount: number;
+            refundPending: boolean;
             /** Format: date-time */
             createdAt: string;
         };
@@ -1365,6 +1395,12 @@ export interface components {
                 qrUsedAt: string | null;
                 /** Format: date-time */
                 cancelledAt: string | null;
+                refundPolicy: {
+                    hoursBefore: number;
+                    percent: number;
+                }[];
+                refundAmount: number;
+                refundPending: boolean;
                 /** Format: date-time */
                 createdAt: string;
             }[];
@@ -2875,37 +2911,6 @@ export interface operations {
             };
         };
     };
-    VenueSchedulesController_cancelSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                venueId: string;
-                scheduleId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleDto_Output"];
-                };
-            };
-            /** @description Error: {statusCode, message, errorCode, requestId} */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
     SchedulesController_detail: {
         parameters: {
             query?: never;
@@ -2975,39 +2980,6 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookingDto_Output"];
-                };
-            };
-            /** @description Error: {statusCode, message, errorCode, requestId} */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    BookingsController_cancel: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Unique per attempt (8-128 chars); reuse it only to retry the same request */
-                "Idempotency-Key": string;
-            };
             path: {
                 id: string;
             };
@@ -3244,6 +3216,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WebhookAckDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CancellationsController_cancelBooking: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per attempt (8-128 chars); reuse it only to retry the same request */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CancellationsController_cancelSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */

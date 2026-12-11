@@ -4,6 +4,8 @@ import type { Env } from '../../config/env.schema';
 import { BookingsModule } from '../bookings/bookings.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PaymentReconcileProcessor, PaymentReconcileScheduler } from './payment-reconcile.processor';
+import { CancellationsController } from './cancellations.controller';
+import { CancellationsService } from './cancellations.service';
 import { PaymentsController } from './payments.controller';
 import { PaymentsService } from './payments.service';
 import { MockPaymentProvider } from './providers/mock.provider';
@@ -17,9 +19,10 @@ export class PaymentsModule {
     return {
       module: PaymentsModule,
       imports: [BookingsModule.register(), NotificationsModule],
-      controllers: [PaymentsController],
+      controllers: [PaymentsController, CancellationsController],
       providers: [
         PaymentsService,
+        CancellationsService,
         MockPaymentProvider,
         PaymentReconcileScheduler,
         ...(withQueue ? [PaymentReconcileProcessor] : []),

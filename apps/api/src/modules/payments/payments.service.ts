@@ -162,7 +162,7 @@ export class PaymentsService {
 
   /**
    * Safety net for lost webhooks and crashes, every minute: PENDING payments older than a minute are checked with
-   * the provider; SUCCEEDED payments whose booking never got confirmed (refund failed earlier) are refunded again.
+   * the provider; decided refunds that did not reach the provider yet are sent again.
    */
   async reconcile(): Promise<number> {
     const now = Date.now();
@@ -183,15 +183,8 @@ export class PaymentsService {
         this.logger.warn({ err: e, paymentId: row.id }, 'reconcile: provider check failed, next run retries');
       }
     }
-    const stranded = await this.prisma.payment.findMany({
-      where: { status: 'SUCCEEDED', booking: { bookingStatus: { notIn: ['CONFIRMED', 'COMPLETED'] } } },
-      select: paymentSelect,
-      take: 100,
-    });
-    for (const row of stranded) {
-      const provider = this.providerFor(row.method);
-      if (provider) await this.refundLate(provider, row);
-    }
+    const unsent = await this.prisma.payment.findMany({ where: { refundAmount: { gt: 0 }, refundedAt: null }, select: { id: true }, take: 100 });
+    for (const { id } of unsent) await this.executeRefund(id);
     return settled;
   }
 
@@ -218,30 +211,44 @@ export class PaymentsService {
         data: { status: 'SUCCEEDED', paidAt: new Date() },
       });
       if (count === 0) return 'already-settled' as const;
-      return (await this.bookings.confirmPaid(tx, payment.bookingId)) ? ('confirmed' as const) : ('refund' as const);
+      if (await this.bookings.confirmPaid(tx, payment.bookingId)) return 'confirmed' as const;
+      // Hold ended or already paid: decide the full refund in the same transaction (durable before the provider call).
+      await tx.payment.update({ where: { id: payment.id }, data: { refundAmount: payment.amount } });
+      return 'refund' as const;
     });
     if (outcome === 'confirmed') await this.bookings.announceConfirmed(payment.bookingId);
-    if (outcome === 'refund') await this.refundLate(provider, { ...payment, status: 'SUCCEEDED' });
+    if (outcome === 'refund') {
+      await this.notifications.notify([payment.userId], {
+        type: 'CANCELLATION',
+        title: 'Payment refunded',
+        body: 'Your seats were released before the payment arrived, so we are refunding it in full.',
+        data: { screen: 'booking', bookingId: payment.bookingId },
+      });
+      await this.executeRefund(payment.id);
+    }
   }
 
-  /** Money for a booking we could not confirm (hold ended, or paid twice): refund it in full and tell the customer. */
-  private async refundLate(provider: PaymentProvider, payment: PaymentRow): Promise<void> {
-    const ref = payment.transactionRef;
-    if (!ref) return;
-    try {
-      await this.guard(provider).call((signal) => provider.refund(ref, payment.amount, signal));
-    } catch (e) {
-      this.logger.error({ err: e, paymentId: payment.id }, 'late-payment refund failed; reconcile retries');
-      return;
+  /**
+   * Sends a decided refund (payments.refund_amount) to the provider and marks it done. Safe to repeat: only an
+   * unsent refund is sent, and the mark is conditional. A failure leaves it for the reconcile job.
+   */
+  async executeRefund(paymentId: string): Promise<boolean> {
+    const p = await this.prisma.payment.findUnique({ where: { id: paymentId }, select: { ...paymentSelect, refundAmount: true, refundedAt: true } });
+    if (!p || p.refundAmount <= 0 || p.refundedAt || !p.transactionRef) return false;
+    const provider = this.providerFor(p.method);
+    if (!provider) {
+      this.logger.error({ paymentId }, 'refund for a provider that is not enabled');
+      return false;
     }
-    const { count } = await this.prisma.payment.updateMany({ where: { id: payment.id, status: 'SUCCEEDED' }, data: { status: 'REFUNDED' } });
-    if (count === 0) return;
-    await this.notifications.notify([payment.userId], {
-      type: 'CANCELLATION',
-      title: 'Payment refunded',
-      body: 'Your seats were released before the payment arrived, so we refunded it in full.',
-      data: { screen: 'booking', bookingId: payment.bookingId },
-    });
+    const ref = p.transactionRef;
+    try {
+      await this.guard(provider).call((signal) => provider.refund(ref, p.refundAmount, signal));
+    } catch (e) {
+      this.logger.error({ err: e, paymentId }, 'refund failed; reconcile retries');
+      return false;
+    }
+    const { count } = await this.prisma.payment.updateMany({ where: { id: paymentId, refundedAt: null }, data: { refundedAt: new Date(), status: 'REFUNDED' } });
+    return count === 1;
   }
 
   private providerFor(method: PaymentMethod): PaymentProvider | undefined {

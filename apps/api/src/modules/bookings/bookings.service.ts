@@ -21,6 +21,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { compareSeats } from '../schedules/schedule.mapper';
 import { bookableScheduleWhere, scheduleNotFound } from '../schedules/schedules.service';
 import { manageableVenue } from '../schedules/venue-access';
+import { effectiveRefundPolicy } from '../venues/venue.mapper';
 import { bookingSelect, toBooking } from './booking.mapper';
 import { BookingHoldsService, type ReleasedHold } from './booking-holds.service';
 import { splitAmount } from './fees';
@@ -58,7 +59,7 @@ export class BookingsService {
         venueId: true,
         startTime: true,
         currency: true,
-        venue: { select: { commissionRateBps: true } },
+        venue: { select: { commissionRateBps: true, refundPolicy: true } },
         seats: { where: { id: { in: input.seatIds } }, select: { id: true, price: true } },
       },
     });
@@ -91,6 +92,7 @@ export class BookingsService {
             totalAmount: total,
             ...split,
             currency: schedule.currency,
+            refundPolicy: effectiveRefundPolicy(schedule.venue.refundPolicy), // the rules the customer accepts now
             expiresAt: new Date(Date.now() + LOCK_MS),
             seats: { create: schedule.seats.map((s) => ({ seatId: s.id, price: s.price })) },
           },
@@ -156,19 +158,6 @@ export class BookingsService {
     await this.locks.extend(b.seats.map((s) => s.seatId), bookingId, expiresAt.getTime() - now);
     return expiresAt;
   }
-  /** Cancels a hold (PENDING). Paid bookings are cancelled through refunds. */
-  async cancel(userId: string, bookingId: string): Promise<Booking> {
-    const owned = await this.prisma.booking.findFirst({ where: { id: bookingId, userId }, select: { id: true } });
-    if (!owned) throw bookingNotFound();
-    const released = await this.prisma.$transaction((tx) => this.holds.release(tx, bookingId, 'CANCELLED', false));
-    if (!released) {
-      const b = await this.get(userId, bookingId);
-      throw new AppException(409, ErrorCode.BOOKING_INVALID_STATE, `A ${b.bookingStatus.toLowerCase()} booking cannot be cancelled here`);
-    }
-    await this.holds.announceFreed([released]);
-    return this.get(userId, bookingId);
-  }
-
   async get(userId: string, bookingId: string): Promise<Booking> {
     const row = await this.prisma.booking.findFirst({ where: { id: bookingId, userId, scheduleId: { not: null } }, select: bookingSelect });
     if (!row) throw bookingNotFound();

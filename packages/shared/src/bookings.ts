@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pageQuerySchema } from './pagination';
+import { refundPolicySchema } from './refunds';
 
 /** Product rule: a seat or slot is held for 10 minutes while the customer pays (docs/product.md). */
 export const SEAT_LOCK_MINUTES = 10;
@@ -206,6 +207,11 @@ export const bookingSchema = z.object({
   qrToken: z.string().nullable(),
   qrUsedAt: z.iso.datetime().nullable(),
   cancelledAt: z.iso.datetime().nullable(),
+  /** The rules accepted at booking time; the app previews refundFor() before cancelling. */
+  refundPolicy: refundPolicySchema,
+  /** Refund decided for this booking (minor units); refundPending while the provider has not confirmed it. */
+  refundAmount: z.number().int(),
+  refundPending: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 export type Booking = z.infer<typeof bookingSchema>;

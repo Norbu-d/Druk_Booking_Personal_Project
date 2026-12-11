@@ -122,33 +122,6 @@ export class SchedulesService {
     return { created: slots.length };
   }
 
-  /**
-   * Cancel a schedule nobody holds or has booked. One conditional UPDATE (available = total) so it cannot race a
-   * booking, which decrements available_count on the same row. Refunding booked schedules arrives with payments.
-   */
-  async cancel(venueId: string, auth: AuthUser, scheduleId: string): Promise<Schedule> {
-    await manageableVenue(this.prisma, venueId, auth);
-    const { count } = await this.prisma.schedule.updateMany({
-      where: {
-        id: scheduleId,
-        venueId,
-        deletedAt: null,
-        status: { in: ['UPCOMING', 'ACTIVE'] },
-        availableCount: { equals: this.prisma.schedule.fields.totalCapacity },
-      },
-      data: { status: 'CANCELLED' },
-    });
-    const row = await this.prisma.schedule.findFirst({ where: { id: scheduleId, venueId, deletedAt: null }, select: scheduleSelect });
-    if (!row) throw scheduleNotFound();
-    if (count === 0) {
-      if (row.status !== 'UPCOMING' && row.status !== 'ACTIVE') {
-        throw new AppException(409, ErrorCode.SCHEDULE_NOT_BOOKABLE, 'The schedule is already cancelled or finished');
-      }
-      throw new AppException(409, ErrorCode.SCHEDULE_HAS_BOOKINGS, 'Seats are held or booked; cancelling with refunds comes with payments');
-    }
-    return toSchedule(row);
-  }
-
   /** Public: a live venue's upcoming schedules by start time. Cursor = last schedule id (keyset on start time, id). */
   async list(venueId: string, query: ListSchedulesQuery): Promise<Page<Schedule>> {
     const venue = await this.prisma.venue.findFirst({ where: { id: venueId, status: 'APPROVED', deletedAt: null }, select: { id: true } });

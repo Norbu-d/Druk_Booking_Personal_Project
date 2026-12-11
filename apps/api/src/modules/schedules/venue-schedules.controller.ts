@@ -83,12 +83,4 @@ export class VenueSchedulesController {
   createSlots(@Param('venueId', uuid) venueId: string, @CurrentUser() auth: AuthUser, @Body() body: CreateSlotsDto): Promise<CreateSlotsResponse> {
     return this.schedules.createSlots(venueId, auth, body);
   }
-
-  @Post('schedules/:scheduleId/cancel')
-  @Roles(Role.VENUE_ADMIN, Role.SUPER_ADMIN)
-  @VenueScoped()
-  @ZodResponse({ status: HttpStatus.OK, type: ScheduleDto })
-  cancelSchedule(@Param('venueId', uuid) venueId: string, @Param('scheduleId', uuid) scheduleId: string, @CurrentUser() auth: AuthUser): Promise<Schedule> {
-    return this.schedules.cancel(venueId, auth, scheduleId);
-  }
 }

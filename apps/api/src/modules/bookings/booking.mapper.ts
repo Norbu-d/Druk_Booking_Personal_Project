@@ -1,6 +1,7 @@
 import type { Booking } from '@druk/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { compareSeats } from '../schedules/schedule.mapper';
+import { effectiveRefundPolicy } from '../venues/venue.mapper';
 
 export const bookingSelect = {
   id: true,
@@ -17,6 +18,8 @@ export const bookingSelect = {
   qrUsedAt: true,
   cancelledAt: true,
   createdAt: true,
+  refundPolicy: true,
+  payments: { where: { refundAmount: { gt: 0 } }, select: { refundAmount: true, refundedAt: true } },
   venue: { select: { name: true } },
   schedule: { select: { title: true, startTime: true, endTime: true } },
   seats: { select: { seatId: true, price: true, seat: { select: { identifier: true } } } },
@@ -50,6 +53,9 @@ export function toBooking(b: BookingRow): Booking {
     qrToken: ticketVisible ? b.qrToken : null,
     qrUsedAt: iso(b.qrUsedAt),
     cancelledAt: iso(b.cancelledAt),
+    refundPolicy: effectiveRefundPolicy(b.refundPolicy),
+    refundAmount: b.payments.reduce((sum, p) => sum + p.refundAmount, 0),
+    refundPending: b.payments.some((p) => p.refundedAt === null),
     createdAt: b.createdAt.toISOString(),
   };
 }

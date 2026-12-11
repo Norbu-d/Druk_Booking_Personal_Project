@@ -28,11 +28,20 @@ export class BookingHoldsService {
     private readonly events: SeatEventsService,
   ) {}
 
-  /** Releases one hold inside tx. overdueOnly: only if its lock window has passed (expiry), else any PENDING (cancel). */
-  async release(tx: Tx, bookingId: string, to: 'EXPIRED' | 'CANCELLED', overdueOnly: boolean): Promise<ReleasedHold | null> {
+  /**
+   * Releases one booking's seats inside tx. overdueOnly: only a PENDING hold whose window has passed (expiry);
+   * from CONFIRMED: a paid booking being cancelled (the caller records the refund in the same tx).
+   */
+  async release(
+    tx: Tx,
+    bookingId: string,
+    to: 'EXPIRED' | 'CANCELLED',
+    overdueOnly: boolean,
+    from: 'PENDING' | 'CONFIRMED' = 'PENDING',
+  ): Promise<ReleasedHold | null> {
     const now = new Date();
     const { count } = await tx.booking.updateMany({
-      where: { id: bookingId, bookingStatus: 'PENDING', ...(overdueOnly ? { expiresAt: { lte: now } } : {}) },
+      where: { id: bookingId, bookingStatus: from, ...(overdueOnly ? { expiresAt: { lte: now } } : {}) },
       data: { bookingStatus: to, ...(to === 'CANCELLED' ? { cancelledAt: now } : {}) },
     });
     if (count === 0) return null;

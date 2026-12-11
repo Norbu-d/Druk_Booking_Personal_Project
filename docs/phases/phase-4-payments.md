@@ -10,11 +10,16 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - apps/api/src/modules/payments/ -> initiate (Idempotency-Key, one payment row per attempt, hold +5 min once when the provider is down), get, verify, webhook (raw body signature, webhook_events dedup), settle (conditional, late money refunded), mock-complete
 - apps/api/src/modules/payments/payment-reconcile.processor.ts -> every minute: lost webhooks settled via the provider, failed late refunds retried
 - apps/api/src/modules/bookings/bookings.service.ts -> confirmPaid / announceConfirmed / extendHold; POST /bookings/:id/confirm removed (payments confirm bookings)
+- apps/api/prisma/migrations/*_refunds -> venues.refund_policy, bookings.refund_policy snapshot, payments.refund_amount/refunded_at + CHECKs
+- packages/shared/src/refunds.ts -> refund rule/policy schemas, DEFAULT_REFUND_POLICY, refundFor() (unit tested)
+- apps/api/src/modules/payments/cancellations.service.ts + controller -> customer cancel (hold, or paid with policy refund before start/scan), venue schedule cancel (full refunds, notifications)
+- apps/api/src/modules/payments/payments.service.ts executeRefund -> durable refund send, retried by reconcile
+- apps/api/test/integration/refunds.int.spec.ts -> 5 tests: full/half/none, scanned and started refused, policy snapshot, provider failure + reconcile, venue cancel (74 integration total)
 - apps/api/test/integration/payments.int.spec.ts -> 9 tests: end to end, duplicate + out-of-order webhooks, forged/tampered/unknown, amount mismatch, retry after failure, late payment refund, provider down + hold extension, verify, reconcile, privacy (69 integration total)
 
 ## Remaining
 - [ ] Stripe adapter in test mode (Connect only if commission splitting needs it; confirm entity path first, see docs/business.md). Developer: free Stripe test account and keys first
-- [ ] Refund flow honouring each venue's refund policy (venue refund rules column + customer cancel of CONFIRMED bookings + venue cancel of a schedule)
+- [x] Refund flow honouring each venue's refund policy (customer cancel, venue schedule cancel)
 - [ ] Venue payout ledger (weekly/monthly) and super-admin revenue queries
 - [ ] Subscription records; manual "mark paid" admin action for Nu 200/month
 - [ ] mBoB adapter when API access is granted
@@ -28,4 +33,5 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - Test with Stripe CLI webhook replay.
 - Webhook signatures need the exact bytes: the app is created with rawBody: true (main.ts and the integration test helper).
 - BookingsModule.register() is memoized: it is imported by AppModule and PaymentsModule and must stay one instance.
+- Refund money first, notify second: the notification says 'on its way'; refundPending on the booking shows when the provider has not confirmed yet.
 - The circuit breaker is per process: with several instances each opens on its own.

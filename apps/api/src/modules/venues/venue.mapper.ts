@@ -1,4 +1,4 @@
-import type { AdminVenue, OwnVenue, PublicVenue, VenueDocument } from '@druk/shared';
+import { type AdminVenue, DEFAULT_REFUND_POLICY, type OwnVenue, type PublicVenue, type RefundPolicy, refundPolicySchema, type VenueDocument } from '@druk/shared';
 import type { Prisma } from '../../generated/prisma/client';
 
 /** Explicit selects: commission, owner id and review fields never leak into public responses. */
@@ -15,6 +15,7 @@ export const publicVenueSelect = {
   phone: true,
   email: true,
   coverImageUrl: true,
+  refundPolicy: true,
 } as const satisfies Prisma.VenueSelect;
 
 export const venueDocumentSelect = {
@@ -62,7 +63,14 @@ export function toPublicVenue(v: PublicRow): PublicVenue {
     phone: v.phone,
     email: v.email,
     coverImageUrl: v.coverImageUrl,
+    refundPolicy: effectiveRefundPolicy(v.refundPolicy),
   };
+}
+
+/** A stored policy (venue or booking snapshot), or the default when unset or unreadable. */
+export function effectiveRefundPolicy(stored: Prisma.JsonValue | null): RefundPolicy {
+  const parsed = refundPolicySchema.safeParse(stored);
+  return parsed.success ? parsed.data : DEFAULT_REFUND_POLICY;
 }
 
 export function toVenueDocument(d: DocumentRow): VenueDocument {
