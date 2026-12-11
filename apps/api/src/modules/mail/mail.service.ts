@@ -13,7 +13,9 @@ export type MailTemplate =
   | 'venue-approved'
   | 'venue-rejected'
   | 'venue-suspended'
-  | 'venue-reinstated';
+  | 'venue-reinstated'
+  | 'subscription-due'
+  | 'subscription-past-due';
 
 export interface OutgoingMail {
   to: string;
@@ -23,6 +25,8 @@ export interface OutgoingMail {
   venueName?: string;
   /** venue-rejected / venue-suspended: the super admin's reason. */
   reason?: string;
+  /** subscription-*: the paid-until date, already formatted for people. */
+  date?: string;
 }
 
 /** p***@example.bt: logs must never contain full emails. */

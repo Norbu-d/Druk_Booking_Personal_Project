@@ -26,6 +26,8 @@ describe('renderMail', () => {
       'venue-rejected',
       'venue-suspended',
       'venue-reinstated',
+      'subscription-due',
+      'subscription-past-due',
     ] as const;
     for (const template of templates) {
       expect(renderMail({ to: 'a@b.bt', template, link: 'https://x.bt/l', venueName: 'V', reason: 'R' }).subject.length).toBeGreaterThan(0);

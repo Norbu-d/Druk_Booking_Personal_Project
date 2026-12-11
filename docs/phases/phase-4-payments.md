@@ -23,6 +23,10 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - apps/api/prisma/migrations/*_subscriptions -> subscription payment fields, venues.subscription_fee, no-overlap exclusion (voided rows excluded), CHECKs
 - packages/shared/src/subscriptions.ts -> subscription state, record payment/void inputs, record and venue state schemas; SUBSCRIPTION_* error codes
 - apps/api/src/modules/payments/subscriptions.service.ts + controller -> record payment (continues from last paid end or now), void, venue detail, admin list by state (SQL)
+- apps/api/src/modules/payments/subscriptions.service.ts sendReminders -> latest paid period of approved venues: in-app + email 3 days before the end and once when past due (30-day window), claimed by conditional update
+- apps/api/src/modules/payments/payment-reconcile.processor.ts -> one payments-queue worker dispatching by job name: reconcile every minute, subscription reminders every 6 h
+- apps/api/src/jobs/mail/templates.ts -> subscription-due and subscription-past-due mails
+- apps/api/test/jest-integration.json -> github-actions reporter: failing tests show as public check-run annotations
 - apps/api/src/modules/payments/months.ts -> calendar month addition in UTC with day clamping (unit tested)
 - apps/api/test/integration/subscriptions.int.spec.ts -> 3 tests: default state, back-to-back periods, overlap, roles, past due list, void and re-record, audit (82 integration total)
 - apps/api/prisma/migrations/*_payment_mismatch -> payments.mismatch_amount/currency/at + all-or-none CHECK
@@ -34,7 +38,7 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - [x] Refund flow honouring each venue's refund policy (customer cancel, venue schedule cancel)
 - [x] Venue payout ledger (weekly/monthly) and super-admin revenue queries (bank transfer itself stays manual)
 - [x] Subscription records; manual "mark paid" admin action for Nu 200/month
-- [ ] Subscription reminders: notify venue admins 3 days before paidUntil and when past due (daily job)
+- [x] Subscription reminders: notify venue admins 3 days before paidUntil and when past due (every 6 h)
 - [ ] Super admin can change a venue subscription_fee (now DB only)
 - [ ] mBoB adapter when API access is granted
 - [x] Payment amount mismatch: surface to super admin (stored + notified + admin list)
@@ -50,5 +54,7 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - BookingsModule.register() is memoized: it is imported by AppModule and PaymentsModule and must stay one instance.
 - Refund money first, notify second: the notification says 'on its way'; refundPending on the booking shows when the provider has not confirmed yet.
 - The circuit breaker is per process: with several instances each opens on its own.
+- CI integration tests failed twice (448f9ad, 266fe6b) but never locally (4 clean runs, also TZ=UTC): a timing flake on the slower runner. Find the test name in the check-run annotations (github-actions reporter), fix the cause, do not just add retries.
+- Only one @Processor per BullMQ queue: a second one would also receive the other job names. Dispatch by job.name.
 - Revenue reads payments by paid_at/refunded_at: tests that check totals must move their money into a window no other suite uses (ledger test uses 2020).
 - Changing an applied migration locally: drop its objects and its _prisma_migrations row, then migrate deploy (integration tests use fresh Testcontainers DBs).

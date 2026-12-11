@@ -15,7 +15,14 @@ import { pageTake, toPage } from '../../common/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { MailService } from '../mail/mail.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { addMonths } from './months';
+
+const REMIND_BEFORE_MS = 3 * 86_400_000;
+const PAST_DUE_WINDOW_MS = 30 * 86_400_000;
+/** 15 January 2027, in Bhutan time. */
+const formatDay = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Thimphu' });
 
 const venueNotFound = () => new AppException(404, ErrorCode.VENUE_NOT_FOUND, 'Venue not found');
 
@@ -49,6 +56,8 @@ export class SubscriptionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
+    private readonly mail: MailService,
   ) {}
 
   /** A paid period starts where the last one ended, or now if that is later (an unpaid gap is not billed). */
@@ -110,6 +119,50 @@ export class SubscriptionsService {
       return updated;
     });
     return toRecord(row);
+  }
+
+  /**
+   * Reminds venue admins about their latest paid period, once each: when it ends within 3 days, and when it has
+   * ended (within the last 30 days) with nothing after it. Approved venues only. Returns how many were sent.
+   */
+  async sendReminders(now = new Date()): Promise<number> {
+    let sent = 0;
+    for (const kind of ['due', 'past-due'] as const) {
+      const window =
+        kind === 'due'
+          ? Prisma.sql`s.reminder_sent_at IS NULL AND s.current_period_end > ${now} AND s.current_period_end <= ${new Date(now.getTime() + REMIND_BEFORE_MS)}`
+          : Prisma.sql`s.past_due_notified_at IS NULL AND s.current_period_end <= ${now} AND s.current_period_end > ${new Date(now.getTime() - PAST_DUE_WINDOW_MS)}`;
+      const due = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT s.id::text AS id FROM subscriptions s JOIN venues v ON v.id = s.venue_id
+        WHERE s.status <> 'CANCELLED' AND v.status = 'APPROVED' AND v.deleted_at IS NULL AND ${window}
+          AND NOT EXISTS (SELECT 1 FROM subscriptions n WHERE n.venue_id = s.venue_id AND n.status <> 'CANCELLED' AND n.current_period_end > s.current_period_end)
+        LIMIT 200`;
+      for (const { id } of due) if (await this.remind(id, kind, now)) sent++;
+    }
+    return sent;
+  }
+
+  /** Claims the reminder with a conditional update (safe with several instances), then notifies and mails. */
+  private async remind(id: string, kind: 'due' | 'past-due', now: Date): Promise<boolean> {
+    const { count } =
+      kind === 'due'
+        ? await this.prisma.subscription.updateMany({ where: { id, reminderSentAt: null }, data: { reminderSentAt: now } })
+        : await this.prisma.subscription.updateMany({ where: { id, pastDueNotifiedAt: null }, data: { pastDueNotifiedAt: now } });
+    if (count === 0) return false;
+    const sub = await this.prisma.subscription.findUniqueOrThrow({
+      where: { id },
+      select: { currentPeriodEnd: true, venue: { select: { id: true, name: true, admin: { select: { id: true, email: true } } } } },
+    });
+    const date = formatDay(sub.currentPeriodEnd);
+    const { venue } = sub;
+    await this.notifications.notify([venue.admin.id], {
+      type: 'SYSTEM',
+      title: kind === 'due' ? 'Subscription ends soon' : 'Subscription payment due',
+      body: kind === 'due' ? `${venue.name} is paid until ${date}.` : `${venue.name}: the subscription ended on ${date}.`,
+      data: { screen: 'venue-subscription', venueId: venue.id },
+    });
+    await this.mail.send({ to: venue.admin.email, template: kind === 'due' ? 'subscription-due' : 'subscription-past-due', venueName: venue.name, date });
+    return true;
   }
 
   async venueDetail(venueId: string): Promise<VenueSubscriptionDetail> {

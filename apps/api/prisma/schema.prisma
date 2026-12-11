@@ -316,6 +316,9 @@ model Subscription {
   reference          String             @db.VarChar(120)
   paidAt             DateTime           @map("paid_at") @db.Timestamptz(3)
   recordedById       String             @map("recorded_by_id") @db.Uuid
+  /// Reminders sent for this period (once each): ends within 3 days / ended without a following period.
+  reminderSentAt     DateTime?          @map("reminder_sent_at") @db.Timestamptz(3)
+  pastDueNotifiedAt  DateTime?          @map("past_due_notified_at") @db.Timestamptz(3)
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 

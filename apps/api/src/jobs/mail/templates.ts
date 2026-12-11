@@ -81,6 +81,20 @@ export function renderMail(mail: OutgoingMail): RenderedMail {
       const lines = [`${mail.venueName ?? 'Your venue'} is active again and visible to customers.`];
       return venueMail('Your venue is active again', lines);
     }
+    case 'subscription-due': {
+      const lines = [
+        `The subscription for ${mail.venueName ?? 'your venue'} is paid until ${mail.date ?? 'soon'}.`,
+        'Please pay the monthly fee before then and send us the transfer reference so we can record it.',
+      ];
+      return venueMail('Your subscription ends soon', lines);
+    }
+    case 'subscription-past-due': {
+      const lines = [
+        `The subscription for ${mail.venueName ?? 'your venue'} ended on ${mail.date ?? 'its last paid day'}.`,
+        'Please pay the monthly fee and send us the transfer reference so we can record it.',
+      ];
+      return venueMail('Your subscription payment is due', lines);
+    }
   }
 }
 

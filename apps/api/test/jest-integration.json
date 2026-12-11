@@ -9,6 +9,7 @@
   "globalTeardown": "<rootDir>/test/integration/global-teardown.ts",
   "testTimeout": 60000,
   "maxWorkers": 1,
+  "reporters": ["default", "github-actions"],
   "moduleNameMapper": { "^([.]{1,2}/.*)[.]js$": "$1" },
   "transform": { "^.+[.]ts$": ["ts-jest", { "tsconfig": "tsconfig.json" }] }
 }

@@ -31,7 +31,7 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - venues: refund_policy JSONB (null = default rules); payments: refund_amount (decided refund), refunded_at (sent to the provider)
 - payments additions: mismatch_amount, mismatch_currency, mismatch_at (what the provider reported when it differs; set once, all three or none)
 - payouts: venue_id, period_start, period_end, currency, gross, refunds, platform_fee, net_amount, payment_count, status (pending|paid), reference, paid_at, created_by_id (frozen venue statement per period; revenue itself is computed from payments)
-- subscriptions additions: amount, currency, reference, paid_at, recorded_by_id (one row = one paid period; status ACTIVE or CANCELLED = voided); venues: subscription_fee (monthly, minor units, default 20000 = Nu 200)
+- subscriptions additions: amount, currency, reference, paid_at, recorded_by_id (one row = one paid period; status ACTIVE or CANCELLED = voided); venues: subscription_fee (monthly, minor units, default 20000 = Nu 200); subscriptions: reminder_sent_at, past_due_notified_at (each reminder once per period)
 
 ## DB-level rules (hand-written SQL in migrations)
 - Unique active booking per seat: unique(seat_id) on booking_seats where booking is confirmed/pending.

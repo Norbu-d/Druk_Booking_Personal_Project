@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { type AuthTokens, ErrorCode, subscriptionRecordSchema, venueSubscriptionDetailSchema } from '@druk/shared';
 import request from 'supertest';
 import { addMonths } from '../../src/modules/payments/months';
+import { SubscriptionsService } from '../../src/modules/payments/subscriptions.service';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { createTestApp, liveVenueAdmin, signUpSuperAdmin } from './helpers';
 
@@ -78,5 +79,28 @@ describe('venue subscriptions (integration)', () => {
     await pay(venueB.venueId, { months: 1, reference: 'OLD-FIXED', periodStart: '2020-01-01T00:00:00Z' }).expect(201);
     const audit = await prisma.auditLog.count({ where: { targetId: venueB.venueId, action: { startsWith: 'subscription.' } } });
     expect(audit).toBe(3);
+  });
+
+  it('reminds venue admins once before the end and once when past due', async () => {
+    const DAY = 86_400_000;
+    const soon = await liveVenueAdmin(app, 'c@subs.test', 'Soon Archery');
+    const late = await liveVenueAdmin(app, 'd@subs.test', 'Late Court');
+    const setPeriod = async (venueId: string, endInMs: number) => {
+      const r = (await pay(venueId, { months: 1, reference: 'R' }).expect(201)).body;
+      await prisma.subscription.update({ where: { id: r.id }, data: { currentPeriodStart: new Date(Date.now() + endInMs - 30 * DAY), currentPeriodEnd: new Date(Date.now() + endInMs) } });
+    };
+    await setPeriod(soon.venueId, 2 * DAY);
+    await setPeriod(late.venueId, -5 * DAY);
+
+    const reminders = app.get(SubscriptionsService);
+    expect(await reminders.sendReminders()).toBe(2);
+    expect(await reminders.sendReminders()).toBe(0);
+    const titles = async (email: string) =>
+      (await prisma.notification.findMany({ where: { user: { email }, type: 'SYSTEM' }, select: { title: true } })).map((n) => n.title);
+    expect(await titles('c@subs.test')).toEqual(['Subscription ends soon']);
+    expect(await titles('d@subs.test')).toEqual(['Subscription payment due']);
+    // Venue A is paid for months ahead and venue B ended long ago: neither is reminded.
+    expect(await titles('a@subs.test')).toEqual([]);
+    expect(await titles('b@subs.test')).toEqual([]);
   });
 });
