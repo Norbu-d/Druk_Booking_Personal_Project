@@ -19,6 +19,9 @@ import {
   pageSchema,
   paymentSchema,
   payoutSchema,
+  subscriptionRecordSchema,
+  venueSubscriptionDetailSchema,
+  venueSubscriptionSchema,
   revenueReportSchema,
   publicUserSchema,
   publicVenueSchema,
@@ -67,6 +70,9 @@ export class WebhookAckDto extends createZodDto(webhookAckSchema) {}
 export class RevenueReportDto extends createZodDto(revenueReportSchema) {}
 export class PayoutDto extends createZodDto(payoutSchema) {}
 export class PayoutPageDto extends createZodDto(pageSchema(payoutSchema)) {}
+export class SubscriptionRecordDto extends createZodDto(subscriptionRecordSchema) {}
+export class VenueSubscriptionDetailDto extends createZodDto(venueSubscriptionDetailSchema) {}
+export class VenueSubscriptionPageDto extends createZodDto(pageSchema(venueSubscriptionSchema)) {}
 export class TicketScanResultDto extends createZodDto(ticketScanResultSchema) {}
 
 export class ErrorResponseDto extends createZodDto(errorResponseSchema) {}

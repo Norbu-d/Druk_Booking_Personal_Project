@@ -20,13 +20,20 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - apps/api/src/modules/payments/ledger.service.ts -> revenue from payments (SQL aggregate), create payout (ended period, overlap 409, audited), mark paid once (audited), list
 - apps/api/src/modules/payments/ledger.controller.ts -> /admin/revenue, /admin/payouts (super admin); /venues/:venueId/revenue and /payouts (venue scoped)
 - apps/api/test/integration/ledger.int.spec.ts -> 5 tests: sale and refund periods with fee give-back, venue isolation, bad windows, overlap/future/unknown venue, mark paid once + audit, listing (79 integration total)
+- apps/api/prisma/migrations/*_subscriptions -> subscription payment fields, venues.subscription_fee, no-overlap exclusion (voided rows excluded), CHECKs
+- packages/shared/src/subscriptions.ts -> subscription state, record payment/void inputs, record and venue state schemas; SUBSCRIPTION_* error codes
+- apps/api/src/modules/payments/subscriptions.service.ts + controller -> record payment (continues from last paid end or now), void, venue detail, admin list by state (SQL)
+- apps/api/src/modules/payments/months.ts -> calendar month addition in UTC with day clamping (unit tested)
+- apps/api/test/integration/subscriptions.int.spec.ts -> 3 tests: default state, back-to-back periods, overlap, roles, past due list, void and re-record, audit (82 integration total)
 - apps/api/test/integration/payments.int.spec.ts -> 9 tests: end to end, duplicate + out-of-order webhooks, forged/tampered/unknown, amount mismatch, retry after failure, late payment refund, provider down + hold extension, verify, reconcile, privacy (69 integration total)
 
 ## Remaining
 - [ ] Stripe adapter in test mode (Connect only if commission splitting needs it; confirm entity path first, see docs/business.md). Developer: free Stripe test account and keys first
 - [x] Refund flow honouring each venue's refund policy (customer cancel, venue schedule cancel)
 - [x] Venue payout ledger (weekly/monthly) and super-admin revenue queries (bank transfer itself stays manual)
-- [ ] Subscription records; manual "mark paid" admin action for Nu 200/month
+- [x] Subscription records; manual "mark paid" admin action for Nu 200/month
+- [ ] Subscription reminders: notify venue admins 3 days before paidUntil and when past due (daily job)
+- [ ] Super admin can change a venue subscription_fee (now DB only)
 - [ ] mBoB adapter when API access is granted
 - [ ] Payment amount mismatch: surface to super admin (now only logged)
 - [ ] Run Gate A in docs/gates.md

@@ -249,6 +249,8 @@ model Venue {
   rejectionReason   String?     @map("rejection_reason")
   /// Platform commission in basis points (800 = 8%).
   commissionRateBps Int         @default(800) @map("commission_rate_bps")
+  /// Monthly subscription fee in minor units (20000 = Nu 200); per venue so launch deals are possible.
+  subscriptionFee   Int         @default(20000) @map("subscription_fee")
   /// Refund rules (shared refundPolicySchema); null = DEFAULT_REFUND_POLICY. Copied onto each booking at hold time.
   refundPolicy      Json?       @map("refund_policy")
   approvedAt        DateTime?   @map("approved_at") @db.Timestamptz(3)
@@ -308,6 +310,12 @@ model Subscription {
   status             SubscriptionStatus
   currentPeriodStart DateTime           @map("current_period_start") @db.Timestamptz(3)
   currentPeriodEnd   DateTime           @map("current_period_end") @db.Timestamptz(3)
+  /// What the venue paid for this period (minor units) and the bank/cash reference; recorded by a super admin.
+  amount             Int
+  currency           String             @default("BTN") @db.Char(3)
+  reference          String             @db.VarChar(120)
+  paidAt             DateTime           @map("paid_at") @db.Timestamptz(3)
+  recordedById       String             @map("recorded_by_id") @db.Uuid
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 

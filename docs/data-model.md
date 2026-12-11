@@ -30,6 +30,7 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - schedules additions: resource_id (required); bookings additions: expires_at (hold end, required while PENDING), refund_policy (snapshot at hold time)
 - venues: refund_policy JSONB (null = default rules); payments: refund_amount (decided refund), refunded_at (sent to the provider)
 - payouts: venue_id, period_start, period_end, currency, gross, refunds, platform_fee, net_amount, payment_count, status (pending|paid), reference, paid_at, created_by_id (frozen venue statement per period; revenue itself is computed from payments)
+- subscriptions additions: amount, currency, reference, paid_at, recorded_by_id (one row = one paid period; status ACTIVE or CANCELLED = voided); venues: subscription_fee (monthly, minor units, default 20000 = Nu 200)
 
 ## DB-level rules (hand-written SQL in migrations)
 - Unique active booking per seat: unique(seat_id) on booking_seats where booking is confirmed/pending.
@@ -38,5 +39,6 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - Events: CHECK (tickets_sold <= total_tickets); sell with an atomic UPDATE, never read-then-write.
 - Payments: unique(transaction_ref); webhook_events unique(provider, event_id); CHECK 0 <= refund_amount <= amount, refunded_at only with a refund; partial index on unsent refunds.
 - Payouts: exclusion constraint on (venue_id, currency, tstzrange(period_start, period_end, [) )); CHECK period_end > period_start, net_amount = gross - refunds - platform_fee, paid_at set exactly when PAID.
+- Subscriptions: exclusion constraint on (venue_id, tstzrange(current_period_start, current_period_end, [) )) where status <> CANCELLED; CHECK end > start, amount >= 0; venues CHECK subscription_fee >= 0.
 - Indexes on every foreign key and on (venue_id, start_time), (user_id, created_at), (status, event_date).
 - Money columns are integers (minor units).
