@@ -16,8 +16,18 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       # Integration tests: real Postgres + Redis via Testcontainers (Docker is available on ubuntu runners)
+      # Docker Hub auth sometimes times out on runners (504): pull first, with retries and Google's Docker Hub mirror
+      - name: Pull integration test images
+        shell: bash
+        run: |
+          pull() { docker pull -q "$1" || { docker pull -q "mirror.gcr.io/library/$1" && docker tag "mirror.gcr.io/library/$1" "$1"; }; }
+          for i in 1 2 3; do pull postgres:16 && pull redis:7 && exit 0; sleep $((i * 15)); done
+          exit 1
       - name: Integration tests
         shell: bash
+        # Ryuk (container reaper) is one more Docker Hub pull; the runner is discarded after the job anyway
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true"
         run: |
           set -o pipefail
           pnpm test:int 2>&1 | tee test-int.log
