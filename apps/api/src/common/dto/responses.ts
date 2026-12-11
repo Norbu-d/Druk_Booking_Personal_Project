@@ -18,6 +18,8 @@ import {
   ownVenueSchema,
   pageSchema,
   paymentSchema,
+  payoutSchema,
+  revenueReportSchema,
   publicUserSchema,
   publicVenueSchema,
   unreadCountResponseSchema,
@@ -62,6 +64,9 @@ export class BookingDto extends createZodDto(bookingSchema) {}
 export class BookingPageDto extends createZodDto(pageSchema(bookingSchema)) {}
 export class PaymentDto extends createZodDto(paymentSchema) {}
 export class WebhookAckDto extends createZodDto(webhookAckSchema) {}
+export class RevenueReportDto extends createZodDto(revenueReportSchema) {}
+export class PayoutDto extends createZodDto(payoutSchema) {}
+export class PayoutPageDto extends createZodDto(pageSchema(payoutSchema)) {}
 export class TicketScanResultDto extends createZodDto(ticketScanResultSchema) {}
 
 export class ErrorResponseDto extends createZodDto(errorResponseSchema) {}

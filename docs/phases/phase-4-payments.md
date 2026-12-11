@@ -15,12 +15,17 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - apps/api/src/modules/payments/cancellations.service.ts + controller -> customer cancel (hold, or paid with policy refund before start/scan), venue schedule cancel (full refunds, notifications)
 - apps/api/src/modules/payments/payments.service.ts executeRefund -> durable refund send, retried by reconcile
 - apps/api/test/integration/refunds.int.spec.ts -> 5 tests: full/half/none, scanned and started refused, policy snapshot, provider failure + reconcile, venue cancel (74 integration total)
+- apps/api/prisma/migrations/*_payouts -> payouts table (frozen venue statements), no-overlap exclusion per venue+currency, amount and paid CHECKs
+- packages/shared/src/payments.ts (revenue/payout part) -> revenue query and report, payout create/mark-paid/list schemas; PAYOUT_* error codes
+- apps/api/src/modules/payments/ledger.service.ts -> revenue from payments (SQL aggregate), create payout (ended period, overlap 409, audited), mark paid once (audited), list
+- apps/api/src/modules/payments/ledger.controller.ts -> /admin/revenue, /admin/payouts (super admin); /venues/:venueId/revenue and /payouts (venue scoped)
+- apps/api/test/integration/ledger.int.spec.ts -> 5 tests: sale and refund periods with fee give-back, venue isolation, bad windows, overlap/future/unknown venue, mark paid once + audit, listing (79 integration total)
 - apps/api/test/integration/payments.int.spec.ts -> 9 tests: end to end, duplicate + out-of-order webhooks, forged/tampered/unknown, amount mismatch, retry after failure, late payment refund, provider down + hold extension, verify, reconcile, privacy (69 integration total)
 
 ## Remaining
 - [ ] Stripe adapter in test mode (Connect only if commission splitting needs it; confirm entity path first, see docs/business.md). Developer: free Stripe test account and keys first
 - [x] Refund flow honouring each venue's refund policy (customer cancel, venue schedule cancel)
-- [ ] Venue payout ledger (weekly/monthly) and super-admin revenue queries
+- [x] Venue payout ledger (weekly/monthly) and super-admin revenue queries (bank transfer itself stays manual)
 - [ ] Subscription records; manual "mark paid" admin action for Nu 200/month
 - [ ] mBoB adapter when API access is granted
 - [ ] Payment amount mismatch: surface to super admin (now only logged)
@@ -35,3 +40,5 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - BookingsModule.register() is memoized: it is imported by AppModule and PaymentsModule and must stay one instance.
 - Refund money first, notify second: the notification says 'on its way'; refundPending on the booking shows when the provider has not confirmed yet.
 - The circuit breaker is per process: with several instances each opens on its own.
+- Revenue reads payments by paid_at/refunded_at: tests that check totals must move their money into a window no other suite uses (ledger test uses 2020).
+- Changing an applied migration locally: drop its objects and its _prisma_migrations row, then migrate deploy (integration tests use fresh Testcontainers DBs).

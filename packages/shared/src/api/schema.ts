@@ -772,6 +772,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminLedgerController_revenue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminLedgerController_listPayouts"];
+        put?: never;
+        post: operations["AdminLedgerController_createPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/{id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminLedgerController_markPaid"];
+        trace?: never;
+    };
+    "/api/v1/venues/{venueId}/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueLedgerController_revenue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/venues/{venueId}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueLedgerController_payouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1467,11 +1547,101 @@ export interface components {
             /** @enum {boolean} */
             received: true;
         };
+        RevenueReportDto_Output: {
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            totals: {
+                currency: string;
+                gross: number;
+                refunds: number;
+                platformFee: number;
+                venueNet: number;
+                paymentCount: number;
+            }[];
+            venues: {
+                currency: string;
+                gross: number;
+                refunds: number;
+                platformFee: number;
+                venueNet: number;
+                paymentCount: number;
+                /** Format: uuid */
+                venueId: string;
+                venueName: string;
+            }[];
+        };
+        PayoutPageDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                venueId: string;
+                venueName: string;
+                /** Format: date-time */
+                periodStart: string;
+                /** Format: date-time */
+                periodEnd: string;
+                currency: string;
+                gross: number;
+                refunds: number;
+                platformFee: number;
+                netAmount: number;
+                paymentCount: number;
+                /** @enum {string} */
+                status: "PENDING" | "PAID";
+                reference: string | null;
+                /** Format: date-time */
+                paidAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        CreatePayoutDto: {
+            /** Format: uuid */
+            venueId: string;
+            /** @default BTN */
+            currency: string;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+        };
+        PayoutDto_Output: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            venueId: string;
+            venueName: string;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            currency: string;
+            gross: number;
+            refunds: number;
+            platformFee: number;
+            netAmount: number;
+            paymentCount: number;
+            /** @enum {string} */
+            status: "PENDING" | "PAID";
+            reference: string | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MarkPayoutPaidDto: {
+            reference: string;
+        };
         ErrorResponseDto: {
             statusCode: number;
             message: string;
             /** @enum {string} */
-            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID";
+            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID" | "PAYOUT_NOT_FOUND" | "PAYOUT_OVERLAP" | "PAYOUT_ALREADY_PAID";
             requestId: string;
             details?: {
                 path: string;
@@ -3280,6 +3450,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_revenue: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueReportDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_listPayouts: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                venueId?: string;
+                status?: "PENDING" | "PAID";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutPageDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_createPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePayoutDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_markPaid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkPayoutPaidDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueLedgerController_revenue: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueReportDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueLedgerController_payouts: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "PENDING" | "PAID";
+            };
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutPageDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */

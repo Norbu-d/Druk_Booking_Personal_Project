@@ -95,6 +95,11 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum PayoutStatus {
+  PENDING
+  PAID
+}
+
 enum PaymentMethod {
   MOCK
   STRIPE
@@ -255,6 +260,7 @@ model Venue {
   settings      VenueSetting[]
   documents     VenueDocument[]
   resources     Resource[]
+  payouts       Payout[]
   schedules     Schedule[]
   events        Event[]
   bookings      Booking[]
@@ -498,6 +504,34 @@ model Payment {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@map("payments")
+}
+
+/// What the platform owes a venue for one period (statement frozen when created; marked paid by the super admin).
+/// Sales count when paid, refunds when sent, so a late refund lowers a later statement. Periods never overlap.
+model Payout {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  venueId      String       @map("venue_id") @db.Uuid
+  periodStart  DateTime     @map("period_start") @db.Timestamptz(3)
+  periodEnd    DateTime     @map("period_end") @db.Timestamptz(3)
+  currency     String       @db.Char(3)
+  gross        Int
+  refunds      Int
+  platformFee  Int          @map("platform_fee")
+  /// gross - refunds - platformFee; negative when refunds outweigh sales (the venue owes the difference).
+  netAmount    Int          @map("net_amount")
+  paymentCount Int          @map("payment_count")
+  status       PayoutStatus @default(PENDING)
+  reference    String?      @db.VarChar(120)
+  paidAt       DateTime?    @map("paid_at") @db.Timestamptz(3)
+  createdById  String       @map("created_by_id") @db.Uuid
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, periodStart])
+  @@index([status, createdAt])
+  @@map("payouts")
 }
 
 model IdempotencyKey {

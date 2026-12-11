@@ -7,7 +7,7 @@ export interface AuditEntry {
   actorId: string | null;
   /** dot.separated verb, e.g. venue.approve */
   action: string;
-  targetType: 'venue' | 'user' | 'booking' | 'payment';
+  targetType: 'venue' | 'user' | 'booking' | 'payment' | 'payout';
   targetId: string;
   /** Never put secrets, tokens or full emails here. */
   metadata?: Prisma.InputJsonObject;
