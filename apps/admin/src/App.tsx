@@ -3,6 +3,7 @@ import { type PublicUser, Role } from '@druk/shared';
 import { fetchHealth } from './lib/api';
 import { getSessionUser, signOut } from './lib/session';
 import { LoginPage } from './pages/LoginPage';
+import { ScanPage } from './pages/ScanPage';
 import { SchedulesPage } from './pages/SchedulesPage';
 import { VenueProfilePage } from './pages/VenueProfilePage';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -70,6 +71,7 @@ const PAGES: Record<string, NavPage[]> = {
   [Role.VENUE_ADMIN]: [
     { id: 'venue', label: 'My venue', render: () => <VenueProfilePage /> },
     { id: 'schedules', label: 'Schedules', render: () => <SchedulesPage /> },
+    { id: 'scan', label: 'Scan tickets', render: () => <ScanPage /> },
     { id: 'status', label: 'System status', render: () => <ApiStatus /> },
   ],
   [Role.SUPER_ADMIN]: [{ id: 'status', label: 'System status', render: () => <ApiStatus /> }],

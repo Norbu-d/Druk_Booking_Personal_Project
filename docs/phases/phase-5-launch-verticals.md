@@ -19,6 +19,7 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/pages/VenueProfilePage.tsx -> venue summary (status, commission, currency, time zone), contact form, refund policy editor with customer-facing preview, shared-schema validation (tests in VenueProfilePage.test.tsx)
 - apps/admin/src/pages/SchedulesPage.tsx -> venue admin: showtimes of a chosen day in venue time (sold count, cancel with full refunds), add showtime (ends next day handled, standard + VIP/premium prices in Nu)
 - apps/admin/src/pages/SchedulesPage.tsx SlotsForm -> court slots for a date range (opening hours, slot length, price per slot), shown for whole-booked resources
+- apps/admin/src/pages/ScanPage.tsx -> ticket scan for venue staff: QR scanners type into the focused field (Enter admits), camera via the browser BarcodeDetector where available, big admit/refuse card with reason, last 10 scans; lib/tickets.ts scanTicket
 - apps/admin/src/pages/ResourcesPanel.tsx -> halls (lettered rows, seat types) and whole-booked courts: list, add, remove
 - apps/admin/src/lib/time.ts + money.ts -> venue-time-zone conversion (Intl, DST safe) and Nu/chhertum formatting and parsing (unit tested)
 - apps/admin/src/lib/schedules.ts -> resource and schedule API calls (cursor-following day list); pages/ui.tsx -> shared card, notice, feedback, button styles
@@ -27,7 +28,7 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 Admin (apps/admin/src/pages):
 - [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
 - [ ] Bulk seat editing, bookings list, revenue dashboard (Recharts), refund policy settings
-- [ ] Ticket scan screen for venue staff (calls POST /tickets/scan)
+- [x] Ticket scan screen for venue staff (calls POST /tickets/scan)
 - [ ] Super-admin: venue approvals, users, revenue, support tickets
 Mobile (apps/mobile/app):
 - [ ] Auth, home, movie list/detail, real-time seat map, futsal slot picker
@@ -39,7 +40,8 @@ Mobile (apps/mobile/app):
 
 ## Gotchas
 - Use the generated API client from packages/shared, not hand-written fetches.
-- Stop sockets/polling when leaving the booking screen.
+- Stop sockets/polling when leaving the booking screen (the scan page camera stops on leave the same way).
+- Venue staff currently scan with the venue admin account; separate staff accounts are a Phase 3 follow-up.
 - Keep strings in i18n files from the first screen.
 - Admin times are entered and shown in the venue time zone (lib/time.ts), never the browser's; prices are typed in Nu and sent in chhertum (lib/money.ts).
 - Admin navigation is hash based (no router dependency yet): add a page to PAGES in apps/admin/src/App.tsx; switch to a router only when pages need nested or parameterised URLs.
