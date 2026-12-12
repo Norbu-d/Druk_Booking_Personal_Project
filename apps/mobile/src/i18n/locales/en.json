@@ -1,4 +1,46 @@
 {
   "app": { "title": "Druk Booking", "tagline": "Book cinema, futsal, sports and events in Bhutan" },
-  "health": { "label": "API status", "checking": "Checking…", "online": "API online", "offline": "API unreachable" }
+  "health": { "label": "API status", "checking": "Checking…", "online": "API online", "offline": "API unreachable" },
+  "home": { "greeting": "Kuzuzangpo, {{name}}" },
+  "auth": {
+    "signInTitle": "Welcome back",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "phoneOptional": "Phone (optional)",
+    "invalidLogin": "Enter your email and password.",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "New here? Create an account",
+    "haveAccount": "Already have an account? Sign in",
+    "registerTitle": "Create account",
+    "registerSubtitle": "One account for cinema seats, futsal courts and events.",
+    "createAccount": "Create account",
+    "checkEmailTitle": "Check your email",
+    "checkEmailBody": "We sent a link to {{email}}. Open it to verify your account, then come back and sign in.",
+    "resend": "Send the link again",
+    "resent": "If the account still needs verifying, a new link is on its way.",
+    "backToSignIn": "Back to sign in",
+    "forgotTitle": "Reset password",
+    "forgotSubtitle": "We will email you a link to choose a new password.",
+    "sendResetLink": "Send reset link",
+    "resetSent": "If an account uses this email, a reset link is on its way.",
+    "fieldError": {
+      "fullName": "Enter your full name (at least 2 characters).",
+      "email": "Enter a valid email address.",
+      "phone": "Use international format, e.g. +97517123456.",
+      "password": "Use at least 8 characters."
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "NETWORK": "No connection. Check your internet and try again.",
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "EMAIL_NOT_VERIFIED": "Verify your email before signing in.",
+    "ACCOUNT_SUSPENDED": "This account is suspended. Contact Druk Booking support.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+    "WEAK_PASSWORD": "This password is too common. Choose a less predictable one.",
+    "VALIDATION_FAILED": "Check the details and try again."
+  }
 }

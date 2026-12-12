@@ -33,6 +33,8 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/pages/UsersPage.tsx -> super admin: search by name/email/phone with role filter, Load more, suspend with an audited reason, reactivate (no action on super admins); lib/adminUsers.ts
 - apps/api/src/modules/support/ -> customer tickets (own bookings only, threaded replies, resolved tickets reopen on reply, closed stay closed) and the super admin queue (assign to self, reply and resolve with an in-app notification, status); migration *_support_ticket_messages; test support.int
 - apps/admin/src/pages/SupportPage.tsx -> super admin: queue tabs (open, resolved, closed), ticket thread with customer and booking, take, reply (resolve by default), close and reopen; lib/support.ts
+- apps/mobile/src/lib/session.ts -> mobile session: refresh token in expo-secure-store only, access token in memory, single-flight refresh on 401, offline keeps the stored token, sign-in/register/resend/forgot/sign-out (unit tested); useSession.ts useUser; errors.ts translates errorCodes
+- apps/mobile/app/(auth)/ -> sign in, register (shared schema field errors), check your email (resend), forgot password; app/_layout.tsx restores the session at launch; app/index.tsx signed-in placeholder home; src/ui dark kit (Screen glow, Field, PillButton, TextLink, Message); tailwind.config.js theme tokens
 
 ## Remaining
 Admin (apps/admin/src/pages):
@@ -49,6 +51,8 @@ Mobile (apps/mobile/app):
 - [ ] Onboard one cinema and one futsal court (Thimphu or Phuentsholing)
 
 ## Gotchas
+- apps/mobile/.expo/types/router.d.ts is generated (gitignored) by expo start: when new routes fail typechecking with "not assignable to RelativePathString", delete it or run expo start once.
+- Dzongkha strings: dz.json stays empty (English fallback) until a native speaker translates; do not machine-translate.
 - Use the generated API client from packages/shared, not hand-written fetches.
 - Stop sockets/polling when leaving the booking screen (the scan page camera stops on leave the same way).
 - Venue staff currently scan with the venue admin account; separate staff accounts are a Phase 3 follow-up.
