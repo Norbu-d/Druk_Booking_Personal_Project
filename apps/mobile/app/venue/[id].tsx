@@ -123,8 +123,11 @@ function ScheduleRow({ schedule: s, timeZone }: { schedule: Schedule; timeZone: 
   const { t } = useTranslation();
   const soldOut = s.availableCount === 0;
   return (
-    <View
-      accessible
+    <Pressable
+      disabled={soldOut}
+      onPress={() => router.push({ pathname: '/schedule/[id]', params: { id: s.id, tz: timeZone } })}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: soldOut }}
       accessibilityLabel={`${zonedTime(s.startTime, timeZone)} ${s.title}, ${formatMoney(s.price, s.currency)}, ${soldOut ? t('venue.soldOut') : t('venue.left', { count: s.availableCount })}`}
       className="flex-row items-center gap-4 rounded-card border border-ink-line bg-ink-raised p-4"
     >
@@ -143,6 +146,6 @@ function ScheduleRow({ schedule: s, timeZone }: { schedule: Schedule; timeZone: 
           {soldOut ? t('venue.soldOut') : t('venue.left', { count: s.availableCount })}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }

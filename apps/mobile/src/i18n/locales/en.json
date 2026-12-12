@@ -54,7 +54,9 @@
     "ACCOUNT_SUSPENDED": "This account is suspended. Contact Druk Booking support.",
     "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
     "WEAK_PASSWORD": "This password is too common. Choose a less predictable one.",
-    "VALIDATION_FAILED": "Check the details and try again."
+    "VALIDATION_FAILED": "Check the details and try again.",
+    "SEAT_LOCKED": "Someone just took one of those seats. Pick again.",
+    "SCHEDULE_NOT_BOOKABLE": "This showtime can no longer be booked."
   },
   "tabs": {
     "home": "Home",
@@ -97,5 +99,42 @@
     "left_other": "{{count}} left",
     "until": "until {{time}}",
     "refundRuleAnyTime": "Cancel any time before the start: {{percent}}% back"
+  },
+  "seats": {
+    "screen": "Screen",
+    "wholeLabel": "Whole court",
+    "free": "Available",
+    "taken": "Already booked",
+    "bookSlot": "Hold this slot",
+    "hold": "Hold seats",
+    "tapToPick": "Tap seats to pick them",
+    "selected": "{{count}} of {{max}} seats"
+  },
+  "seatType": {
+    "STANDARD": "Standard",
+    "VIP": "VIP",
+    "PREMIUM": "Premium"
+  },
+  "seatState": {
+    "AVAILABLE": "Available",
+    "SELECTED": "Your pick",
+    "LOCKED": "Being booked",
+    "BOOKED": "Booked"
+  },
+  "booking": {
+    "heldFor": "Seats held for you",
+    "holdEnded": "The hold ended and the seats were released",
+    "seat": "Seat {{seat}}",
+    "total": "Total",
+    "paymentNext": "Payment opens in the next app update. Your seats stay held until the timer ends.",
+    "release": "Release these seats",
+    "pickAgain": "Pick seats again"
+  },
+  "bookingStatus": {
+    "PENDING": "Held",
+    "CONFIRMED": "Confirmed",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired",
+    "COMPLETED": "Completed"
   }
 }
