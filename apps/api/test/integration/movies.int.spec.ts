@@ -47,7 +47,7 @@ describe('movies (integration)', () => {
     await addShow({ movieId: film.id }, 4).expect(201);
 
     const listed = (await nowShowing()).find((m) => m.id === film.id);
-    expect(listed).toMatchObject({ title: 'Chang Khorlo', venueName: 'Movies Cinema', nextShow: show.startTime });
+    expect(listed).toMatchObject({ title: 'Chang Khorlo', venueName: 'Movies Cinema', venueTimezone: 'Asia/Thimphu', nextShow: show.startTime });
     expect(await nowShowing('?city=Nowhere')).toEqual([]);
 
     const detail = movieDetailSchema.parse((await http().get(`/api/v1/movies/${film.id}`).expect(200)).body);

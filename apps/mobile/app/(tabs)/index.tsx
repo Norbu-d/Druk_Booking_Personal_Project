@@ -1,13 +1,15 @@
 import type { VenueType } from '@druk/shared';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { errorMessage } from '../../src/lib/errors';
+import { listNowShowing } from '../../src/lib/movies';
 import { useUser } from '../../src/lib/useSession';
 import { listVenues } from '../../src/lib/venues';
 import { Heading, PillButton, Screen } from '../../src/ui';
+import { NowShowing } from '../../src/ui/NowShowing';
 import { VenueCard } from '../../src/ui/VenueCard';
 
 /** Launch verticals first; more types join the filter as venues of that kind go live. */
@@ -23,11 +25,14 @@ export default function Home() {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
+  const films = useQuery({ queryKey: ['now-showing'], queryFn: listNowShowing });
   const items = venues.data?.pages.flatMap((p) => p.items) ?? [];
+  const showFilms = filter === 'ALL' || filter === 'CINEMA';
 
   const header = (
     <View className="gap-6 pb-4">
       <Heading title={t('home.greeting', { name: user?.fullName.split(' ')[0] ?? '' })} subtitle={t('home.subtitle')} />
+      {showFilms && films.data ? <NowShowing films={films.data} /> : null}
       <View accessibilityRole="tablist" className="flex-row gap-2">
         {FILTERS.map((f) => {
           const active = f === filter;
@@ -65,7 +70,16 @@ export default function Home() {
         onEndReached={() => {
           if (venues.hasNextPage && !venues.isFetchingNextPage) void venues.fetchNextPage();
         }}
-        refreshControl={<RefreshControl tintColor="#f5b82e" refreshing={venues.isRefetching && !venues.isFetchingNextPage} onRefresh={() => void venues.refetch()} />}
+        refreshControl={
+          <RefreshControl
+            tintColor="#f5b82e"
+            refreshing={venues.isRefetching && !venues.isFetchingNextPage}
+            onRefresh={() => {
+              void venues.refetch();
+              void films.refetch();
+            }}
+          />
+        }
         ListEmptyComponent={
           venues.isPending ? (
             <ActivityIndicator color="#f5b82e" className="py-10" />

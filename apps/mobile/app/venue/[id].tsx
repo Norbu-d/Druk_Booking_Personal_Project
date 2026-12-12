@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { formatMoney, nextDay, type PublicVenue, type Schedule, zonedDayRange, zonedTime, zonedToday } from '@druk/shared';
+import { nextDay, type PublicVenue, zonedDayRange, zonedToday } from '@druk/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -8,6 +8,8 @@ import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'rea
 import { errorMessage } from '../../src/lib/errors';
 import { getVenue, listUpcomingSchedules } from '../../src/lib/venues';
 import { PillButton, Screen } from '../../src/ui';
+import { DayChips } from '../../src/ui/DayChips';
+import { ShowtimeRow } from '../../src/ui/ShowtimeRow';
 import { VENUE_ICON } from '../../src/ui/VenueCard';
 
 const DAYS = 7;
@@ -51,8 +53,6 @@ function VenueBody({ venue }: { venue: PublicVenue }) {
   const schedules = useQuery({ queryKey: ['venue-schedules', venue.id, days[0]], queryFn: () => listUpcomingSchedules(venue.id, range.from, range.to) });
   const forDay = (schedules.data ?? []).filter((s) => zonedToday(venue.timezone, new Date(s.startTime)) === day && Date.parse(s.startTime) > Date.now());
 
-  const dayLabel = (d: string, i: number) =>
-    i === 0 ? t('venue.today') : i === 1 ? t('venue.tomorrow') : new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
 
   return (
     <ScrollView contentContainerClassName="gap-6 pb-16">
@@ -74,22 +74,7 @@ function VenueBody({ venue }: { venue: PublicVenue }) {
         {venue.description ? <Text className="text-base text-muted-strong">{venue.description}</Text> : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-6" accessibilityRole="tablist">
-        {days.map((d, i) => {
-          const active = d === day;
-          return (
-            <Pressable
-              key={d}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              onPress={() => setDay(d)}
-              className={`rounded-pill px-4 py-2 ${active ? 'bg-accent' : 'border border-ink-line bg-ink-raised'}`}
-            >
-              <Text className={`text-sm font-medium ${active ? 'text-ink' : 'text-muted-strong'}`}>{dayLabel(d, i)}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <DayChips days={days} today={days[0]!} value={day} onChange={setDay} />
 
       <View className="gap-3 px-6">
         {schedules.isPending ? (
@@ -102,7 +87,7 @@ function VenueBody({ venue }: { venue: PublicVenue }) {
         ) : forDay.length === 0 ? (
           <Text className="py-6 text-center text-base text-muted">{t('venue.nothingThatDay')}</Text>
         ) : (
-          forDay.map((s) => <ScheduleRow key={s.id} schedule={s} timeZone={venue.timezone} />)
+          forDay.map((s) => <ShowtimeRow key={s.id} schedule={s} timeZone={venue.timezone} />)
         )}
       </View>
 
@@ -116,36 +101,5 @@ function VenueBody({ venue }: { venue: PublicVenue }) {
         <Text className="text-sm text-muted">{t('venue.refundAfter')}</Text>
       </View>
     </ScrollView>
-  );
-}
-
-function ScheduleRow({ schedule: s, timeZone }: { schedule: Schedule; timeZone: string }) {
-  const { t } = useTranslation();
-  const soldOut = s.availableCount === 0;
-  return (
-    <Pressable
-      disabled={soldOut}
-      onPress={() => router.push({ pathname: '/schedule/[id]', params: { id: s.id, tz: timeZone } })}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: soldOut }}
-      accessibilityLabel={`${zonedTime(s.startTime, timeZone)} ${s.title}, ${formatMoney(s.price, s.currency)}, ${soldOut ? t('venue.soldOut') : t('venue.left', { count: s.availableCount })}`}
-      className="flex-row items-center gap-4 rounded-card border border-ink-line bg-ink-raised p-4"
-    >
-      <Text className="w-20 text-2xl font-light text-white">{zonedTime(s.startTime, timeZone)}</Text>
-      <View className="flex-1 gap-1">
-        <Text numberOfLines={1} className="text-base font-semibold text-white">
-          {s.title}
-        </Text>
-        <Text numberOfLines={1} className="text-xs text-muted">
-          {s.resourceName} · {t('venue.until', { time: zonedTime(s.endTime, timeZone) })}
-        </Text>
-      </View>
-      <View className="items-end gap-1">
-        <Text className="text-base text-white">{formatMoney(s.price, s.currency)}</Text>
-        <Text className={`rounded-pill px-2 py-0.5 text-xs ${soldOut ? 'bg-bad/20 text-bad' : 'bg-ok/20 text-ok'}`}>
-          {soldOut ? t('venue.soldOut') : t('venue.left', { count: s.availableCount })}
-        </Text>
-      </View>
-    </Pressable>
   );
 }

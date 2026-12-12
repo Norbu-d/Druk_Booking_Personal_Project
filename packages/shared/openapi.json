@@ -7025,6 +7025,9 @@
                 "venueCity": {
                   "type": "string"
                 },
+                "venueTimezone": {
+                  "type": "string"
+                },
                 "nextShow": {
                   "type": "string",
                   "format": "date-time",
@@ -7042,6 +7045,7 @@
                 "language",
                 "venueName",
                 "venueCity",
+                "venueTimezone",
                 "nextShow"
               ],
               "additionalProperties": false

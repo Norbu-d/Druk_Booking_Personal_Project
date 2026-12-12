@@ -13,7 +13,8 @@
     "greeting": "Kuzuzangpo, {{name}}",
     "subtitle": "What would you like to book today?",
     "all": "All",
-    "empty": "No venues here yet. Check back soon."
+    "empty": "No venues here yet. Check back soon.",
+    "nowShowing": "Now showing"
   },
   "auth": {
     "signInTitle": "Welcome back",
@@ -184,5 +185,9 @@
       "RESOLVED": "Resolved",
       "CLOSED": "Closed"
     }
+  },
+  "movie": {
+    "showtimes": "Showtimes",
+    "noShows": "No showtimes in the next two weeks."
   }
 }

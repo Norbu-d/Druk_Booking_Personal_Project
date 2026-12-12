@@ -66,6 +66,7 @@ export type NowShowingQuery = z.infer<typeof nowShowingQuerySchema>;
 export const nowShowingSchema = publicMovieSchema.extend({
   venueName: z.string(),
   venueCity: z.string(),
+  venueTimezone: z.string(),
   nextShow: z.iso.datetime(),
 });
 export type NowShowing = z.infer<typeof nowShowingSchema>;

@@ -142,14 +142,14 @@ export class MoviesService {
       take: 500,
       select: {
         ...publicMovieSelect,
-        venue: { select: { name: true, city: true } },
+        venue: { select: { name: true, city: true, timezone: true } },
         schedules: { where: showWhere, orderBy: { startTime: 'asc' }, take: 1, select: { startTime: true } },
       },
     });
     return {
       items: rows
         .filter((m) => m.schedules[0])
-        .map((m) => ({ ...toPublicMovie(m), venueName: m.venue.name, venueCity: m.venue.city, nextShow: m.schedules[0]!.startTime.toISOString() }))
+        .map((m) => ({ ...toPublicMovie(m), venueName: m.venue.name, venueCity: m.venue.city, venueTimezone: m.venue.timezone, nextShow: m.schedules[0]!.startTime.toISOString() }))
         .sort((a, b) => a.nextShow.localeCompare(b.nextShow) || a.title.localeCompare(b.title))
         .slice(0, query.limit),
     };

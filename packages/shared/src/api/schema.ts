@@ -1925,6 +1925,7 @@ export interface components {
                 language: string | null;
                 venueName: string;
                 venueCity: string;
+                venueTimezone: string;
                 /** Format: date-time */
                 nextShow: string;
             }[];
