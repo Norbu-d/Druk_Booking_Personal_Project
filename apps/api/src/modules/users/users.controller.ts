@@ -6,7 +6,7 @@ import type { PublicUser } from '@druk/shared';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { PublicUserDto } from '../../common/dto/responses';
-import { DeleteMeDto, PushTokenDto, UpdateMeDto } from './users.dto';
+import { DeleteMeDto, PushTokenDto, RemovePushTokenDto, UpdateMeDto } from './users.dto';
 import { UsersService } from './users.service';
 
 @Controller('users/me')
@@ -39,5 +39,12 @@ export class UsersController {
   @ApiNoContentResponse()
   async pushToken(@CurrentUser() auth: AuthUser, @Body() body: PushTokenDto): Promise<void> {
     await this.users.registerPushToken(auth.userId, body);
+  }
+
+  @Delete('push-token')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  async removePushToken(@CurrentUser() auth: AuthUser, @Body() body: RemovePushTokenDto): Promise<void> {
+    await this.users.removePushToken(auth.userId, body);
   }
 }

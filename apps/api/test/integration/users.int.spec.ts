@@ -58,6 +58,13 @@ describe('users/me (integration)', () => {
     await http().post('/api/v1/users/me/push-token').set(auth(b.accessToken)).send(token).expect(204);
     const row = await prisma.pushToken.findUniqueOrThrow({ where: { expoToken: token.expoToken } });
     expect(row.userId).toBe(b.user.id);
+
+    // Signing out removes it, but only for the account that holds it.
+    await http().delete('/api/v1/users/me/push-token').set(auth(a.accessToken)).send({ expoToken: token.expoToken }).expect(204);
+    expect(await prisma.pushToken.count({ where: { expoToken: token.expoToken } })).toBe(1);
+    await http().delete('/api/v1/users/me/push-token').set(auth(b.accessToken)).send({ expoToken: token.expoToken }).expect(204);
+    expect(await prisma.pushToken.count({ where: { expoToken: token.expoToken } })).toBe(0);
+    await http().delete('/api/v1/users/me/push-token').set(auth(b.accessToken)).send({ expoToken: 'not-a-token' }).expect(400);
   });
 
   it('deletes the account only with the right password, then ends all sessions', async () => {

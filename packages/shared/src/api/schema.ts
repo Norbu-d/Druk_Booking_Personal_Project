@@ -222,7 +222,7 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["UsersController_pushToken"];
-        delete?: never;
+        delete: operations["UsersController_removePushToken"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1347,6 +1347,9 @@ export interface components {
             expoToken: string;
             /** @enum {string} */
             platform: "IOS" | "ANDROID";
+        };
+        RemovePushTokenDto: {
+            expoToken: string;
         };
         AdminUserPageDto_Output: {
             items: {
@@ -2943,6 +2946,36 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PushTokenDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    UsersController_removePushToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovePushTokenDto"];
             };
         };
         responses: {

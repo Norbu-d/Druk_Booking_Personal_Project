@@ -134,7 +134,14 @@ export async function forgotPassword(email: string): Promise<void> {
 }
 
 /** Revokes the refresh token on the server when reachable; the device forgets it either way. */
+/** Work that needs the session one last time (e.g. dropping this device's push token). Failures never block sign-out. */
+const signOutHooks: (() => Promise<void>)[] = [];
+export function beforeSignOut(hook: () => Promise<void>): void {
+  signOutHooks.push(hook);
+}
+
 export async function signOut(): Promise<void> {
+  await Promise.all(signOutHooks.map((h) => h().catch(() => undefined)));
   const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
   if (refreshToken) await api.POST('/api/v1/auth/logout', { body: { refreshToken } }).catch(() => undefined);
   await forget();

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type DeleteMeInput, ErrorCode, type PublicUser, type PushTokenInput, type UpdateMeInput } from '@druk/shared';
+import { type DeleteMeInput, ErrorCode, type PublicUser, type PushTokenInput, type RemovePushTokenInput, type UpdateMeInput } from '@druk/shared';
 import { AppException } from '../../common/exceptions/app.exception';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -77,5 +77,10 @@ export class UsersService {
       create: { userId, expoToken: input.expoToken, platform: input.platform, lastSeenAt: now },
       update: { userId, platform: input.platform, lastSeenAt: now },
     });
+  }
+
+  /** Only the caller's own registration of that token; idempotent. */
+  async removePushToken(userId: string, input: RemovePushTokenInput): Promise<void> {
+    await this.prisma.pushToken.deleteMany({ where: { userId, expoToken: input.expoToken } });
   }
 }

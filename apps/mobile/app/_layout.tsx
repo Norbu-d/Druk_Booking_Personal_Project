@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createOfflinePersister, OFFLINE_BUSTER, OFFLINE_MAX_AGE_MS, shouldKeepOffline, shouldRetry } from '../src/lib/offlineCache';
+import { configurePush } from '../src/lib/push';
 import { getUser, restoreSession, subscribe } from '../src/lib/session';
 
 // Coming back to the app counts as focus: stale screens refresh themselves.
@@ -17,6 +18,7 @@ focusManager.setEventListener((onFocus) => {
 });
 
 const persister = createOfflinePersister();
+configurePush();
 
 /** Keeps public answers on the device (see offlineCache) when this build has storage; else a plain provider. */
 function QueryProvider({ client, children }: { client: QueryClient; children: ReactNode }) {

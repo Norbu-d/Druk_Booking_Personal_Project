@@ -25,6 +25,10 @@ export const pushTokenSchema = z.object({
 });
 export type PushTokenInput = z.infer<typeof pushTokenSchema>;
 
+/** DELETE /users/me/push-token: the device stops getting this account's pushes (sent on sign-out). */
+export const removePushTokenSchema = pushTokenSchema.pick({ expoToken: true });
+export type RemovePushTokenInput = z.infer<typeof removePushTokenSchema>;
+
 // ───────────── Super admin: users ─────────────
 
 /** GET /admin/users: newest first; q matches name, email or phone (at least 2 characters). */
