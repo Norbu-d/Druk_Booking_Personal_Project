@@ -1,0 +1,12 @@
+# Opens the newest confirmed booking from My bookings and checks the QR ticket shows. Run book-seat.yaml first.
+appId: bt.drukbooking.app
+---
+- runFlow: login.yaml
+- tapOn: "My bookings"
+- tapOn: "Confirmed"
+- tapOn:
+    text: "Sample Film.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Show this code at the entrance."
+    timeout: 15000

@@ -1,0 +1,22 @@
+# Signs in a sample customer. Run: maestro test -e PASSWORD=<sample password> .maestro/login.yaml
+appId: bt.drukbooking.app
+env:
+  EMAIL: customer1@sample.invalid
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Sign in"
+    index: 0
+- extendedWaitUntil:
+    visible: "Kuzuzangpo.*"
+    timeout: 20000
+- assertVisible: "Home"

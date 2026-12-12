@@ -10,7 +10,8 @@
     "ios": "expo run:ios",
     "lint": "tsc --noEmit && eslint .",
     "test": "jest",
-    "bundle:check": "expo export --platform android --output-dir .expo-export-check"
+    "bundle:check": "expo export --platform android --output-dir .expo-export-check",
+    "e2e": "maestro test .maestro"
   },
   "dependencies": {
     "@druk/shared": "workspace:*",

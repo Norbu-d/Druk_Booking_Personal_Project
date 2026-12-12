@@ -1,0 +1,25 @@
+# Holds tomorrow's first free futsal slot, pays with the test payment and lands on the QR ticket.
+# Needs the sample seed (SEED_SAMPLE_DATA=true) and MOCK_PAYMENTS=true on the API.
+appId: bt.drukbooking.app
+---
+- runFlow: login.yaml
+- tapOn: "Futsal"
+- tapOn: "Sample Futsal Arena.*"
+- extendedWaitUntil:
+    visible: "Refund policy"
+    timeout: 15000
+- tapOn: "Tomorrow"
+- tapOn:
+    text: "Court 1 \\d\\d:\\d\\d .*, free"
+    index: 0
+- tapOn: "Hold this slot"
+- extendedWaitUntil:
+    visible: "Seats held for you"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Test payment"
+- tapOn: "Test payment"
+- tapOn: "Pay .*"
+- extendedWaitUntil:
+    visible: "Show this code at the entrance."
+    timeout: 30000

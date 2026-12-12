@@ -1,0 +1,30 @@
+# Books one cinema seat with the test payment and lands on the QR ticket.
+# Needs the sample seed (SEED_SAMPLE_DATA=true) and MOCK_PAYMENTS=true on the API.
+appId: bt.drukbooking.app
+---
+- runFlow: login.yaml
+- tapOn: "Sample Cinema Thimphu.*"
+- extendedWaitUntil:
+    visible: "Refund policy"
+    timeout: 15000
+- tapOn: "Tomorrow"
+- tapOn:
+    text: "\\d\\d:\\d\\d Sample Film.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Screen"
+    timeout: 15000
+- tapOn:
+    text: "[A-Z]\\d+, Standard, .*Available"
+    index: 0
+- tapOn: "Hold seats"
+- extendedWaitUntil:
+    visible: "Seats held for you"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Test payment"
+- tapOn: "Test payment"
+- tapOn: "Pay .*"
+- extendedWaitUntil:
+    visible: "Show this code at the entrance."
+    timeout: 30000
