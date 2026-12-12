@@ -228,6 +228,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUsersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUsersController_suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUsersController_reactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/notifications": {
         parameters: {
             query?: never;
@@ -1043,6 +1091,43 @@ export interface components {
             expoToken: string;
             /** @enum {string} */
             platform: "IOS" | "ANDROID";
+        };
+        AdminUserPageDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                fullName: string;
+                email: string;
+                phone: string | null;
+                /** @enum {string} */
+                role: "USER" | "VENUE_ADMIN" | "SUPER_ADMIN";
+                isVerified: boolean;
+                /** Format: date-time */
+                suspendedAt: string | null;
+                venueName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        SuspendUserDto: {
+            reason: string;
+        };
+        AdminUserDto_Output: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            email: string;
+            phone: string | null;
+            /** @enum {string} */
+            role: "USER" | "VENUE_ADMIN" | "SUPER_ADMIN";
+            isVerified: boolean;
+            /** Format: date-time */
+            suspendedAt: string | null;
+            venueName: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         NotificationPageDto_Output: {
             items: {
@@ -1872,7 +1957,7 @@ export interface components {
             statusCode: number;
             message: string;
             /** @enum {string} */
-            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "RESOURCE_LIMIT_REACHED" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID" | "PAYOUT_NOT_FOUND" | "PAYOUT_OVERLAP" | "PAYOUT_ALREADY_PAID" | "SUBSCRIPTION_NOT_FOUND" | "SUBSCRIPTION_OVERLAP" | "SUBSCRIPTION_INVALID_STATE";
+            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "USER_PROTECTED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "RESOURCE_LIMIT_REACHED" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID" | "PAYOUT_NOT_FOUND" | "PAYOUT_OVERLAP" | "PAYOUT_ALREADY_PAID" | "SUBSCRIPTION_NOT_FOUND" | "SUBSCRIPTION_OVERLAP" | "SUBSCRIPTION_INVALID_STATE";
             requestId: string;
             details?: {
                 path: string;
@@ -2360,6 +2445,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                q?: string;
+                role?: "USER" | "VENUE_ADMIN" | "SUPER_ADMIN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserPageDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_suspend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspendUserDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_reactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserDto_Output"];
+                };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */
             default: {

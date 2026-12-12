@@ -1,4 +1,5 @@
 import {
+  adminUserSchema,
   acceptedResponseSchema,
   bookingSchema,
   createSlotsResponseSchema,
@@ -49,6 +50,8 @@ export class PublicVenuePageDto extends createZodDto(pageSchema(publicVenueSchem
 export class OwnVenueDto extends createZodDto(ownVenueSchema) {}
 export class AdminVenueDto extends createZodDto(adminVenueSchema) {}
 export class AdminVenuePageDto extends createZodDto(pageSchema(adminVenueSchema)) {}
+export class AdminUserDto extends createZodDto(adminUserSchema) {}
+export class AdminUserPageDto extends createZodDto(pageSchema(adminUserSchema)) {}
 export class VenueDocumentDto extends createZodDto(venueDocumentSchema) {}
 export class DocumentUploadUrlResponseDto extends createZodDto(documentUploadUrlResponseSchema) {}
 export class DocumentUrlResponseDto extends createZodDto(documentUrlResponseSchema) {}

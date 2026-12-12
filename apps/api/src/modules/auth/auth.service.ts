@@ -86,7 +86,7 @@ export class AuthService {
 
     const user = await this.prisma.user.findFirst({
       where: { email: input.email, deletedAt: null },
-      select: { ...publicUserSelect, passwordHash: true },
+      select: { ...publicUserSelect, passwordHash: true, suspendedAt: true },
     });
     const ok = await this.passwords.verify(user?.passwordHash, input.password);
     if (!user || !ok) {
@@ -96,6 +96,9 @@ export class AuthService {
     // Only reachable with the right password, so this does not reveal whether an email is registered.
     if (!user.isVerified) {
       throw new AppException(403, ErrorCode.EMAIL_NOT_VERIFIED, 'Verify your email before signing in');
+    }
+    if (user.suspendedAt) {
+      throw new AppException(403, ErrorCode.ACCOUNT_SUSPENDED, 'This account is suspended. Contact Druk Booking support.');
     }
 
     await this.loginAttempts.reset(input.email);
@@ -150,7 +153,7 @@ export class AuthService {
 
   private async buildTokens(userId: string, refreshToken: string): Promise<AuthTokens> {
     const user = await this.prisma.user.findFirst({
-      where: { id: userId, deletedAt: null },
+      where: { id: userId, deletedAt: null, suspendedAt: null },
       select: { ...publicUserSelect, administeredVenue: { select: { id: true, deletedAt: true } } },
     });
     if (!user) throw new AppException(401, ErrorCode.INVALID_TOKEN, 'Invalid or expired refresh token');

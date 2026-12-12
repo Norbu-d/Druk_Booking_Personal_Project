@@ -29,6 +29,7 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/lib/schedules.ts -> resource and schedule API calls (cursor-following day list); pages/ui.tsx -> shared card, notice, feedback, button styles
 - apps/api/src/modules/bookings/bookings.controller.ts VenueBookingsController -> GET /venues/:venueId/bookings for the venue (customer name only, no ticket), in the isolation suite
 - apps/admin/src/pages/VenueSalesPage.tsx -> venue admin: month sales and earnings (venue time), bookings newest first with status tabs and Load more (customer name, seats, refunds, admitted time), payout statements and transfer status; lib/sales.ts; ui.tsx Stat shared with RevenuePage
+- apps/api/src/modules/users/admin-users.controller.ts -> GET /admin/users (search, role), suspend/reactivate (audited, sessions revoked, sign-in blocked); migration *_user_suspension; test admin-users.int
 
 ## Remaining
 Admin (apps/admin/src/pages):

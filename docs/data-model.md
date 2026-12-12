@@ -2,7 +2,7 @@
 All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on users, venues, schedules, events, bookings, reviews.
 
 ## Core tables (from original plan)
-- users: full_name, email (unique), phone (unique), password_hash, role (USER|VENUE_ADMIN|SUPER_ADMIN), is_verified, avatar_url
+- users: full_name, email (unique), phone (unique), password_hash, role (USER|VENUE_ADMIN|SUPER_ADMIN), is_verified, avatar_url, suspended_at (set by a super admin: no sign-in or refresh)
 - venues: admin_user_id, venue_type (cinema|football|futsal|basketball|archery|event|hotel), name, description, location, city, phone, email, cover_image_url, status (pending|approved|suspended), commission_rate (default 8%), subscription_status
 - venue_settings: venue_id, setting_key, setting_value (key/value, e.g. slot_duration, has_vip_seats)
 - schedules: venue_id, title (movie/event/court), description, poster_url, start_time, end_time, total_capacity, available_count, base_price, status (upcoming|active|completed|cancelled)

@@ -152,6 +152,8 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+  /// Set by a super admin: no sign-in or token refresh until reactivated.
+  suspendedAt  DateTime? @map("suspended_at") @db.Timestamptz(3)
 
   administeredVenue       Venue?
   refreshTokens           RefreshToken[]
