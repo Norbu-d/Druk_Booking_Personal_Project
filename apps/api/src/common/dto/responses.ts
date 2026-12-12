@@ -1,4 +1,7 @@
 import {
+  movieDetailSchema,
+  movieSchema,
+  nowShowingSchema,
   blockSeatsResultSchema,
   paymentMethodsSchema,
   adminSupportTicketDetailSchema,
@@ -95,3 +98,7 @@ export class SupportTicketPageDto extends createZodDto(pageSchema(supportTicketS
 export class AdminSupportTicketDetailDto extends createZodDto(adminSupportTicketDetailSchema) {}
 export class AdminSupportTicketPageDto extends createZodDto(pageSchema(adminSupportTicketSchema)) {}
 export class BlockSeatsResultDto extends createZodDto(blockSeatsResultSchema) {}
+export class MovieDto extends createZodDto(movieSchema) {}
+export class MovieListDto extends createZodDto(z.object({ items: z.array(movieSchema) })) {}
+export class NowShowingListDto extends createZodDto(z.object({ items: z.array(nowShowingSchema) })) {}
+export class MovieDetailDto extends createZodDto(movieDetailSchema) {}

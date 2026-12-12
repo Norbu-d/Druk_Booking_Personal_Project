@@ -68,3 +68,19 @@ export function lastMonths(timeZone: string, n: number, now = new Date()): strin
     return d.toISOString().slice(0, 7);
   });
 }
+
+/** Film length for people: 135 -> '2 h 15 min', 90 -> '1 h 30 min', 45 -> '45 min'. */
+export function formatRuntime(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+/** 'HH:MM' plus a duration, rounded up to the next 5 minutes, on a 24 h clock (wraps past midnight). */
+export function endAfter(time: string, minutes: number): string {
+  const [h = 0, m = 0] = time.split(':').map(Number);
+  const total = Math.ceil((h * 60 + m + minutes) / 5) * 5;
+  const wrapped = ((total % 1440) + 1440) % 1440;
+  return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+}

@@ -116,7 +116,13 @@ export async function runSeed(prisma: PrismaClient, opts: SeedOptions, log: Log 
   }
 }
 
-/** A cinema hall with three evening showtimes and a futsal court with two days of hourly slots, if none are upcoming. */
+/** Sample films (no posters: images need hosting). */
+const SAMPLE_FILMS = [
+  { title: 'Sample Film: The Mountain Road', synopsis: 'Two friends drive the lateral road from Thimphu to Trashigang.', runtimeMinutes: 140, rating: 'U', language: 'Dzongkha' },
+  { title: 'Sample Film: Archers of Paro', synopsis: 'A village team trains for the national archery tournament.', runtimeMinutes: 125, rating: 'PG', language: 'Dzongkha' },
+];
+
+/** A cinema hall with three evening showtimes of two sample films and a futsal court with two days of hourly slots, if none are upcoming. */
 async function seedSampleSchedules(prisma: PrismaClient): Promise<void> {
   const venues = await prisma.venue.findMany({
     where: { name: { in: ['Sample Cinema Thimphu', 'Sample Futsal Arena'] }, deletedAt: null },
@@ -135,14 +141,26 @@ async function seedSampleSchedules(prisma: PrismaClient): Promise<void> {
     const windows = isCinema
       ? [1, 2, 3].map((d) => ({ start: zonedToUtc(day(d), '18:00', venue.timezone), hours: 2.5 }))
       : [1, 2].flatMap((d) => Array.from({ length: 16 }, (_, h) => ({ start: zonedToUtc(day(d), `${String(6 + h).padStart(2, '0')}:00`, venue.timezone), hours: 1 })));
+    const films = isCinema
+      ? await Promise.all(
+          SAMPLE_FILMS.map(
+            async (f) =>
+              (await prisma.movie.findFirst({ where: { venueId: venue.id, title: f.title }, select: { id: true, title: true, synopsis: true } })) ??
+              (await prisma.movie.create({ data: { venueId: venue.id, ...f }, select: { id: true, title: true, synopsis: true } })),
+          ),
+        )
+      : [];
     const seats = layoutSeats(isCinema ? HALL_LAYOUT : null);
     const price = (vip: boolean) => (isCinema ? (vip ? 50_000 : 30_000) : 80_000); // chhertum: Nu 300 / 500 / 800
-    for (const w of windows) {
+    for (const [i, w] of windows.entries()) {
+      const film = films[i % 2];
       await prisma.schedule.create({
         data: {
           venueId: venue.id,
           resourceId: resource.id,
-          title: isCinema ? 'Sample Film' : 'Futsal',
+          movieId: film?.id ?? null,
+          title: film?.title ?? 'Futsal',
+          description: film?.synopsis ?? null,
           startTime: w.start,
           endTime: new Date(w.start.getTime() + w.hours * 3_600_000),
           totalCapacity: seats.length,

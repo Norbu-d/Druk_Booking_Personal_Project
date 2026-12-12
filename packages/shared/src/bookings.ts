@@ -91,7 +91,10 @@ const typePrices = z.object({ VIP: money.optional(), PREMIUM: money.optional() }
 export const createScheduleSchema = z
   .object({
     resourceId: z.uuid(),
-    title: text(1, 160),
+    /** A saved film: its title, synopsis and poster are copied onto the showtime. */
+    movieId: z.uuid().optional(),
+    /** Required without movieId; ignored with it. */
+    title: text(1, 160).optional(),
     description: text(1, 2000).optional(),
     startTime: instant,
     endTime: instant,
@@ -100,6 +103,7 @@ export const createScheduleSchema = z
     /** Optional prices for VIP/PREMIUM rows; default to price. */
     seatTypePrices: typePrices,
   })
+  .refine((s) => s.movieId !== undefined || s.title !== undefined, { message: 'Give a title or pick a movie', path: ['title'] })
   .refine((s) => Date.parse(s.endTime) > Date.parse(s.startTime), { message: 'endTime must be after startTime', path: ['endTime'] })
   .refine((s) => Date.parse(s.endTime) - Date.parse(s.startTime) <= MAX_SCHEDULE_MS, {
     message: 'A schedule lasts at most 24 hours',
@@ -148,8 +152,11 @@ export const scheduleSchema = z.object({
   venueId: z.uuid(),
   resourceId: z.uuid(),
   resourceName: z.string(),
+  /** The saved film this showtime screens, if any. */
+  movieId: z.uuid().nullable(),
   title: z.string(),
   description: z.string().nullable(),
+  posterUrl: z.string().nullable(),
   startTime: z.iso.datetime(),
   endTime: z.iso.datetime(),
   price: z.number().int(),

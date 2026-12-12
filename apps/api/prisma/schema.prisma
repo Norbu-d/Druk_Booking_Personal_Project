@@ -273,6 +273,7 @@ model Venue {
   bookings      Booking[]
   subscriptions Subscription[]
   reviews       Review[]
+  movies        Movie[]
 
   @@index([status, venueType, city])
   @@map("venues")
@@ -359,6 +360,8 @@ model Schedule {
   id             String         @id @default(uuid(7)) @db.Uuid
   venueId        String         @map("venue_id") @db.Uuid
   resourceId     String         @map("resource_id") @db.Uuid
+  /// Saved film; title, description and poster are snapshots of it (kept in step for showtimes not yet started).
+  movieId        String?        @map("movie_id") @db.Uuid
   title          String         @db.VarChar(160)
   description    String?
   posterUrl      String?        @map("poster_url")
@@ -375,13 +378,36 @@ model Schedule {
 
   venue    Venue     @relation(fields: [venueId], references: [id])
   resource Resource  @relation(fields: [resourceId], references: [id])
+  movie    Movie?    @relation(fields: [movieId], references: [id])
   seats    Seat[]
   bookings Booking[]
 
   @@index([venueId, startTime])
+  @@index([movieId, startTime])
   @@index([resourceId, startTime])
   @@index([status, startTime])
   @@map("schedules")
+}
+
+/// A film a cinema screens, reused across showtimes. Archived films stay so past showtimes keep their link.
+model Movie {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  venueId        String    @map("venue_id") @db.Uuid
+  title          String    @db.VarChar(160)
+  synopsis       String?
+  posterUrl      String?   @map("poster_url")
+  runtimeMinutes Int       @map("runtime_minutes")
+  rating         String?   @db.VarChar(16)
+  language       String?   @db.VarChar(40)
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  venue     Venue      @relation(fields: [venueId], references: [id])
+  schedules Schedule[]
+
+  @@index([venueId, title])
+  @@map("movies")
 }
 
 model Event {

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { OwnVenue, Resource, Schedule } from '@druk/shared';
+import type { Movie, OwnVenue, Resource, Schedule } from '@druk/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SchedulesPage } from './SchedulesPage';
 
@@ -45,8 +45,10 @@ const SHOW: Schedule = {
   venueId: VENUE_ID,
   resourceId: HALL.id,
   resourceName: 'Hall 1',
+  movieId: null,
   title: 'Chang Khorlo',
   description: null,
+  posterUrl: null,
   startTime: '2027-01-10T12:30:00.000Z',
   endTime: '2027-01-10T15:00:00.000Z',
   price: 30_000,
@@ -66,7 +68,7 @@ const SEATS = [
 type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> | null };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-function stub(venue: OwnVenue = VENUE, resources: Resource[] = [HALL]): Call[] {
+function stub(venue: OwnVenue = VENUE, resources: Resource[] = [HALL], movies: Movie[] = []): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal(
     'fetch',
@@ -78,6 +80,7 @@ function stub(venue: OwnVenue = VENUE, resources: Resource[] = [HALL]): Call[] {
       calls.push(call);
       const base = `/api/v1/venues/${VENUE_ID}`;
       if (call.path === '/api/v1/venues/mine') return json(venue);
+      if (call.path === `${base}/movies`) return json({ items: movies });
       if (call.path === `${base}/resources` && call.method === 'GET') return json({ items: resources });
       if (call.path === `${base}/resources` && call.method === 'POST') return json({ ...HALL, id: '01936b2c-0000-7000-8000-0000000000b2', name: call.body!.name }, 201);
       if (call.path === `${base}/schedules` && call.method === 'GET') return json({ items: [SHOW], nextCursor: null });
@@ -144,6 +147,36 @@ describe('SchedulesPage', () => {
       price: 30_000,
       seatTypePrices: { VIP: 45_050 },
     });
+  });
+
+  it('picks a saved film: no title needed and the end time follows its runtime', async () => {
+    const film: Movie = {
+      id: '01936b2c-0000-7000-8000-0000000000d1',
+      venueId: VENUE_ID,
+      title: 'Chang Khorlo',
+      synopsis: null,
+      posterUrl: null,
+      runtimeMinutes: 135,
+      rating: 'PG',
+      language: null,
+      archivedAt: null,
+      upcomingShows: 0,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    };
+    const calls = stub(VENUE, [HALL], [film]);
+    renderPage();
+    await pickDay('2027-01-10');
+    const form = await screen.findByRole('region', { name: 'Add a showtime' });
+    fireEvent.change(await within(form).findByLabelText('Film'), { target: { value: film.id } });
+    expect(within(form).queryByLabelText('Title')).toBeNull();
+    fireEvent.change(within(form).getByLabelText('Starts'), { target: { value: '19:00' } });
+    expect((within(form).getByLabelText(/^Ends/) as HTMLInputElement).value).toBe('21:15');
+    fireEvent.change(within(form).getByLabelText('Standard seat price (Nu)'), { target: { value: '300' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Add showtime' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/schedules'))).toBe(true));
+    const body = calls.find((c) => c.method === 'POST' && c.path.endsWith('/schedules'))!.body!;
+    expect(body).toMatchObject({ movieId: film.id, startTime: '2027-01-10T13:00:00.000Z', endTime: '2027-01-10T15:15:00.000Z' });
+    expect(body).not.toHaveProperty('title');
   });
 
   it('adds a seated hall with lettered rows', async () => {

@@ -644,6 +644,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/venues/{venueId}/movies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueMoviesController_list"];
+        put?: never;
+        post: operations["VenueMoviesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/venues/{venueId}/movies/{movieId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VenueMoviesController_update"];
+        trace?: never;
+    };
+    "/api/v1/venues/{venueId}/movies/{movieId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueMoviesController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/venues/{venueId}/movies/{movieId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VenueMoviesController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/movies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MoviesController_nowShowing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/movies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MoviesController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support-tickets": {
         parameters: {
             query?: never;
@@ -1589,8 +1685,11 @@ export interface components {
                 /** Format: uuid */
                 resourceId: string;
                 resourceName: string;
+                /** Format: uuid */
+                movieId: string | null;
                 title: string;
                 description: string | null;
+                posterUrl: string | null;
                 /** Format: date-time */
                 startTime: string;
                 /** Format: date-time */
@@ -1670,7 +1769,9 @@ export interface components {
         CreateScheduleDto: {
             /** Format: uuid */
             resourceId: string;
-            title: string;
+            /** Format: uuid */
+            movieId?: string;
+            title?: string;
             description?: string;
             /** Format: date-time */
             startTime: string;
@@ -1691,8 +1792,11 @@ export interface components {
             /** Format: uuid */
             resourceId: string;
             resourceName: string;
+            /** Format: uuid */
+            movieId: string | null;
             title: string;
             description: string | null;
+            posterUrl: string | null;
             /** Format: date-time */
             startTime: string;
             /** Format: date-time */
@@ -1726,8 +1830,11 @@ export interface components {
             /** Format: uuid */
             resourceId: string;
             resourceName: string;
+            /** Format: uuid */
+            movieId: string | null;
             title: string;
             description: string | null;
+            posterUrl: string | null;
             /** Format: date-time */
             startTime: string;
             /** Format: date-time */
@@ -1748,6 +1855,117 @@ export interface components {
                 /** @enum {string} */
                 state: "AVAILABLE" | "LOCKED" | "BOOKED";
                 blocked: boolean;
+            }[];
+        };
+        MovieListDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                venueId: string;
+                title: string;
+                synopsis: string | null;
+                posterUrl: string | null;
+                runtimeMinutes: number;
+                rating: string | null;
+                language: string | null;
+                /** Format: date-time */
+                archivedAt: string | null;
+                upcomingShows: number;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        CreateMovieDto: {
+            title: string;
+            synopsis?: string;
+            /** Format: uri */
+            posterUrl?: string;
+            runtimeMinutes: number;
+            rating?: string;
+            language?: string;
+        };
+        MovieDto_Output: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            venueId: string;
+            title: string;
+            synopsis: string | null;
+            posterUrl: string | null;
+            runtimeMinutes: number;
+            rating: string | null;
+            language: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            upcomingShows: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        UpdateMovieDto: {
+            title?: string;
+            synopsis?: string | null;
+            /** Format: uri */
+            posterUrl?: string | null;
+            runtimeMinutes?: number;
+            rating?: string | null;
+            language?: string | null;
+        };
+        NowShowingListDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                venueId: string;
+                title: string;
+                synopsis: string | null;
+                posterUrl: string | null;
+                runtimeMinutes: number;
+                rating: string | null;
+                language: string | null;
+                venueName: string;
+                venueCity: string;
+                /** Format: date-time */
+                nextShow: string;
+            }[];
+        };
+        MovieDetailDto_Output: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            venueId: string;
+            title: string;
+            synopsis: string | null;
+            posterUrl: string | null;
+            runtimeMinutes: number;
+            rating: string | null;
+            language: string | null;
+            venueName: string;
+            venueCity: string;
+            venueTimezone: string;
+            schedules: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                venueId: string;
+                /** Format: uuid */
+                resourceId: string;
+                resourceName: string;
+                /** Format: uuid */
+                movieId: string | null;
+                title: string;
+                description: string | null;
+                posterUrl: string | null;
+                /** Format: date-time */
+                startTime: string;
+                /** Format: date-time */
+                endTime: string;
+                price: number;
+                currency: string;
+                /** @enum {string} */
+                status: "UPCOMING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+                totalCapacity: number;
+                availableCount: number;
             }[];
         };
         CreateSupportTicketDto: {
@@ -2244,7 +2462,7 @@ export interface components {
             statusCode: number;
             message: string;
             /** @enum {string} */
-            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "USER_PROTECTED" | "SUPPORT_TICKET_NOT_FOUND" | "SUPPORT_TICKET_CLOSED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "RESOURCE_LIMIT_REACHED" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID" | "PAYOUT_NOT_FOUND" | "PAYOUT_OVERLAP" | "PAYOUT_ALREADY_PAID" | "SUBSCRIPTION_NOT_FOUND" | "SUBSCRIPTION_OVERLAP" | "SUBSCRIPTION_INVALID_STATE";
+            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "USER_PROTECTED" | "SUPPORT_TICKET_NOT_FOUND" | "SUPPORT_TICKET_CLOSED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "RESOURCE_LIMIT_REACHED" | "SCHEDULE_NOT_FOUND" | "MOVIE_NOT_FOUND" | "MOVIE_LIMIT_REACHED" | "MOVIE_ARCHIVED" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID" | "PAYOUT_NOT_FOUND" | "PAYOUT_OVERLAP" | "PAYOUT_ALREADY_PAID" | "SUBSCRIPTION_NOT_FOUND" | "SUBSCRIPTION_OVERLAP" | "SUBSCRIPTION_INVALID_STATE";
             requestId: string;
             details?: {
                 path: string;
@@ -3798,6 +4016,228 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueMoviesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieListDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueMoviesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMovieDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueMoviesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                movieId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMovieDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueMoviesController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                movieId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueMoviesController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                movieId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MoviesController_nowShowing: {
+        parameters: {
+            query?: {
+                city?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NowShowingListDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MoviesController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDetailDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */

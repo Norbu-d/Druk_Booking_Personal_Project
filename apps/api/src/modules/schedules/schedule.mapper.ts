@@ -1,6 +1,13 @@
 import { type Resource, type Schedule, type ScheduleDetail, type SeatLayout, SeatState, type SeatType } from '@druk/shared';
 import type { Prisma } from '../../generated/prisma/client';
 
+/** Schedules can be booked only while UPCOMING/ACTIVE, not deleted, and on a live venue. */
+export const bookableScheduleWhere = {
+  deletedAt: null,
+  status: { in: ['UPCOMING', 'ACTIVE'] },
+  venue: { status: 'APPROVED', deletedAt: null },
+} satisfies Prisma.ScheduleWhereInput;
+
 export const resourceSelect = { id: true, venueId: true, name: true, seatLayout: true, createdAt: true } as const;
 type ResourceRow = Prisma.ResourceGetPayload<{ select: typeof resourceSelect }>;
 
@@ -26,8 +33,10 @@ export const scheduleSelect = {
   id: true,
   venueId: true,
   resourceId: true,
+  movieId: true,
   title: true,
   description: true,
+  posterUrl: true,
   startTime: true,
   endTime: true,
   basePrice: true,
@@ -45,8 +54,10 @@ export function toSchedule(s: ScheduleRow): Schedule {
     venueId: s.venueId,
     resourceId: s.resourceId,
     resourceName: s.resource.name,
+    movieId: s.movieId,
     title: s.title,
     description: s.description,
+    posterUrl: s.posterUrl,
     startTime: s.startTime.toISOString(),
     endTime: s.endTime.toISOString(),
     price: s.basePrice,

@@ -20,7 +20,8 @@ import { pageTake, toPage } from '../../common/pagination';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { resourceNotFound } from './resources.service';
-import { layoutSeats, scheduleSelect, seatMapSelect, toSchedule, toScheduleDetail } from './schedule.mapper';
+import { MoviesService } from './movies.service';
+import { bookableScheduleWhere, layoutSeats, scheduleSelect, seatMapSelect, toSchedule, toScheduleDetail } from './schedule.mapper';
 import { manageableVenue } from './venue-access';
 import { datesBetween, minutesOf, zonedToUtc } from './zoned-time';
 
@@ -29,16 +30,14 @@ const overlap = () => new AppException(409, ErrorCode.SCHEDULE_OVERLAP, 'This ha
 export const scheduleNotFound = () => new AppException(404, ErrorCode.SCHEDULE_NOT_FOUND, 'Schedule not found');
 const DAY_MS = 86_400_000;
 
-/** Schedules can be booked only while UPCOMING/ACTIVE, not deleted, and on a live venue. */
-export const bookableScheduleWhere = {
-  deletedAt: null,
-  status: { in: ['UPCOMING', 'ACTIVE'] },
-  venue: { status: 'APPROVED', deletedAt: null },
-} satisfies Prisma.ScheduleWhereInput;
+export { bookableScheduleWhere } from './schedule.mapper';
 
 @Injectable()
 export class SchedulesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly movies: MoviesService,
+  ) {}
 
   /** One showtime or slot; seats are copied from the resource layout with per-type prices. */
   async create(venueId: string, auth: AuthUser, input: CreateScheduleInput): Promise<Schedule> {
@@ -46,6 +45,7 @@ export class SchedulesService {
     const resource = await this.findResource(venueId, input.resourceId);
     const startTime = new Date(input.startTime);
     if (startTime <= new Date()) throw new AppException(400, ErrorCode.BAD_REQUEST, 'startTime must be in the future');
+    const movie = input.movieId ? await this.movies.forShowtime(venueId, input.movieId) : null;
 
     const priceOf = (t: SeatType) => (t === 'STANDARD' ? input.price : (input.seatTypePrices[t] ?? input.price));
     const seats = layoutSeats(resource.seatLayout).map((s) => ({ ...s, price: priceOf(s.seatType) }));
@@ -55,8 +55,11 @@ export class SchedulesService {
           data: {
             venueId,
             resourceId: resource.id,
-            title: input.title,
-            description: input.description ?? null,
+            movieId: movie?.id ?? null,
+            // The schema requires a title when no movie is picked.
+            title: movie?.title ?? input.title!,
+            description: input.description ?? movie?.synopsis ?? null,
+            posterUrl: movie?.posterUrl ?? null,
             startTime,
             endTime: new Date(input.endTime),
             totalCapacity: seats.length,

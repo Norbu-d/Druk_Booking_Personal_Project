@@ -19,6 +19,7 @@ describe('venue isolation (integration)', () => {
   let resourceA: string;
   let scheduleA: string;
   let seatA2: string;
+  let movieA: string;
   let qrTokenA: string;
   const http = () => request(app.getHttpServer());
   const bearer = (t: AuthTokens) => ({ Authorization: `Bearer ${t.accessToken}` });
@@ -33,6 +34,7 @@ describe('venue isolation (integration)', () => {
     resourceA = (
       await http().post(`/api/v1/venues/${a.venueId}/resources`).set(bearer(a.tokens)).send({ name: 'Hall', seatLayout: { rows: [{ label: 'A', seats: 2 }] } }).expect(201)
     ).body.id;
+    movieA = (await http().post(`/api/v1/venues/${a.venueId}/movies`).set(bearer(a.tokens)).send({ title: 'Iso film', runtimeMinutes: 120 }).expect(201)).body.id;
     const start = Date.now() + 3 * DAY;
     scheduleA = (
       await http()
@@ -76,6 +78,11 @@ describe('venue isolation (integration)', () => {
     { name: 'GET payouts', send: (v) => http().get(`/api/v1/venues/${v}/payouts`) },
     { name: 'GET subscription', send: (v) => http().get(`/api/v1/venues/${v}/subscription`) },
     { name: 'GET bookings', send: (v) => http().get(`/api/v1/venues/${v}/bookings`) },
+    { name: 'GET movies', send: (v) => http().get(`/api/v1/venues/${v}/movies`) },
+    { name: 'POST movie', send: (v) => http().post(`/api/v1/venues/${v}/movies`).send({ title: 'Stolen', runtimeMinutes: 90 }) },
+    { name: 'PATCH movie', send: (v) => http().patch(`/api/v1/venues/${v}/movies/${movieA}`).send({ title: 'Stolen' }) },
+    { name: 'POST movie archive', send: (v) => http().post(`/api/v1/venues/${v}/movies/${movieA}/archive`) },
+    { name: 'POST movie restore', send: (v) => http().post(`/api/v1/venues/${v}/movies/${movieA}/restore`) },
     { name: 'PATCH seats', send: (v) => http().patch(`/api/v1/venues/${v}/schedules/${scheduleA}/seats`).send({ seatIds: [seatA2], blocked: true }) },
   ];
 
@@ -96,6 +103,15 @@ describe('venue isolation (integration)', () => {
     await http().delete(own(`/resources/${resourceA}`)).set(bearer(b.tokens)).expect(404);
     await http().post(own(`/schedules/${scheduleA}/cancel`)).set(bearer(b.tokens)).expect(404);
     await http().patch(own(`/schedules/${scheduleA}/seats`)).set(bearer(b.tokens)).send({ seatIds: [seatA2], blocked: true }).expect(404);
+    await http().patch(own(`/movies/${movieA}`)).set(bearer(b.tokens)).send({ title: 'Stolen' }).expect(404);
+    await http().post(own(`/movies/${movieA}/archive`)).set(bearer(b.tokens)).expect(404);
+    const courtB = (await http().post(own('/resources')).set(bearer(b.tokens)).send({ name: 'Court B' }).expect(201)).body.id;
+    const later = Date.now() + 8 * DAY;
+    await http()
+      .post(own('/schedules'))
+      .set(bearer(b.tokens))
+      .send({ resourceId: courtB, movieId: movieA, startTime: new Date(later).toISOString(), endTime: new Date(later + HOUR).toISOString(), price: 1 })
+      .expect(404);
     const start = Date.now() + 9 * DAY;
     await http()
       .post(own('/schedules'))

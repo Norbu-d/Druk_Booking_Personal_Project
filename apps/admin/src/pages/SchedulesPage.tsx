@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createScheduleSchema, createSlotsSchema, MAX_SLOT_DAYS, type OwnVenue, type Resource, type Schedule } from '@druk/shared';
+import { createScheduleSchema, createSlotsSchema, MAX_SLOT_DAYS, type Movie, type OwnVenue, type Resource, type Schedule } from '@druk/shared';
 import { type FormEvent, useState } from 'react';
 import { formatMoney, parseMoney } from '../lib/money';
+import { listMovies, moviesQuery } from '../lib/movies';
 import { cancelSchedule, createSchedule, createSlots, listResources, listSchedules } from '../lib/schedules';
-import { nextDay, zonedDayRange, zonedTime, zonedToday, zonedToIso } from '../lib/time';
+import { endAfter, formatRuntime, nextDay, zonedDayRange, zonedTime, zonedToday, zonedToIso } from '../lib/time';
 import { getMyVenue } from '../lib/venues';
 import { ResourcesPanel, resourcesQuery } from './ResourcesPanel';
 import { SeatEditor } from './SeatEditor';
@@ -128,9 +129,23 @@ function DaySchedules({ venue, date, onDate }: { venue: OwnVenue; date: string; 
 function ScheduleForm({ venue, resources, date }: { venue: OwnVenue; resources: Resource[]; date: string }) {
   const queryClient = useQueryClient();
   const [resourceId, setResourceId] = useState(resources[0]!.id);
+  const movies = useQuery({ queryKey: moviesQuery(venue.id), queryFn: () => listMovies(venue.id) });
+  const films = movies.data?.filter((m) => !m.archivedAt) ?? [];
+  const [movieId, setMovieId] = useState('');
   const [title, setTitle] = useState('');
   const [start, setStart] = useState('18:00');
   const [end, setEnd] = useState('20:30');
+  const movie: Movie | undefined = films.find((m) => m.id === movieId);
+  /** A picked film sets the end time from its runtime (rounded up to 5 minutes); it can still be changed. */
+  const pickMovie = (id: string) => {
+    setMovieId(id);
+    const m = films.find((f) => f.id === id);
+    if (m) setEnd(endAfter(start, m.runtimeMinutes));
+  };
+  const changeStart = (t: string) => {
+    setStart(t);
+    if (movie) setEnd(endAfter(t, movie.runtimeMinutes));
+  };
   const [price, setPrice] = useState('');
   const [typePrices, setTypePrices] = useState<{ VIP: string; PREMIUM: string }>({ VIP: '', PREMIUM: '' });
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -161,7 +176,7 @@ function ScheduleForm({ venue, resources, date }: { venue: OwnVenue; resources: 
     }
     const input = {
       resourceId: resource.id,
-      title,
+      ...(movie ? { movieId: movie.id } : { title }),
       startTime: zonedToIso(date, start, venue.timezone),
       endTime: zonedToIso(endsNextDay ? nextDay(date) : date, end, venue.timezone),
       price: standard,
@@ -186,13 +201,28 @@ function ScheduleForm({ venue, resources, date }: { venue: OwnVenue; resources: 
               ))}
             </select>
           </label>
-          <label className="block text-sm font-medium">
-            Title
-            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Film name, or Futsal" className={inputClass} />
-          </label>
+          {films.length > 0 && (
+            <label className="block text-sm font-medium">
+              Film
+              <select value={movieId} onChange={(e) => pickMovie(e.target.value)} className={inputClass}>
+                <option value="">Other (type a title)</option>
+                {films.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title} ({formatRuntime(m.runtimeMinutes)})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!movie && (
+            <label className="block text-sm font-medium">
+              Title
+              <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Film name, or Futsal" className={inputClass} />
+            </label>
+          )}
           <label className="block text-sm font-medium">
             Starts
-            <input type="time" value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} />
+            <input type="time" value={start} onChange={(e) => changeStart(e.target.value)} className={inputClass} />
           </label>
           <label className="block text-sm font-medium">
             Ends{endsNextDay && <span className="ml-2 text-xs font-normal text-amber-700">next day</span>}
@@ -212,7 +242,7 @@ function ScheduleForm({ venue, resources, date }: { venue: OwnVenue; resources: 
             ))}
         </div>
         <div className="flex items-center gap-3">
-          <button type="submit" disabled={create.isPending || !title.trim() || !price.trim()} className={primaryButton}>
+          <button type="submit" disabled={create.isPending || (!movie && !title.trim()) || !price.trim()} className={primaryButton}>
             {create.isPending ? 'Adding…' : 'Add showtime'}
           </button>
           <Feedback message={message} />
