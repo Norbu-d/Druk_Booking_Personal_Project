@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage';
 import { ScanPage } from './pages/ScanPage';
 import { SchedulesPage } from './pages/SchedulesPage';
 import { VenueProfilePage } from './pages/VenueProfilePage';
+import { VenueReviewPage } from './pages/VenueReviewPage';
 import { type ReactNode, useEffect, useState } from 'react';
 
 const ROLE_LABEL: Record<string, string> = { SUPER_ADMIN: 'Super admin', VENUE_ADMIN: 'Venue admin' };
@@ -74,7 +75,10 @@ const PAGES: Record<string, NavPage[]> = {
     { id: 'scan', label: 'Scan tickets', render: () => <ScanPage /> },
     { id: 'status', label: 'System status', render: () => <ApiStatus /> },
   ],
-  [Role.SUPER_ADMIN]: [{ id: 'status', label: 'System status', render: () => <ApiStatus /> }],
+  [Role.SUPER_ADMIN]: [
+    { id: 'venues', label: 'Venues', render: () => <VenueReviewPage /> },
+    { id: 'status', label: 'System status', render: () => <ApiStatus /> },
+  ],
 };
 
 /** The page id in the URL hash (#/venue), kept in sync with back/forward. */

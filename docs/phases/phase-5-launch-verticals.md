@@ -20,6 +20,7 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/pages/SchedulesPage.tsx -> venue admin: showtimes of a chosen day in venue time (sold count, cancel with full refunds), add showtime (ends next day handled, standard + VIP/premium prices in Nu)
 - apps/admin/src/pages/SchedulesPage.tsx SlotsForm -> court slots for a date range (opening hours, slot length, price per slot), shown for whole-booked resources
 - apps/admin/src/pages/ScanPage.tsx -> ticket scan for venue staff: QR scanners type into the focused field (Enter admits), camera via the browser BarcodeDetector where available, big admit/refuse card with reason, last 10 scans; lib/tickets.ts scanTicket
+- apps/admin/src/pages/VenueReviewPage.tsx -> super admin landing page: status tabs with Load more, venue detail (owner, documents via short-lived links, missing required documents), approve, reject/suspend with a reason, reinstate; lib/adminVenues.ts
 - apps/admin/src/pages/ResourcesPanel.tsx -> halls (lettered rows, seat types) and whole-booked courts: list, add, remove
 - apps/admin/src/lib/time.ts + money.ts -> venue-time-zone conversion (Intl, DST safe) and Nu/chhertum formatting and parsing (unit tested)
 - apps/admin/src/lib/schedules.ts -> resource and schedule API calls (cursor-following day list); pages/ui.tsx -> shared card, notice, feedback, button styles
@@ -29,7 +30,7 @@ Admin (apps/admin/src/pages):
 - [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
 - [ ] Bulk seat editing, bookings list, revenue dashboard (Recharts), refund policy settings
 - [x] Ticket scan screen for venue staff (calls POST /tickets/scan)
-- [ ] Super-admin: venue approvals, users, revenue, support tickets
+- [ ] Super-admin: venue approvals (done), users, revenue and payouts, subscriptions, support tickets
 Mobile (apps/mobile/app):
 - [ ] Auth, home, movie list/detail, real-time seat map, futsal slot picker
 - [ ] Booking flow with refund-policy consent, payment, QR ticket screen, my bookings, notifications

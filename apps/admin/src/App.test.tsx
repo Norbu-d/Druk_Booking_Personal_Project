@@ -68,11 +68,12 @@ describe('App session', () => {
   });
 
   it('shows the dashboard for a signed-in admin', async () => {
-    stubApi(route('GET', '/api/v1/users/me', () => json(ADMIN)), health);
+    stubApi(route('GET', '/api/v1/users/me', () => json(ADMIN)), route('GET', '/api/v1/admin/venues', () => json({ items: [], nextCursor: null })), health);
+    window.location.hash = '';
     renderApp();
     expect(await screen.findByText('Pema Dorji')).toBeInTheDocument();
     expect(screen.getByText('Super admin')).toBeInTheDocument();
-    expect(await screen.findByText('API online')).toBeInTheDocument();
+    expect(await screen.findByText('No venues are waiting for review.')).toBeInTheDocument();
   });
 
   it('lands a venue admin on their venue and switches sections from the menu', async () => {
