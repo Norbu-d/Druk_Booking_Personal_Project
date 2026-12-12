@@ -3,7 +3,7 @@ import { IdempotencyInterceptor } from '../../common/idempotency/idempotency.int
 import { NotificationsModule } from '../notifications/notifications.module';
 import { BookingHoldsService } from './booking-holds.service';
 import { BookingSweepProcessor, BookingSweepScheduler } from './booking-sweep.processor';
-import { BookingsController, MyBookingsController, TicketsController } from './bookings.controller';
+import { BookingsController, MyBookingsController, TicketsController, VenueBookingsController } from './bookings.controller';
 import { BookingsService } from './bookings.service';
 import { SeatEventsService } from './seat-events.service';
 import { SeatLockService } from './seat-lock.service';
@@ -35,7 +35,7 @@ export class BookingsModule {
     BookingsModule.registered = {
       module: BookingsModule,
       imports: [NotificationsModule],
-      controllers: [BookingsController, MyBookingsController, TicketsController],
+      controllers: [BookingsController, MyBookingsController, TicketsController, VenueBookingsController],
       providers: withQueue ? [...providers, BookingSweepProcessor] : providers,
       exports: [BookingsService, BookingHoldsService, SeatEventsService],
     };

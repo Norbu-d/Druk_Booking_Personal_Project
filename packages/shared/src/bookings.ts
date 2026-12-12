@@ -219,6 +219,35 @@ export const bookingSchema = z.object({
 });
 export type Booking = z.infer<typeof bookingSchema>;
 
+/**
+ * GET /venues/:venueId/bookings: what the venue sees of a booking. The customer's name only (no contact details,
+ * never the QR token). Defaults to CONFIRMED, COMPLETED and CANCELLED (live holds and expired ones are noise).
+ */
+export const listVenueBookingsQuerySchema = pageQuerySchema.extend({
+  scheduleId: z.uuid().optional(),
+  status: bookingStatusSchema.optional(),
+});
+export type ListVenueBookingsQuery = z.infer<typeof listVenueBookingsQuerySchema>;
+
+export const venueBookingSchema = z.object({
+  id: z.uuid(),
+  scheduleId: z.uuid(),
+  title: z.string(),
+  startTime: z.iso.datetime(),
+  seats: z.array(z.string()),
+  customerName: z.string(),
+  bookingStatus: bookingStatusSchema,
+  paymentStatus: paymentStatusSchema,
+  totalAmount: z.number().int(),
+  venueAmount: z.number().int(),
+  refundAmount: z.number().int(),
+  currency: z.string(),
+  /** When the ticket was scanned at the door. */
+  qrUsedAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type VenueBooking = z.infer<typeof venueBookingSchema>;
+
 /** POST /tickets/scan (venue staff): the QR payload as scanned. */
 export const scanTicketSchema = z.object({ token: z.string().min(10).max(512) });
 export type ScanTicketInput = z.infer<typeof scanTicketSchema>;

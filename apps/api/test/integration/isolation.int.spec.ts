@@ -73,6 +73,7 @@ describe('venue isolation (integration)', () => {
     { name: 'GET revenue', send: (v) => http().get(`/api/v1/venues/${v}/revenue`).query(window()) },
     { name: 'GET payouts', send: (v) => http().get(`/api/v1/venues/${v}/payouts`) },
     { name: 'GET subscription', send: (v) => http().get(`/api/v1/venues/${v}/subscription`) },
+    { name: 'GET bookings', send: (v) => http().get(`/api/v1/venues/${v}/bookings`) },
   ];
 
   it.each(ROUTES.map((r) => [r.name, r] as const))('%s: 403 for another venue admin and for customers', async (_name, route) => {
@@ -98,6 +99,17 @@ describe('venue isolation (integration)', () => {
       .send({ resourceId: resourceA, title: 'X', startTime: new Date(start).toISOString(), endTime: new Date(start + HOUR).toISOString(), price: 1 })
       .expect(404);
     await http().post(own('/schedules/slots')).set(bearer(b.tokens)).send({ resourceId: resourceA, title: 'Slots', fromDate: '2027-01-10', toDate: '2027-01-10', dailyStart: '09:00', dailyEnd: '10:00', slotMinutes: 60, price: 1 }).expect(404);
+  });
+
+  it('lists a venue its own bookings with the customer name and never a ticket', async () => {
+    const own = await http().get(`/api/v1/venues/${a.venueId}/bookings`).query({ scheduleId: scheduleA }).set(bearer(a.tokens)).expect(200);
+    expect(own.body.items).toHaveLength(1);
+    expect(own.body.items[0]).toMatchObject({ scheduleId: scheduleA, title: 'Iso show', seats: ['A1'], bookingStatus: 'CONFIRMED', paymentStatus: 'SUCCEEDED', totalAmount: 10_000 });
+    expect(typeof own.body.items[0].customerName).toBe('string');
+    expect(JSON.stringify(own.body)).not.toContain(qrTokenA);
+    expect(own.body.items[0]).not.toHaveProperty('qrToken');
+    expect((await http().get(`/api/v1/venues/${b.venueId}/bookings`).set(bearer(b.tokens)).expect(200)).body.items).toEqual([]);
+    expect((await http().get(`/api/v1/venues/${a.venueId}/bookings`).query({ status: 'PENDING' }).set(bearer(a.tokens)).expect(200)).body.items).toEqual([]);
   });
 
   it('another venue cannot scan, and so cannot use up, a ticket', async () => {

@@ -5,10 +5,12 @@ import {
   ErrorCode,
   HOLD_EXTENSION_MINUTES,
   type ListMyBookingsQuery,
+  type ListVenueBookingsQuery,
   type Page,
   SEAT_LOCK_MINUTES,
   SeatState,
   type TicketScanResult,
+  type VenueBooking,
 } from '@druk/shared';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { isUniqueViolation } from '../../common/db-errors';
@@ -22,7 +24,7 @@ import { compareSeats } from '../schedules/schedule.mapper';
 import { bookableScheduleWhere, scheduleNotFound } from '../schedules/schedules.service';
 import { manageableVenue } from '../schedules/venue-access';
 import { effectiveRefundPolicy } from '../venues/venue.mapper';
-import { bookingSelect, toBooking } from './booking.mapper';
+import { bookingSelect, toBooking, toVenueBooking, venueBookingSelect } from './booking.mapper';
 import { BookingHoldsService, type ReleasedHold } from './booking-holds.service';
 import { splitAmount } from './fees';
 import { SeatEventsService } from './seat-events.service';
@@ -178,6 +180,23 @@ export class BookingsService {
       select: bookingSelect,
     });
     return toPage(rows, query.limit, toBooking);
+  }
+
+  /** The venue's bookings, newest first; holds and expired bookings only when asked for by status. */
+  async listForVenue(venueId: string, auth: AuthUser, query: ListVenueBookingsQuery): Promise<Page<VenueBooking>> {
+    await manageableVenue(this.prisma, venueId, auth);
+    const rows = await this.prisma.booking.findMany({
+      where: {
+        venueId,
+        scheduleId: query.scheduleId ?? { not: null },
+        bookingStatus: query.status ?? { in: ['CONFIRMED', 'COMPLETED', 'CANCELLED'] },
+        ...(query.cursor ? { id: { lt: query.cursor } } : {}),
+      },
+      orderBy: { id: 'desc' },
+      take: pageTake(query.limit),
+      select: venueBookingSelect,
+    });
+    return toPage(rows, query.limit, toVenueBooking);
   }
 
   /**

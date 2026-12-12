@@ -23,6 +23,7 @@ import {
   subscriptionRecordSchema,
   venueSubscriptionDetailSchema,
   venueSubscriptionSchema,
+  venueBookingSchema,
   revenueReportSchema,
   publicUserSchema,
   publicVenueSchema,
@@ -66,6 +67,7 @@ export class ScheduleDetailDto extends createZodDto(scheduleDetailSchema) {}
 export class CreateSlotsResponseDto extends createZodDto(createSlotsResponseSchema) {}
 export class BookingDto extends createZodDto(bookingSchema) {}
 export class BookingPageDto extends createZodDto(pageSchema(bookingSchema)) {}
+export class VenueBookingPageDto extends createZodDto(pageSchema(venueBookingSchema)) {}
 export class PaymentDto extends createZodDto(paymentSchema) {}
 export class WebhookAckDto extends createZodDto(webhookAckSchema) {}
 export class RevenueReportDto extends createZodDto(revenueReportSchema) {}

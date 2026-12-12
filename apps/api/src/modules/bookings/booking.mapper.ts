@@ -1,4 +1,4 @@
-import type { Booking } from '@druk/shared';
+import type { Booking, VenueBooking } from '@druk/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { compareSeats } from '../schedules/schedule.mapper';
 import { effectiveRefundPolicy } from '../venues/venue.mapper';
@@ -56,6 +56,47 @@ export function toBooking(b: BookingRow): Booking {
     refundPolicy: effectiveRefundPolicy(b.refundPolicy),
     refundAmount: b.payments.reduce((sum, p) => sum + p.refundAmount, 0),
     refundPending: b.payments.some((p) => p.refundedAt === null),
+    createdAt: b.createdAt.toISOString(),
+  };
+}
+
+/** The venue's view: no QR token, no contact details; the customer's name to greet them at the door. */
+export const venueBookingSelect = {
+  id: true,
+  scheduleId: true,
+  totalAmount: true,
+  venueAmount: true,
+  currency: true,
+  bookingStatus: true,
+  paymentStatus: true,
+  qrUsedAt: true,
+  createdAt: true,
+  user: { select: { fullName: true } },
+  payments: { where: { refundAmount: { gt: 0 } }, select: { refundAmount: true } },
+  schedule: { select: { title: true, startTime: true } },
+  seats: { select: { seatId: true, price: true, seat: { select: { identifier: true } } } },
+} as const;
+type VenueBookingRow = Prisma.BookingGetPayload<{ select: typeof venueBookingSelect }>;
+
+export function toVenueBooking(b: VenueBookingRow): VenueBooking {
+  if (!b.scheduleId || !b.schedule) throw new Error(`booking ${b.id} has no schedule`);
+  return {
+    id: b.id,
+    scheduleId: b.scheduleId,
+    title: b.schedule.title,
+    startTime: b.schedule.startTime.toISOString(),
+    seats: b.seats
+      .map((s) => ({ seatId: s.seatId, identifier: s.seat.identifier, price: s.price }))
+      .sort(compareSeats)
+      .map((s) => s.identifier),
+    customerName: b.user.fullName,
+    bookingStatus: b.bookingStatus,
+    paymentStatus: b.paymentStatus,
+    totalAmount: b.totalAmount,
+    venueAmount: b.venueAmount,
+    refundAmount: b.payments.reduce((sum, p) => sum + p.refundAmount, 0),
+    currency: b.currency,
+    qrUsedAt: iso(b.qrUsedAt),
     createdAt: b.createdAt.toISOString(),
   };
 }

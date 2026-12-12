@@ -27,6 +27,7 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/pages/ResourcesPanel.tsx -> halls (lettered rows, seat types) and whole-booked courts: list, add, remove
 - apps/admin/src/lib/time.ts + money.ts -> venue-time-zone conversion (Intl, DST safe) and Nu/chhertum formatting and parsing (unit tested)
 - apps/admin/src/lib/schedules.ts -> resource and schedule API calls (cursor-following day list); pages/ui.tsx -> shared card, notice, feedback, button styles
+- apps/api/src/modules/bookings/bookings.controller.ts VenueBookingsController -> GET /venues/:venueId/bookings for the venue (customer name only, no ticket), in the isolation suite
 
 ## Remaining
 Admin (apps/admin/src/pages):

@@ -1,13 +1,14 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { type Booking, type Page, Role, type TicketScanResult } from '@druk/shared';
+import { type Booking, type Page, Role, type TicketScanResult, type VenueBooking } from '@druk/shared';
 import { ZodResponse } from 'nestjs-zod';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { BookingDto, BookingPageDto, TicketScanResultDto } from '../../common/dto/responses';
+import { VenueScoped } from '../../common/decorators/venue-scoped.decorator';
+import { BookingDto, BookingPageDto, TicketScanResultDto, VenueBookingPageDto } from '../../common/dto/responses';
 import { Idempotent } from '../../common/idempotency/idempotent.decorator';
-import { CreateBookingDto, ListMyBookingsQueryDto, ScanTicketDto } from './bookings.dto';
+import { CreateBookingDto, ListMyBookingsQueryDto, ListVenueBookingsQueryDto, ScanTicketDto } from './bookings.dto';
 import { BookingsService } from './bookings.service';
 
 @Controller('bookings')
@@ -53,5 +54,19 @@ export class TicketsController {
   @ZodResponse({ status: HttpStatus.OK, type: TicketScanResultDto })
   scan(@CurrentUser() auth: AuthUser, @Body() body: ScanTicketDto): Promise<TicketScanResult> {
     return this.bookings.scan(auth, body.token);
+  }
+}
+
+/** A venue's bookings for its own admin (or a super admin): customer name only, never QR tokens. */
+@Controller('venues/:venueId/bookings')
+@Roles(Role.VENUE_ADMIN, Role.SUPER_ADMIN)
+@VenueScoped()
+export class VenueBookingsController {
+  constructor(private readonly bookings: BookingsService) {}
+
+  @Get()
+  @ZodResponse({ status: HttpStatus.OK, type: VenueBookingPageDto })
+  list(@Param('venueId', ParseUUIDPipe) venueId: string, @CurrentUser() auth: AuthUser, @Query() query: ListVenueBookingsQueryDto): Promise<Page<VenueBooking>> {
+    return this.bookings.listForVenue(venueId, auth, query);
   }
 }

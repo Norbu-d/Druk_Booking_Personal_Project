@@ -660,6 +660,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/venues/{venueId}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VenueBookingsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments/initiate": {
         parameters: {
             query?: never;
@@ -1596,6 +1612,33 @@ export interface components {
             customerName: string;
             /** Format: date-time */
             scannedAt: string;
+        };
+        VenueBookingPageDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                scheduleId: string;
+                title: string;
+                /** Format: date-time */
+                startTime: string;
+                seats: string[];
+                customerName: string;
+                /** @enum {string} */
+                bookingStatus: "PENDING" | "CONFIRMED" | "CANCELLED" | "EXPIRED" | "COMPLETED";
+                /** @enum {string} */
+                paymentStatus: "PENDING" | "SUCCEEDED" | "FAILED" | "REFUNDED";
+                totalAmount: number;
+                venueAmount: number;
+                refundAmount: number;
+                currency: string;
+                /** Format: date-time */
+                qrUsedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            /** Format: uuid */
+            nextCursor: string | null;
         };
         InitiatePaymentDto: {
             /** Format: uuid */
@@ -3415,6 +3458,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketScanResultDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueBookingsController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                scheduleId?: string;
+                status?: "PENDING" | "CONFIRMED" | "CANCELLED" | "EXPIRED" | "COMPLETED";
+            };
+            header?: never;
+            path: {
+                venueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VenueBookingPageDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */
