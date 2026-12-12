@@ -1,0 +1,177 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { OwnVenue, Resource, Schedule } from '@druk/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SchedulesPage } from './SchedulesPage';
+
+const VENUE_ID = '01936b2c-0000-7000-8000-0000000000aa';
+const VENUE = {
+  id: VENUE_ID,
+  venueType: 'CINEMA',
+  name: 'Lugar Cinema',
+  description: null,
+  location: 'Norzin Lam',
+  city: 'Thimphu',
+  country: 'BT',
+  timezone: 'Asia/Thimphu',
+  currency: 'BTN',
+  phone: '+97517000000',
+  email: 'owner@lugar.bt',
+  coverImageUrl: null,
+  refundPolicy: [{ hoursBefore: 24, percent: 100 }],
+  status: 'APPROVED',
+  submittedAt: null,
+  rejectionReason: null,
+  approvedAt: null,
+  commissionRateBps: 800,
+  documents: [],
+  createdAt: '2026-12-01T00:00:00.000Z',
+} satisfies OwnVenue;
+const HALL: Resource = {
+  id: '01936b2c-0000-7000-8000-0000000000b1',
+  venueId: VENUE_ID,
+  name: 'Hall 1',
+  seatLayout: {
+    rows: [
+      { label: 'A', seats: 10, seatType: 'STANDARD' },
+      { label: 'B', seats: 8, seatType: 'VIP' },
+    ],
+  },
+  seatCount: 18,
+  createdAt: '2026-12-01T00:00:00.000Z',
+};
+const SHOW: Schedule = {
+  id: '01936b2c-0000-7000-8000-0000000000c1',
+  venueId: VENUE_ID,
+  resourceId: HALL.id,
+  resourceName: 'Hall 1',
+  title: 'Chang Khorlo',
+  description: null,
+  startTime: '2027-01-10T12:30:00.000Z',
+  endTime: '2027-01-10T15:00:00.000Z',
+  price: 30_000,
+  currency: 'BTN',
+  status: 'UPCOMING',
+  totalCapacity: 18,
+  availableCount: 15,
+};
+
+type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> | null };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+function stub(venue: OwnVenue = VENUE): Call[] {
+  const calls: Call[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const req = input as Request;
+      const url = new URL(req.url);
+      const text = await req.text();
+      const call = { method: req.method, path: url.pathname, query: url.searchParams, body: text ? JSON.parse(text) : null };
+      calls.push(call);
+      const base = `/api/v1/venues/${VENUE_ID}`;
+      if (call.path === '/api/v1/venues/mine') return json(venue);
+      if (call.path === `${base}/resources` && call.method === 'GET') return json({ items: [HALL] });
+      if (call.path === `${base}/resources` && call.method === 'POST') return json({ ...HALL, id: '01936b2c-0000-7000-8000-0000000000b2', name: call.body!.name }, 201);
+      if (call.path === `${base}/schedules` && call.method === 'GET') return json({ items: [SHOW], nextCursor: null });
+      if (call.path === `${base}/schedules` && call.method === 'POST') return json({ ...SHOW, ...call.body, id: '01936b2c-0000-7000-8000-0000000000c2' }, 201);
+      if (call.path === `${base}/schedules/${SHOW.id}/cancel`) return json({ ...SHOW, status: 'CANCELLED' });
+      return json({ statusCode: 404, message: 'not stubbed', errorCode: 'NOT_FOUND', requestId: 'r' }, 404);
+    }),
+  );
+  return calls;
+}
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <SchedulesPage />
+    </QueryClientProvider>,
+  );
+}
+
+const pickDay = async (date: string) => fireEvent.change(await screen.findByLabelText('Day'), { target: { value: date } });
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('SchedulesPage', () => {
+  it('lists a day in venue time and asks for exactly that day', async () => {
+    const calls = stub();
+    renderPage();
+    await pickDay('2027-01-10');
+    const row = (await screen.findByText('Chang Khorlo')).closest('tr')!;
+    expect(within(row).getByText('18:30–21:00')).toBeInTheDocument();
+    expect(within(row).getByText('Nu 300')).toBeInTheDocument();
+    expect(within(row).getByText('3 / 18')).toBeInTheDocument();
+    const list = calls.filter((c) => c.method === 'GET' && c.path.endsWith('/schedules')).at(-1)!;
+    expect(list.query.get('from')).toBe('2027-01-09T18:00:00.000Z');
+    expect(list.query.get('to')).toBe('2027-01-10T18:00:00.000Z');
+  });
+
+  it('adds a late showtime that ends after midnight, with prices in chhertum', async () => {
+    const calls = stub();
+    renderPage();
+    await pickDay('2027-01-10');
+    const form = within(await screen.findByRole('region', { name: 'Add a showtime' }));
+    fireEvent.change(form.getByLabelText('Title'), { target: { value: 'Late show' } });
+    fireEvent.change(form.getByLabelText('Starts'), { target: { value: '22:30' } });
+    fireEvent.change(form.getByLabelText(/^Ends/), { target: { value: '01:00' } });
+    expect(form.getByText('next day')).toBeInTheDocument();
+    fireEvent.change(form.getByLabelText('Standard seat price (Nu)'), { target: { value: '300' } });
+    fireEvent.change(form.getByLabelText(/Vip seat price/), { target: { value: '450.50' } });
+    fireEvent.click(form.getByRole('button', { name: 'Add showtime' }));
+    await screen.findByText(/Late show added/);
+    expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/schedules'))!.body).toEqual({
+      resourceId: HALL.id,
+      title: 'Late show',
+      startTime: '2027-01-10T16:30:00.000Z',
+      endTime: '2027-01-10T19:00:00.000Z',
+      price: 30_000,
+      seatTypePrices: { VIP: 45_050 },
+    });
+  });
+
+  it('adds a seated hall with lettered rows', async () => {
+    const calls = stub();
+    renderPage();
+    const form = within(await screen.findByRole('form', { name: 'Add a hall or court' }));
+    fireEvent.change(form.getByLabelText('Name'), { target: { value: 'Hall 2' } });
+    fireEvent.click(form.getByRole('button', { name: '+ Add a row' }));
+    fireEvent.change(form.getByLabelText('Row B type'), { target: { value: 'VIP' } });
+    fireEvent.click(form.getByRole('button', { name: 'Add' }));
+    await screen.findByText('Hall 2 added');
+    expect(calls.find((c) => c.method === 'POST' && c.path.endsWith('/resources'))!.body).toEqual({
+      name: 'Hall 2',
+      seatLayout: {
+        rows: [
+          { label: 'A', seats: 10, seatType: 'STANDARD' },
+          { label: 'B', seats: 10, seatType: 'VIP' },
+        ],
+      },
+    });
+  });
+
+  it('cancels a showtime only after confirmation', async () => {
+    const calls = stub();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    renderPage();
+    await pickDay('2027-01-10');
+    const row = (await screen.findByText('Chang Khorlo')).closest('tr')!;
+    fireEvent.click(within(row).getByRole('button', { name: 'Cancel' }));
+    expect(calls.some((c) => c.path.endsWith('/cancel'))).toBe(false);
+    fireEvent.click(within(row).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(calls.some((c) => c.path.endsWith(`/schedules/${SHOW.id}/cancel`))).toBe(true));
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for approval before showing schedules', async () => {
+    stub({ ...VENUE, status: 'PENDING' });
+    renderPage();
+    expect(await screen.findByText(/once your venue is approved/)).toBeInTheDocument();
+  });
+});

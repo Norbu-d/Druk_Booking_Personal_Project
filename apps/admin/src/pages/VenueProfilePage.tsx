@@ -2,16 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type OwnVenue, type RefundPolicy, type RefundRule, refundPolicySchema, updateVenueSchema, type UpdateVenueInput } from '@druk/shared';
 import { type FormEvent, useState } from 'react';
 import { getMyVenue, updateVenue } from '../lib/venues';
+import { Feedback, inputClass, Notice, primaryButton, titleCase } from './ui';
 
-const VENUE_QUERY = ['my-venue'] as const;
+export const VENUE_QUERY = ['my-venue'] as const;
 const STATUS_STYLE: Record<string, string> = {
   APPROVED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   PENDING: 'bg-amber-50 text-amber-700 ring-amber-200',
   REJECTED: 'bg-red-50 text-red-700 ring-red-200',
   SUSPENDED: 'bg-red-50 text-red-700 ring-red-200',
 };
-const inputClass = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200';
-const saveClass = 'rounded-full bg-amber-500 px-5 py-2 font-semibold text-slate-900 hover:bg-amber-400 disabled:opacity-60';
 
 /** Venue admin: their venue's details, contact fields and refund policy (new bookings only). */
 export function VenueProfilePage() {
@@ -210,14 +209,10 @@ function useSaveVenue(id: string) {
 function SaveRow({ save, disabled }: { save: Save; disabled: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <button type="submit" disabled={disabled || save.isPending} className={saveClass}>
+      <button type="submit" disabled={disabled || save.isPending} className={primaryButton}>
         {save.isPending ? 'Saving…' : 'Save'}
       </button>
-      {save.message && (
-        <span role={save.message.tone === 'error' ? 'alert' : 'status'} className={save.message.tone === 'error' ? 'text-sm text-red-700' : 'text-sm text-emerald-700'}>
-          {save.message.text}
-        </span>
-      )}
+      <Feedback message={save.message} />
     </div>
   );
 }
@@ -231,13 +226,3 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Notice({ tone, children }: { tone: 'info' | 'error'; children: React.ReactNode }) {
-  const style = tone === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-amber-300 bg-amber-50 text-amber-900';
-  return (
-    <p role={tone === 'error' ? 'alert' : 'status'} className={`rounded-lg border p-4 ${style}`}>
-      {children}
-    </p>
-  );
-}
-
-const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
