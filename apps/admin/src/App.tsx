@@ -7,6 +7,7 @@ import { RevenuePage } from './pages/RevenuePage';
 import { ScanPage } from './pages/ScanPage';
 import { SchedulesPage } from './pages/SchedulesPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
+import { SupportPage } from './pages/SupportPage';
 import { UsersPage } from './pages/UsersPage';
 import { VenueProfilePage } from './pages/VenueProfilePage';
 import { VenueReviewPage } from './pages/VenueReviewPage';
@@ -85,6 +86,7 @@ const PAGES: Record<string, NavPage[]> = {
     { id: 'revenue', label: 'Revenue and payouts', render: () => <RevenuePage /> },
     { id: 'subscriptions', label: 'Subscriptions', render: () => <SubscriptionsPage /> },
     { id: 'users', label: 'Users', render: () => <UsersPage /> },
+    { id: 'support', label: 'Support', render: () => <SupportPage /> },
     { id: 'status', label: 'System status', render: () => <ApiStatus /> },
   ],
 };

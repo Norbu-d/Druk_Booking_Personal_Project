@@ -32,13 +32,14 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/api/src/modules/users/admin-users.controller.ts -> GET /admin/users (search, role), suspend/reactivate (audited, sessions revoked, sign-in blocked); migration *_user_suspension; test admin-users.int
 - apps/admin/src/pages/UsersPage.tsx -> super admin: search by name/email/phone with role filter, Load more, suspend with an audited reason, reactivate (no action on super admins); lib/adminUsers.ts
 - apps/api/src/modules/support/ -> customer tickets (own bookings only, threaded replies, resolved tickets reopen on reply, closed stay closed) and the super admin queue (assign to self, reply and resolve with an in-app notification, status); migration *_support_ticket_messages; test support.int
+- apps/admin/src/pages/SupportPage.tsx -> super admin: queue tabs (open, resolved, closed), ticket thread with customer and booking, take, reply (resolve by default), close and reopen; lib/support.ts
 
 ## Remaining
 Admin (apps/admin/src/pages):
 - [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
 - [ ] Bulk seat editing, bookings list (done), revenue dashboard (totals done; Recharts trend chart open), refund policy settings (done in venue profile)
 - [x] Ticket scan screen for venue staff (calls POST /tickets/scan)
-- [ ] Super-admin: venue approvals (done), revenue and payouts (done), subscriptions (done), payment mismatches (done), users (done), support tickets
+- [x] Super-admin: venue approvals, revenue and payouts, subscriptions, payment mismatches, users, support tickets
 Mobile (apps/mobile/app):
 - [ ] Auth, home, movie list/detail, real-time seat map, futsal slot picker
 - [ ] Booking flow with refund-policy consent, payment, QR ticket screen, my bookings, notifications
