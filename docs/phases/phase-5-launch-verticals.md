@@ -1,5 +1,5 @@
 # Phase 5: Launch verticals UI (cinema + futsal)
-Status: TODO
+Status: IN PROGRESS
 Goal: Usable admin panel and mobile app for the first two verticals, ready for the first partner venues.
 
 ## Mobile visual direction (agreed 2026-12-09; style reference only, Druk Booking content and branding)
@@ -14,11 +14,13 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - Implement as NativeWind theme tokens (colors, radius, fonts) in apps/mobile/tailwind.config.js before building screens; admin web stays light unless decided otherwise.
 
 ## Done
-- Nothing yet.
+- apps/admin/src/App.tsx -> role-based dashboard: side menu from PAGES, page in the URL hash (#/venue), venue admins land on My venue
+- apps/admin/src/lib/venues.ts -> getMyVenue (null when none), updateVenue (changed fields only); session.ts withRefresh exported for page calls
+- apps/admin/src/pages/VenueProfilePage.tsx -> venue summary (status, commission, currency, time zone), contact form, refund policy editor with customer-facing preview, shared-schema validation (tests in VenueProfilePage.test.tsx)
 
 ## Remaining
 Admin (apps/admin/src/pages):
-- [ ] Auth, venue profile, movie management, showtime scheduling, futsal slot setup
+- [ ] Auth (done in Phase 2), venue profile (done), movie management, showtime scheduling, futsal slot setup
 - [ ] Bulk seat editing, bookings list, revenue dashboard (Recharts), refund policy settings
 - [ ] Ticket scan screen for venue staff (calls POST /tickets/scan)
 - [ ] Super-admin: venue approvals, users, revenue, support tickets
@@ -34,3 +36,4 @@ Mobile (apps/mobile/app):
 - Use the generated API client from packages/shared, not hand-written fetches.
 - Stop sockets/polling when leaving the booking screen.
 - Keep strings in i18n files from the first screen.
+- Admin navigation is hash based (no router dependency yet): add a page to PAGES in apps/admin/src/App.tsx; switch to a router only when pages need nested or parameterised URLs.

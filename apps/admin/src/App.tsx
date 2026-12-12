@@ -3,10 +3,12 @@ import { type PublicUser, Role } from '@druk/shared';
 import { fetchHealth } from './lib/api';
 import { getSessionUser, signOut } from './lib/session';
 import { LoginPage } from './pages/LoginPage';
+import { VenueProfilePage } from './pages/VenueProfilePage';
+import { type ReactNode, useEffect, useState } from 'react';
 
 const ROLE_LABEL: Record<string, string> = { SUPER_ADMIN: 'Super admin', VENUE_ADMIN: 'Venue admin' };
 
-/** Admin shell: sign-in gate, then the dashboard frame (real pages arrive in Phase 5). */
+/** Admin shell: sign-in gate, then the dashboard with the pages of the user's role. */
 export function App() {
   const session = useQuery({ queryKey: ['session'], queryFn: getSessionUser, retry: false, staleTime: Infinity });
 
@@ -43,16 +45,69 @@ function Shell({ user }: { user: PublicUser }) {
           </button>
         </div>
       </header>
-      <section className="mx-auto max-w-xl space-y-4 p-6">
-        {isAdmin ? (
-          <ApiStatus />
-        ) : (
+      {isAdmin ? (
+        <Dashboard role={user.role} />
+      ) : (
+        <section className="mx-auto max-w-xl p-6">
           <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4">
             This account has no admin access. Venue owners get access once their venue is approved.
           </p>
-        )}
-      </section>
+        </section>
+      )}
     </main>
+  );
+}
+
+interface NavPage {
+  id: string;
+  label: string;
+  render: () => ReactNode;
+}
+
+/** Pages per role, first one is the landing page. New pages are added here. */
+const PAGES: Record<string, NavPage[]> = {
+  [Role.VENUE_ADMIN]: [
+    { id: 'venue', label: 'My venue', render: () => <VenueProfilePage /> },
+    { id: 'status', label: 'System status', render: () => <ApiStatus /> },
+  ],
+  [Role.SUPER_ADMIN]: [{ id: 'status', label: 'System status', render: () => <ApiStatus /> }],
+};
+
+/** The page id in the URL hash (#/venue), kept in sync with back/forward. */
+function useHashPage(): string {
+  const read = () => window.location.hash.replace(/^#\/?/, '');
+  const [page, setPage] = useState(read);
+  useEffect(() => {
+    const onChange = () => setPage(read());
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return page;
+}
+
+function Dashboard({ role }: { role: string }) {
+  const pages = PAGES[role] ?? [];
+  const hash = useHashPage();
+  const current = pages.find((p) => p.id === hash) ?? pages[0];
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6 md:flex-row">
+      <nav aria-label="Sections" className="md:w-48 md:shrink-0">
+        <ul className="flex gap-2 md:flex-col">
+          {pages.map((p) => (
+            <li key={p.id}>
+              <a
+                href={`#/${p.id}`}
+                aria-current={p.id === current?.id ? 'page' : undefined}
+                className={`block rounded-full px-4 py-2 text-sm font-medium ${p.id === current?.id ? 'bg-amber-100 text-amber-900' : 'text-slate-600 hover:bg-slate-100'}`}
+              >
+                {p.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <section className="min-w-0 flex-1">{current?.render()}</section>
+    </div>
   );
 }
 

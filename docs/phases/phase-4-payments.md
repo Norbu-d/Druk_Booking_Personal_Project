@@ -1,5 +1,5 @@
 # Phase 4: Payments and subscriptions
-Status: IN PROGRESS
+Status: IN PROGRESS (waiting on external accounts: Stripe test keys, mBoB access, SENTRY_DSN; work continues in Phase 5)
 Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, refunds, venue payouts ledger.
 
 ## Done

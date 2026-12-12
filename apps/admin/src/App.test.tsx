@@ -75,6 +75,22 @@ describe('App session', () => {
     expect(await screen.findByText('API online')).toBeInTheDocument();
   });
 
+  it('lands a venue admin on their venue and switches sections from the menu', async () => {
+    const venueAdmin = { ...ADMIN, role: 'VENUE_ADMIN', venueId: '01936b2c-0000-7000-8000-0000000000aa' };
+    const notFound = { ...UNAUTH, statusCode: 404, message: 'Venue not found', errorCode: 'VENUE_NOT_FOUND' };
+    stubApi(route('GET', '/api/v1/users/me', () => json(venueAdmin)), route('GET', '/api/v1/venues/mine', () => json(notFound, 404)), health);
+    window.location.hash = '';
+    renderApp();
+    expect(await screen.findByText('This account has no venue yet.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'My venue' })).toHaveAttribute('aria-current', 'page');
+
+    window.location.hash = '#/status';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(await screen.findByText('API online')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'System status' })).toHaveAttribute('aria-current', 'page');
+    window.location.hash = '';
+  });
+
   it('shows sign-in when there is no session, and signs in with cookies', async () => {
     let signedIn = false;
     const calls = stubApi(

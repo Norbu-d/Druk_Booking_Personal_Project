@@ -46,7 +46,7 @@ export function refreshSession(): Promise<boolean> {
 }
 
 /** Runs a call; on 401 (access cookie expired) refreshes once and retries. */
-async function withRefresh<T extends { response: Response }>(call: () => Promise<T>): Promise<T> {
+export async function withRefresh<T extends { response: Response }>(call: () => Promise<T>): Promise<T> {
   const first = await call();
   if (first.response.status !== 401) return first;
   return (await refreshSession()) ? call() : first;
