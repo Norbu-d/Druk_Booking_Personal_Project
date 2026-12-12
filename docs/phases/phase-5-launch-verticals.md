@@ -1,5 +1,5 @@
 # Phase 5: Launch verticals UI (cinema + futsal)
-Status: IN PROGRESS
+Status: DONE (code, 2026-12-13); open: onboard real venues (developer)
 Goal: Usable admin panel and mobile app for the first two verticals, ready for the first partner venues.
 
 ## Mobile visual direction (agreed 2026-12-09; style reference only, Druk Booking content and branding)
@@ -48,21 +48,33 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/pages/SeatEditor.tsx -> venue admin Seats panel on an upcoming showtime: seat grid by row (for sale, blocked, being booked, sold), pick seats or a whole row, block or put back on sale, skipped seats reported; courts get one whole-court toggle; lib/schedules.ts getScheduleDetail + setSeatsBlocked
 - packages/shared/src/time.ts + money.ts -> venue time-zone and Nu formatting helpers moved from the admin (admin lib/time.ts and money.ts re-export them) so mobile shares one tested copy
 
+- apps/api/src/modules/schedules/movies.service.ts -> film catalogue per venue (runtime, rating, language, https poster link, synopsis; archive/restore), copied onto showtimes via movieId and kept in step for showtimes not yet started; public GET /movies (now showing, soonest first, ?city=) and /movies/:id (two weeks of showtimes); migration *_movies; tests movies.int + isolation + shared movies.spec
+- apps/admin/src/pages/MoviesPage.tsx -> venue admin Movies: add/edit films with poster preview, archived list folded away, upcoming show counts; SchedulesPage film picker sets the end time from the runtime (shared endAfter, formatRuntime)
+- apps/mobile/app/movie/[id].tsx -> film screen: poster, runtime/rating/language, venue link, synopsis, showtimes by day; Home Now showing poster row (src/ui/NowShowing.tsx); venue showtimes show posters (src/ui/ShowtimeRow.tsx, DayChips.tsx, Poster.tsx); src/lib/movies.ts (unit tested)
+- apps/mobile/src/ui/SlotGrid.tsx -> futsal and other courts: time grid per court on the venue screen, taken slots struck through, tap opens Hold this slot
+- apps/mobile/src/lib/offlineCache.ts -> public venue, film and showtime answers persist on the device for 24 h (AsyncStorage; never bookings, tickets or notifications); one quiet retry for network drops and 5xx; refresh on app return; src/ui/LoadState.tsx RetryState and StaleBanner (offline strip over saved content)
+- apps/mobile/app/(tabs)/profile.tsx -> language choice English / Dzongkha, remembered (src/i18n restoreLanguage, setLanguage); note shown while dz is untranslated
+- apps/mobile/src/lib/push.ts -> Expo push: permission asked once after sign-in, token registered (POST /users/me/push-token), removed on sign-out (new DELETE /users/me/push-token via session beforeSignOut hook), taps open booking/venue/support also from a cold start, incoming pushes refresh the unread badge; builds without the native module run with push off
+- apps/mobile/.maestro/ -> Maestro flows login, book-seat, book-slot, view-qr (README: needs sample seed and MOCK_PAYMENTS; pnpm e2e)
+
 ## Remaining
 Admin (apps/admin/src/pages):
-- [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
+- [x] Auth (done in Phase 2), venue profile, showtime scheduling, futsal slot setup, movie management
 - [x] Bulk seat editing (done), bookings list (done), revenue dashboard (done: totals and 6-month trend), refund policy settings (done in venue profile)
 - [x] Ticket scan screen for venue staff (calls POST /tickets/scan)
 - [x] Super-admin: venue approvals, revenue and payouts, subscriptions, payment mismatches, users, support tickets
 Mobile (apps/mobile/app):
-- [ ] Auth, home, movie list/detail, real-time seat map, futsal slot picker
-- [ ] Booking flow with refund-policy consent, payment, QR ticket screen, my bookings, notifications
-- [ ] i18n (en + dz) for onboarding, booking, payment; push deep links
-- [ ] Offline cache for recent venues; calm retry UI on poor network
-- [ ] Maestro flows: login, book seat, book futsal slot, view QR
-- [ ] Onboard one cinema and one futsal court (Thimphu or Phuentsholing)
+- [x] Auth, home, movie list/detail, real-time seat map, futsal slot picker
+- [x] Booking flow with refund-policy consent, payment (mock now; real providers in Phase 4), QR ticket screen, my bookings, notifications
+- [x] i18n (en done, language choice in Profile; dz text waits on a native speaker), push deep links (live once FCM/APNs credentials are on EAS and a new dev build is installed)
+- [x] Offline cache for recent venues; calm retry UI on poor network
+- [x] Maestro flows: login, book seat, book futsal slot, view QR (written; first run needs a device build and a seeded API)
+- [ ] Onboard one cinema and one futsal court (Thimphu or Phuentsholing) (developer: real venues sign up in the app, super admin approves)
 
 ## Gotchas
+- New native modules (expo-notifications, AsyncStorage) need a new development build; the app loads them with a guarded require so older dev clients run with push and offline cache off instead of crashing.
+- The repo has no Prettier config: do not run prettier with defaults (it rewraps to 80 columns); keep the existing ~160-column style.
+- Movie edits rewrite title, synopsis and poster on that film's showtimes that have not started; started or past showtimes keep what customers booked.
 - apps/mobile/.expo/types/router.d.ts is generated (gitignored) by expo start: when new routes fail typechecking with "not assignable to RelativePathString", delete it or run expo start once.
 - expo-router 58 custom tab bars get {state, descriptors, emitter, navigateToTab, insets}, not navigation: use emitter.emit tabPress then navigateToTab(route.key).
 - Mobile QR codes use the pure-JS qrcode package drawn as merged View runs: react-native-svg would need a new dev client build.

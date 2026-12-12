@@ -1,5 +1,5 @@
 # Phase 6: Sports expansion (football, basketball)
-Status: TODO
+Status: IN PROGRESS
 Goal: Football ground and basketball court booking on the existing slot engine.
 
 ## Done

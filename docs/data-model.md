@@ -5,7 +5,7 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - users: full_name, email (unique), phone (unique), password_hash, role (USER|VENUE_ADMIN|SUPER_ADMIN), is_verified, avatar_url, suspended_at (set by a super admin: no sign-in or refresh)
 - venues: admin_user_id, venue_type (cinema|football|futsal|basketball|archery|event|hotel), name, description, location, city, phone, email, cover_image_url, status (pending|approved|suspended), commission_rate (default 8%), subscription_status
 - venue_settings: venue_id, setting_key, setting_value (key/value, e.g. slot_duration, has_vip_seats)
-- schedules: venue_id, title (movie/event/court), description, poster_url, start_time, end_time, total_capacity, available_count, base_price, status (upcoming|active|completed|cancelled)
+- schedules: venue_id, movie_id (optional film), title (movie/event/court), description, poster_url, start_time, end_time, total_capacity, available_count, base_price, status (upcoming|active|completed|cancelled)
 - events: venue_id, title, description, location_text, event_date, notify_days_before, ticket_type (general_admission|seated), total_tickets, tickets_sold, price_per_ticket, status (scheduled|active|ended|cancelled)
 - seats: schedule_id, identifier (A1 or 6:00-7:00), seat_type (standard|vip|premium), price, status (available|booked|blocked: the venue took it out of sale)
 - bookings: user_id, venue_id, schedule_id, total_amount, platform_fee (8%), venue_amount (92%), payment_status, booking_status, qr_token, cancelled_at
@@ -18,6 +18,7 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 ## Tables missing from the original plan (add in Phase 2/3/4)
 - refresh_tokens: user_id, token_hash, expires_at, revoked_at, replaced_by (rotation + reuse detection)
 - push_tokens: user_id, expo_token, platform, last_seen_at (needed for push)
+- movies: venue_id, title, synopsis, poster_url (https link), runtime_minutes (1-600), rating, language, archived_at
 - idempotency_keys: key, user_id, endpoint, request_hash, response_snapshot, expires_at
 - webhook_events: provider, event_id (unique), payload, processed_at (idempotency + replay)
 - audit_logs: actor_id, action, target_type, target_id, metadata, created_at (approve/suspend/ban/refund)
