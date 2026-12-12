@@ -3,6 +3,7 @@ import { markPayoutPaidSchema, type Payout, type PayoutStatus, type RevenueLine,
 import { type FormEvent, useState } from 'react';
 import { createPayout, getRevenue, listPayouts, markPayoutPaid } from '../lib/ledger';
 import { formatMoney } from '../lib/money';
+import { listMismatches } from '../lib/subscriptions';
 import { previousMonth, zonedMonthRange } from '../lib/time';
 import { Card, Feedback, inputClass, Notice, primaryButton, quietButton } from './ui';
 
@@ -34,6 +35,7 @@ export function RevenuePage() {
         </>
       )}
       <Payouts />
+      <Mismatches />
     </div>
   );
 }
@@ -217,5 +219,36 @@ function Stat({ label, value, strong }: { label: string; value: string; strong?:
       <p className="text-xs text-slate-500">{label}</p>
       <p className="mt-1 text-xl font-semibold">{value}</p>
     </div>
+  );
+}
+
+/** Payments a provider reported with another amount: the booking was not confirmed; settle them in the provider dashboard. */
+function Mismatches() {
+  const list = useQuery({ queryKey: ['mismatches'], queryFn: () => listMismatches() });
+  return (
+    <Card title="Payment mismatches" subtitle="The provider reported a different amount, so the booking was not confirmed. Refund or settle these in the provider's dashboard.">
+      {list.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {list.isError && <Notice tone="error">{list.error.message}</Notice>}
+      {list.data?.items.length === 0 && <p className="text-sm text-slate-500">None. Every payment matched its booking.</p>}
+      {!!list.data?.items.length && (
+        <ul className="divide-y divide-slate-100 text-sm">
+          {list.data.items.map((m) => (
+            <li key={m.paymentId} className="flex flex-wrap justify-between gap-2 py-2">
+              <div>
+                <p className="font-medium">{m.venueName}</p>
+                <p className="text-slate-500">
+                  {m.method} · {m.transactionRef ?? 'no reference'} · {day(m.detectedAt)}
+                </p>
+              </div>
+              <p className="text-right">
+                expected {formatMoney(m.expectedAmount, m.expectedCurrency)}
+                <br />
+                <span className="font-semibold text-red-700">reported {formatMoney(m.reportedAmount, m.reportedCurrency)}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

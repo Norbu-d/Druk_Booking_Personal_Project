@@ -43,6 +43,12 @@ function stub({ overlap = false } = {}): Call[] {
       const call = { method: req.method, path: url.pathname, query: url.searchParams, body: text ? JSON.parse(text) : null };
       calls.push(call);
       if (call.path === '/api/v1/admin/revenue') return json(REPORT);
+      if (call.path === '/api/v1/admin/payments/mismatches') {
+        return json({
+          items: [{ paymentId: '01936b2c-0000-7000-8000-000000000009', bookingId: '01936b2c-0000-7000-8000-000000000008', venueId: VENUE_ID, venueName: 'Lugar Cinema', method: 'STRIPE', status: 'PENDING', expectedAmount: 30_000, expectedCurrency: 'BTN', reportedAmount: 100, reportedCurrency: 'BTN', transactionRef: 'pi_123', detectedAt: '2026-12-01T10:00:00.000Z' }],
+          nextCursor: null,
+        });
+      }
       if (call.path === '/api/v1/admin/payouts' && call.method === 'GET') {
         return json({ items: url.searchParams.get('status') === 'PENDING' ? [PAYOUT] : [], nextCursor: null });
       }
@@ -107,6 +113,15 @@ describe('RevenuePage', () => {
     await chooseMonth('2026-11');
     fireEvent.click(await screen.findByRole('button', { name: 'Create statement' }));
     expect(await screen.findByText('A payout already covers part of this period')).toBeInTheDocument();
+  });
+
+  it('lists payment mismatches with expected and reported amounts', async () => {
+    stub();
+    renderPage();
+    const card = within(await screen.findByRole('region', { name: 'Payment mismatches' }));
+    expect(await card.findByText('reported Nu 1')).toBeInTheDocument();
+    expect(card.getByText(/expected Nu 300/)).toBeInTheDocument();
+    expect(card.getByText(/STRIPE · pi_123/)).toBeInTheDocument();
   });
 
   it('offers no statement before the month has ended', async () => {

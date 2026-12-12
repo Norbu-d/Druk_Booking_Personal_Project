@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RevenuePage } from './pages/RevenuePage';
 import { ScanPage } from './pages/ScanPage';
 import { SchedulesPage } from './pages/SchedulesPage';
+import { SubscriptionsPage } from './pages/SubscriptionsPage';
 import { VenueProfilePage } from './pages/VenueProfilePage';
 import { VenueReviewPage } from './pages/VenueReviewPage';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -79,6 +80,7 @@ const PAGES: Record<string, NavPage[]> = {
   [Role.SUPER_ADMIN]: [
     { id: 'venues', label: 'Venues', render: () => <VenueReviewPage /> },
     { id: 'revenue', label: 'Revenue and payouts', render: () => <RevenuePage /> },
+    { id: 'subscriptions', label: 'Subscriptions', render: () => <SubscriptionsPage /> },
     { id: 'status', label: 'System status', render: () => <ApiStatus /> },
   ],
 };
