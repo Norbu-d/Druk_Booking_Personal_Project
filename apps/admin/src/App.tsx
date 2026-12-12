@@ -9,6 +9,7 @@ import { SchedulesPage } from './pages/SchedulesPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
 import { VenueProfilePage } from './pages/VenueProfilePage';
 import { VenueReviewPage } from './pages/VenueReviewPage';
+import { VenueSalesPage } from './pages/VenueSalesPage';
 import { type ReactNode, useEffect, useState } from 'react';
 
 const ROLE_LABEL: Record<string, string> = { SUPER_ADMIN: 'Super admin', VENUE_ADMIN: 'Venue admin' };
@@ -74,6 +75,7 @@ const PAGES: Record<string, NavPage[]> = {
   [Role.VENUE_ADMIN]: [
     { id: 'venue', label: 'My venue', render: () => <VenueProfilePage /> },
     { id: 'schedules', label: 'Schedules', render: () => <SchedulesPage /> },
+    { id: 'sales', label: 'Bookings and sales', render: () => <VenueSalesPage /> },
     { id: 'scan', label: 'Scan tickets', render: () => <ScanPage /> },
     { id: 'status', label: 'System status', render: () => <ApiStatus /> },
   ],

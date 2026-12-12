@@ -5,7 +5,7 @@ import { createPayout, getRevenue, listPayouts, markPayoutPaid } from '../lib/le
 import { formatMoney } from '../lib/money';
 import { listMismatches } from '../lib/subscriptions';
 import { previousMonth, zonedMonthRange } from '../lib/time';
-import { Card, Feedback, inputClass, Notice, primaryButton, quietButton } from './ui';
+import { Card, Feedback, inputClass, Notice, primaryButton, quietButton, Stat } from './ui';
 
 /** Reports and payout periods follow Bhutan time, where every venue is today. */
 const PLATFORM_TZ = 'Asia/Thimphu';
@@ -213,14 +213,6 @@ function PayoutRow({ payout }: { payout: Payout }) {
   );
 }
 
-function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className={`rounded-xl border p-4 ${strong ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 text-xl font-semibold">{value}</p>
-    </div>
-  );
-}
 
 /** Payments a provider reported with another amount: the booking was not confirmed; settle them in the provider dashboard. */
 function Mismatches() {

@@ -38,3 +38,13 @@ export function Feedback({ message }: { message: { tone: 'ok' | 'error'; text: s
 }
 
 export const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
+
+/** One figure in a row of totals. */
+export function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`rounded-xl border p-4 ${strong ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'}`}>
+      <p className="text-xs text-slate-500">{label}</p>
+      <p className="mt-1 text-xl font-semibold">{value}</p>
+    </div>
+  );
+}

@@ -28,11 +28,12 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/lib/time.ts + money.ts -> venue-time-zone conversion (Intl, DST safe) and Nu/chhertum formatting and parsing (unit tested)
 - apps/admin/src/lib/schedules.ts -> resource and schedule API calls (cursor-following day list); pages/ui.tsx -> shared card, notice, feedback, button styles
 - apps/api/src/modules/bookings/bookings.controller.ts VenueBookingsController -> GET /venues/:venueId/bookings for the venue (customer name only, no ticket), in the isolation suite
+- apps/admin/src/pages/VenueSalesPage.tsx -> venue admin: month sales and earnings (venue time), bookings newest first with status tabs and Load more (customer name, seats, refunds, admitted time), payout statements and transfer status; lib/sales.ts; ui.tsx Stat shared with RevenuePage
 
 ## Remaining
 Admin (apps/admin/src/pages):
 - [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
-- [ ] Bulk seat editing, bookings list, revenue dashboard (Recharts), refund policy settings
+- [ ] Bulk seat editing, bookings list (done), revenue dashboard (totals done; Recharts trend chart open), refund policy settings (done in venue profile)
 - [x] Ticket scan screen for venue staff (calls POST /tickets/scan)
 - [ ] Super-admin: venue approvals (done), revenue and payouts (done), subscriptions (done), payment mismatches (done), users, support tickets
 Mobile (apps/mobile/app):
