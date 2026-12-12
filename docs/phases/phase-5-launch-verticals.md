@@ -30,13 +30,14 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/api/src/modules/bookings/bookings.controller.ts VenueBookingsController -> GET /venues/:venueId/bookings for the venue (customer name only, no ticket), in the isolation suite
 - apps/admin/src/pages/VenueSalesPage.tsx -> venue admin: month sales and earnings (venue time), bookings newest first with status tabs and Load more (customer name, seats, refunds, admitted time), payout statements and transfer status; lib/sales.ts; ui.tsx Stat shared with RevenuePage
 - apps/api/src/modules/users/admin-users.controller.ts -> GET /admin/users (search, role), suspend/reactivate (audited, sessions revoked, sign-in blocked); migration *_user_suspension; test admin-users.int
+- apps/admin/src/pages/UsersPage.tsx -> super admin: search by name/email/phone with role filter, Load more, suspend with an audited reason, reactivate (no action on super admins); lib/adminUsers.ts
 
 ## Remaining
 Admin (apps/admin/src/pages):
 - [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
 - [ ] Bulk seat editing, bookings list (done), revenue dashboard (totals done; Recharts trend chart open), refund policy settings (done in venue profile)
 - [x] Ticket scan screen for venue staff (calls POST /tickets/scan)
-- [ ] Super-admin: venue approvals (done), revenue and payouts (done), subscriptions (done), payment mismatches (done), users, support tickets
+- [ ] Super-admin: venue approvals (done), revenue and payouts (done), subscriptions (done), payment mismatches (done), users (done), support tickets
 Mobile (apps/mobile/app):
 - [ ] Auth, home, movie list/detail, real-time seat map, futsal slot picker
 - [ ] Booking flow with refund-policy consent, payment, QR ticket screen, my bookings, notifications
