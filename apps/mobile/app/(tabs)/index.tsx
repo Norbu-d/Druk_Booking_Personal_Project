@@ -1,5 +1,6 @@
 import type { VenueType } from '@druk/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
@@ -55,7 +56,11 @@ export default function Home() {
         columnWrapperClassName="gap-3"
         contentContainerClassName="gap-3 px-5 pt-6 pb-32"
         ListHeaderComponent={header}
-        renderItem={({ item }) => <VenueCard venue={item} />}
+        renderItem={({ item }) => (
+          <Pressable className="flex-1" onPress={() => router.push({ pathname: '/venue/[id]', params: { id: item.id } })}>
+            <VenueCard venue={item} />
+          </Pressable>
+        )}
         onEndReachedThreshold={0.4}
         onEndReached={() => {
           if (venues.hasNextPage && !venues.isFetchingNextPage) void venues.fetchNextPage();

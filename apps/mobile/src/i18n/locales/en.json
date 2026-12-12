@@ -63,7 +63,8 @@
     "profile": "Profile"
   },
   "common": {
-    "retry": "Try again"
+    "retry": "Try again",
+    "back": "Back"
   },
   "venueType": {
     "CINEMA": "Cinema",
@@ -83,5 +84,18 @@
   },
   "notifications": {
     "empty": "Booking confirmations and reminders will appear here."
+  },
+  "venue": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "nothingThatDay": "Nothing to book on this day.",
+    "refundPolicy": "Refund policy",
+    "refundRule": "Cancel at least {{hours}} h before: {{percent}}% back",
+    "refundAfter": "Later cancellations are not refunded.",
+    "soldOut": "Sold out",
+    "left_one": "{{count}} left",
+    "left_other": "{{count}} left",
+    "until": "until {{time}}",
+    "refundRuleAnyTime": "Cancel any time before the start: {{percent}}% back"
   }
 }

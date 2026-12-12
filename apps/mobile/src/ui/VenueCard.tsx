@@ -18,7 +18,7 @@ export const VENUE_ICON: Record<VenueType, IconName> = {
 export function VenueCard({ venue }: { venue: PublicVenue }) {
   const { t } = useTranslation();
   return (
-    <View accessible accessibilityLabel={`${venue.name}, ${t(`venueType.${venue.venueType}`)}, ${venue.city}`} className="flex-1 overflow-hidden rounded-card border border-ink-line bg-ink-raised">
+    <View accessible accessibilityRole="button" accessibilityLabel={`${venue.name}, ${t(`venueType.${venue.venueType}`)}, ${venue.city}`} className="flex-1 overflow-hidden rounded-card border border-ink-line bg-ink-raised">
       {venue.coverImageUrl ? (
         <Image source={{ uri: venue.coverImageUrl }} className="h-28 w-full" resizeMode="cover" />
       ) : (

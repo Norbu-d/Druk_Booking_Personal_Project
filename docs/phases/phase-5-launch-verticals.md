@@ -36,6 +36,8 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/mobile/src/lib/session.ts -> mobile session: refresh token in expo-secure-store only, access token in memory, single-flight refresh on 401, offline keeps the stored token, sign-in/register/resend/forgot/sign-out (unit tested); useSession.ts useUser; errors.ts translates errorCodes
 - apps/mobile/app/(auth)/ -> sign in, register (shared schema field errors), check your email (resend), forgot password; app/_layout.tsx restores the session at launch; app/index.tsx signed-in placeholder home; src/ui dark kit (Screen glow, Field, PillButton, TextLink, Message); tailwind.config.js theme tokens
 - apps/mobile/app/(tabs)/ -> signed-in tabs with a floating pill tab bar (src/ui/TabBar.tsx, Ionicons from @expo/vector-icons): Home (greeting, All/Cinema/Futsal chips, 2-column venue grid with cover or type icon, infinite scroll, pull to refresh, calm retry), Profile (details, API status, sign out); My bookings and Notifications are placeholders; src/lib/venues.ts (unit tested)
+- apps/mobile/app/venue/[id].tsx -> venue detail: cover or type icon, location, 7 day chips in venue time, showtimes/slots of the day (time, title, hall, price, seats left or sold out chip), refund policy card; home cards open it; src/lib/venues.ts getVenue + listUpcomingSchedules (cursor-following, UPCOMING only, unit tested)
+- packages/shared/src/time.ts + money.ts -> venue time-zone and Nu formatting helpers moved from the admin (admin lib/time.ts and money.ts re-export them) so mobile shares one tested copy
 
 ## Remaining
 Admin (apps/admin/src/pages):
