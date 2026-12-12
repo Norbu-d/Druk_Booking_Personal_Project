@@ -7,7 +7,7 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - venue_settings: venue_id, setting_key, setting_value (key/value, e.g. slot_duration, has_vip_seats)
 - schedules: venue_id, title (movie/event/court), description, poster_url, start_time, end_time, total_capacity, available_count, base_price, status (upcoming|active|completed|cancelled)
 - events: venue_id, title, description, location_text, event_date, notify_days_before, ticket_type (general_admission|seated), total_tickets, tickets_sold, price_per_ticket, status (scheduled|active|ended|cancelled)
-- seats: schedule_id, identifier (A1 or 6:00-7:00), seat_type (standard|vip|premium), price, status (available|booked); status AVAILABLE or BLOCKED (venue took it out of sale)
+- seats: schedule_id, identifier (A1 or 6:00-7:00), seat_type (standard|vip|premium), price, status (available|booked|blocked: the venue took it out of sale)
 - bookings: user_id, venue_id, schedule_id, total_amount, platform_fee (8%), venue_amount (92%), payment_status, booking_status, qr_token, cancelled_at
 - booking_seats: booking_id, seat_id, price
 - payments: booking_id, user_id, amount, currency, method (mbob|bnb|pay2go|stripe|cash), transaction_ref (unique), status (pending|success|failed|refunded), paid_at

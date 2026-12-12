@@ -56,6 +56,13 @@ const SHOW: Schedule = {
   availableCount: 15,
 };
 
+const seatId = (n: number) => `01936b2c-0000-7000-8000-${String(n).padStart(12, '0')}`;
+const SEATS = [
+  ...['A1', 'A2', 'A3'].map((identifier, i) => ({ id: seatId(i + 1), identifier, seatType: 'STANDARD' as const, price: 30_000, state: 'AVAILABLE' as const, blocked: false })),
+  { id: seatId(4), identifier: 'B1', seatType: 'VIP' as const, price: 30_000, state: 'BOOKED' as const, blocked: true },
+  { id: seatId(5), identifier: 'B2', seatType: 'VIP' as const, price: 30_000, state: 'BOOKED' as const, blocked: false },
+];
+
 type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> | null };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -76,6 +83,8 @@ function stub(venue: OwnVenue = VENUE, resources: Resource[] = [HALL]): Call[] {
       if (call.path === `${base}/schedules` && call.method === 'GET') return json({ items: [SHOW], nextCursor: null });
       if (call.path === `${base}/schedules` && call.method === 'POST') return json({ ...SHOW, ...call.body, id: '01936b2c-0000-7000-8000-0000000000c2' }, 201);
       if (call.path === `${base}/schedules/slots`) return json({ created: 32 }, 201);
+      if (call.path === `/api/v1/schedules/${SHOW.id}`) return json({ ...SHOW, seats: SEATS });
+      if (call.path === `${base}/schedules/${SHOW.id}/seats`) return json({ changed: 2, skipped: ['A3'] });
       if (call.path === `${base}/schedules/${SHOW.id}/cancel`) return json({ ...SHOW, status: 'CANCELLED' });
       return json({ statusCode: 404, message: 'not stubbed', errorCode: 'NOT_FOUND', requestId: 'r' }, 404);
     }),
@@ -168,6 +177,31 @@ describe('SchedulesPage', () => {
     fireEvent.click(within(row).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(calls.some((c) => c.path.endsWith(`/schedules/${SHOW.id}/cancel`))).toBe(true));
     expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('blocks a whole row and reports seats left as is', async () => {
+    const calls = stub();
+    renderPage();
+    await pickDay('2027-01-10');
+    const row = (await screen.findByText('Chang Khorlo')).closest('tr')!;
+    fireEvent.click(within(row).getByRole('button', { name: 'Seats' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Select row A' }));
+    expect(screen.getByRole('button', { name: 'A2, For sale' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'B2, Sold' })).toHaveProperty('disabled', true);
+    fireEvent.click(screen.getByRole('button', { name: 'Block 3 selected' }));
+    await screen.findByText(/2 seats blocked; A3 left as is/);
+    const patch = calls.find((c) => c.method === 'PATCH')!;
+    expect(patch.body).toEqual({ seatIds: [seatId(1), seatId(2), seatId(3)], blocked: true });
+  });
+
+  it('puts a blocked seat back on sale', async () => {
+    const calls = stub();
+    renderPage();
+    await pickDay('2027-01-10');
+    fireEvent.click(within((await screen.findByText('Chang Khorlo')).closest('tr')!).getByRole('button', { name: 'Seats' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'B1, Blocked' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put back on sale' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ seatIds: [seatId(4)], blocked: false }));
   });
 
   it('generates court slots for a date range', async () => {

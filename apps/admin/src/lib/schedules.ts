@@ -1,4 +1,4 @@
-import type { CreateResourceInput, CreateScheduleInput, CreateSlotsInput, Resource, Schedule } from '@druk/shared';
+import type { BlockSeatsResult, CreateResourceInput, CreateScheduleInput, CreateSlotsInput, Resource, Schedule, ScheduleDetail } from '@druk/shared';
 import { toApiError } from './api';
 import { api, withRefresh } from './session';
 
@@ -47,4 +47,20 @@ export async function cancelSchedule(venueId: string, scheduleId: string): Promi
 /** Court slots for a date range in the venue time zone; all or nothing (an overlap rejects the whole request). */
 export async function createSlots(venueId: string, input: CreateSlotsInput): Promise<number> {
   return ok(await withRefresh(() => api.POST('/api/v1/venues/{venueId}/schedules/slots', { params: { path: { venueId } }, body: input }))).created;
+}
+
+/** The schedule with its live seat map (public endpoint; carries each seat's blocked flag). */
+export async function getScheduleDetail(id: string): Promise<ScheduleDetail> {
+  const { data, error, response } = await withRefresh(() => api.GET('/api/v1/schedules/{id}', { params: { path: { id } } }));
+  if (error !== undefined || !response.ok || data === undefined) throw toApiError(error, response.status);
+  return data;
+}
+
+/** Takes seats out of sale (or back in); seats a customer holds or bought come back in skipped. */
+export async function setSeatsBlocked(venueId: string, scheduleId: string, seatIds: string[], blocked: boolean): Promise<BlockSeatsResult> {
+  const { data, error, response } = await withRefresh(() =>
+    api.PATCH('/api/v1/venues/{venueId}/schedules/{scheduleId}/seats', { params: { path: { venueId, scheduleId } }, body: { seatIds, blocked } }),
+  );
+  if (error !== undefined || !response.ok || data === undefined) throw toApiError(error, response.status);
+  return data;
 }

@@ -6,6 +6,7 @@ import { cancelSchedule, createSchedule, createSlots, listResources, listSchedul
 import { nextDay, zonedDayRange, zonedTime, zonedToday, zonedToIso } from '../lib/time';
 import { getMyVenue } from '../lib/venues';
 import { ResourcesPanel, resourcesQuery } from './ResourcesPanel';
+import { SeatEditor } from './SeatEditor';
 import { Card, Feedback, inputClass, Notice, primaryButton, quietButton, titleCase } from './ui';
 import { VENUE_QUERY } from './VenueProfilePage';
 
@@ -48,6 +49,7 @@ function DaySchedules({ venue, date, onDate }: { venue: OwnVenue; date: string; 
   const { from, to } = zonedDayRange(date, venue.timezone);
   const schedules = useQuery({ queryKey: schedulesQuery(venue.id, date), queryFn: () => listSchedules(venue.id, from, to) });
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [editing, setEditing] = useState<Schedule | null>(null);
   const cancel = useMutation({
     mutationFn: (s: Schedule) => cancelSchedule(venue.id, s.id),
     onSuccess: async (s) => {
@@ -92,7 +94,12 @@ function DaySchedules({ venue, date, onDate }: { venue: OwnVenue; date: string; 
                   {s.totalCapacity - s.availableCount} / {s.totalCapacity}
                 </td>
                 <td className={`py-2 ${STATUS_STYLE[s.status] ?? ''}`}>{titleCase(s.status)}</td>
-                <td className="py-2 text-right">
+                <td className="space-x-2 py-2 text-right">
+                  {s.status === 'UPCOMING' && (
+                    <button type="button" className={quietButton} onClick={() => setEditing(s)}>
+                      Seats
+                    </button>
+                  )}
                   {(s.status === 'UPCOMING' || s.status === 'ACTIVE') && (
                     <button
                       type="button"
@@ -112,6 +119,7 @@ function DaySchedules({ venue, date, onDate }: { venue: OwnVenue; date: string; 
           </tbody>
         </table>
       )}
+      {editing && <SeatEditor key={editing.id} venueId={venue.id} schedule={editing} onClose={() => setEditing(null)} />}
       <Feedback message={message} />
     </Card>
   );

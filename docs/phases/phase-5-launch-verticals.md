@@ -45,12 +45,13 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/mobile/app/support/ -> Help: my requests (status chips, Load more), new request (shared schema errors, linked booking when opened from a booking), thread with support replies marked as the team and a reply box (closed tickets read-only, 30 s refresh); Profile and booking screens link to it; support notifications open the thread; src/lib/support.ts (unit tested), src/ui/BackHeader.tsx
 - apps/admin/src/pages/MonthlyChart.tsx -> 6-month column chart in plain HTML (one series in the validated reference blue, clean axis ticks, latest month labelled, hover/focus tooltip with sales and refunds, table view); used on VenueSalesPage (Last 6 months: your earnings) and RevenuePage (platform fee); shared time.ts lastMonths
 - apps/api/src/modules/bookings/seat-blocks.service.ts -> PATCH /venues/:venueId/schedules/:scheduleId/seats blocks/unblocks many seats (schedule row lock, partial with skipped list, availableCount kept right, live events); booking create refuses blocked seats; migration *_seat_blocking; tests seat-blocks.int + isolation
+- apps/admin/src/pages/SeatEditor.tsx -> venue admin Seats panel on an upcoming showtime: seat grid by row (for sale, blocked, being booked, sold), pick seats or a whole row, block or put back on sale, skipped seats reported; courts get one whole-court toggle; lib/schedules.ts getScheduleDetail + setSeatsBlocked
 - packages/shared/src/time.ts + money.ts -> venue time-zone and Nu formatting helpers moved from the admin (admin lib/time.ts and money.ts re-export them) so mobile shares one tested copy
 
 ## Remaining
 Admin (apps/admin/src/pages):
 - [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
-- [ ] Bulk seat editing, bookings list (done), revenue dashboard (done: totals and 6-month trend), refund policy settings (done in venue profile)
+- [x] Bulk seat editing (done), bookings list (done), revenue dashboard (done: totals and 6-month trend), refund policy settings (done in venue profile)
 - [x] Ticket scan screen for venue staff (calls POST /tickets/scan)
 - [x] Super-admin: venue approvals, revenue and payouts, subscriptions, payment mismatches, users, support tickets
 Mobile (apps/mobile/app):
