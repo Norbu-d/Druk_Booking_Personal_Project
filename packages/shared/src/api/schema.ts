@@ -644,6 +644,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SupportController_list"];
+        put?: never;
+        post: operations["SupportController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SupportController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-tickets/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SupportController_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSupportController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSupportController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-tickets/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminSupportController_assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-tickets/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminSupportController_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-tickets/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminSupportController_setStatus"];
+        trace?: never;
+    };
     "/api/v1/bookings": {
         parameters: {
             query?: never;
@@ -1589,6 +1717,121 @@ export interface components {
                 state: "AVAILABLE" | "LOCKED" | "BOOKED";
             }[];
         };
+        CreateSupportTicketDto: {
+            subject: string;
+            body: string;
+            /** Format: uuid */
+            bookingId?: string;
+        };
+        SupportTicketDetailDto_Output: {
+            /** Format: uuid */
+            id: string;
+            subject: string;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+            /** Format: uuid */
+            bookingId: string | null;
+            bookingTitle: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            body: string;
+            messages: {
+                /** Format: uuid */
+                id: string;
+                fromSupport: boolean;
+                body: string;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        SupportTicketPageDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                subject: string;
+                /** @enum {string} */
+                status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+                /** Format: uuid */
+                bookingId: string | null;
+                bookingTitle: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        SupportReplyDto: {
+            body: string;
+            resolve?: boolean;
+        };
+        AdminSupportTicketPageDto_Output: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                subject: string;
+                /** @enum {string} */
+                status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+                /** Format: uuid */
+                bookingId: string | null;
+                bookingTitle: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                customer: {
+                    /** Format: uuid */
+                    id: string;
+                    fullName: string;
+                    email: string;
+                    phone: string | null;
+                };
+                assignedToName: string | null;
+                venueName: string | null;
+            }[];
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        AdminSupportTicketDetailDto_Output: {
+            /** Format: uuid */
+            id: string;
+            subject: string;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+            /** Format: uuid */
+            bookingId: string | null;
+            bookingTitle: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            customer: {
+                /** Format: uuid */
+                id: string;
+                fullName: string;
+                email: string;
+                phone: string | null;
+            };
+            assignedToName: string | null;
+            venueName: string | null;
+            body: string;
+            messages: {
+                /** Format: uuid */
+                id: string;
+                fromSupport: boolean;
+                body: string;
+                /** Format: date-time */
+                createdAt: string;
+                authorName: string;
+            }[];
+        };
+        SupportStatusDto: {
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+        };
         CreateBookingDto: {
             /** Format: uuid */
             scheduleId: string;
@@ -1957,7 +2200,7 @@ export interface components {
             statusCode: number;
             message: string;
             /** @enum {string} */
-            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "USER_PROTECTED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "RESOURCE_LIMIT_REACHED" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID" | "PAYOUT_NOT_FOUND" | "PAYOUT_OVERLAP" | "PAYOUT_ALREADY_PAID" | "SUBSCRIPTION_NOT_FOUND" | "SUBSCRIPTION_OVERLAP" | "SUBSCRIPTION_INVALID_STATE";
+            errorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "USER_PROTECTED" | "SUPPORT_TICKET_NOT_FOUND" | "SUPPORT_TICKET_CLOSED" | "INVALID_TOKEN" | "WEAK_PASSWORD" | "CSRF_INVALID" | "PHONE_IN_USE" | "VENUE_ADMIN_HAS_VENUE" | "VENUE_NOT_FOUND" | "VENUE_ALREADY_REGISTERED" | "VENUE_INVALID_STATE" | "VENUE_DOCUMENTS_MISSING" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_INVALID" | "DOCUMENT_LIMIT_REACHED" | "STORAGE_UNAVAILABLE" | "RESOURCE_NOT_FOUND" | "RESOURCE_NAME_TAKEN" | "RESOURCE_HAS_SCHEDULES" | "RESOURCE_LIMIT_REACHED" | "SCHEDULE_NOT_FOUND" | "SCHEDULE_OVERLAP" | "SCHEDULE_NOT_BOOKABLE" | "SCHEDULE_HAS_BOOKINGS" | "SEAT_LOCKED" | "SEAT_NOT_FOUND" | "BOOKING_NOT_FOUND" | "BOOKING_INVALID_STATE" | "BOOKING_EXPIRED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_IN_PROGRESS" | "TICKET_INVALID" | "TICKET_ALREADY_USED" | "TICKET_NOT_VALID_NOW" | "PAYMENT_NOT_FOUND" | "PAYMENT_METHOD_UNAVAILABLE" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_INVALID_STATE" | "WEBHOOK_INVALID" | "PAYOUT_NOT_FOUND" | "PAYOUT_OVERLAP" | "PAYOUT_ALREADY_PAID" | "SUBSCRIPTION_NOT_FOUND" | "SUBSCRIPTION_OVERLAP" | "SUBSCRIPTION_INVALID_STATE";
             requestId: string;
             details?: {
                 path: string;
@@ -3511,6 +3754,293 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SupportController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicketPageDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SupportController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSupportTicketDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicketDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SupportController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicketDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SupportController_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportReplyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicketDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminSupportController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSupportTicketPageDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminSupportController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSupportTicketDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminSupportController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSupportTicketDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminSupportController_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportReplyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSupportTicketDetailDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminSupportController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSupportTicketDetailDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */

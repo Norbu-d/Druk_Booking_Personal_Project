@@ -1,4 +1,8 @@
 import {
+  adminSupportTicketDetailSchema,
+  adminSupportTicketSchema,
+  supportTicketDetailSchema,
+  supportTicketSchema,
   adminUserSchema,
   acceptedResponseSchema,
   bookingSchema,
@@ -83,3 +87,7 @@ export class VenueSubscriptionPageDto extends createZodDto(pageSchema(venueSubsc
 export class TicketScanResultDto extends createZodDto(ticketScanResultSchema) {}
 
 export class ErrorResponseDto extends createZodDto(errorResponseSchema) {}
+export class SupportTicketDetailDto extends createZodDto(supportTicketDetailSchema) {}
+export class SupportTicketPageDto extends createZodDto(pageSchema(supportTicketSchema)) {}
+export class AdminSupportTicketDetailDto extends createZodDto(adminSupportTicketDetailSchema) {}
+export class AdminSupportTicketPageDto extends createZodDto(pageSchema(adminSupportTicketSchema)) {}

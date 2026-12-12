@@ -27,6 +27,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { REDIS, RedisModule } from './redis/redis.module';
 import { StorageModule } from './storage/storage.module';
+import { SupportModule } from './modules/support/support.module';
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { StorageModule } from './storage/storage.module';
     NotificationsModule,
     VenuesModule,
     SchedulesModule,
+    SupportModule,
     BookingsModule.register(),
     PaymentsModule.register(),
   ],

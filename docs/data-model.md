@@ -22,6 +22,7 @@ All ids UUID. All tables: created_at, updated_at. Soft delete (deleted_at) on us
 - webhook_events: provider, event_id (unique), payload, processed_at (idempotency + replay)
 - audit_logs: actor_id, action, target_type, target_id, metadata, created_at (approve/suspend/ban/refund)
 - support_tickets: user_id, booking_id, payment_id, status, subject, body, assigned_to
+- support_ticket_messages: ticket_id (cascade), author_id, from_support, body, created_at (the reply thread)
 - notification_preferences: user_id, type, enabled
 - venues additions: country, timezone (IANA), currency; payments/bookings carry currency
 - venues review: status pending|approved|rejected|suspended, submitted_at (null = draft), rejection_reason, approved_at, commission_rate_bps

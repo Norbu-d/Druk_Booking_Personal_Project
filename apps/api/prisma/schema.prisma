@@ -166,6 +166,7 @@ model User {
   reviews                 Review[]
   supportTickets          SupportTicket[]          @relation("TicketAuthor")
   assignedSupportTickets  SupportTicket[]          @relation("TicketAssignee")
+  supportMessages         SupportTicketMessage[]
   auditLogs               AuditLog[]
   idempotencyKeys         IdempotencyKey[]
 
@@ -653,10 +654,11 @@ model SupportTicket {
   createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user       User     @relation("TicketAuthor", fields: [userId], references: [id])
-  assignedTo User?    @relation("TicketAssignee", fields: [assignedToId], references: [id])
-  booking    Booking? @relation(fields: [bookingId], references: [id])
-  payment    Payment? @relation(fields: [paymentId], references: [id])
+  user       User                   @relation("TicketAuthor", fields: [userId], references: [id])
+  assignedTo User?                  @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  booking    Booking?               @relation(fields: [bookingId], references: [id])
+  payment    Payment?               @relation(fields: [paymentId], references: [id])
+  messages   SupportTicketMessage[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -664,6 +666,23 @@ model SupportTicket {
   @@index([bookingId])
   @@index([paymentId])
   @@map("support_tickets")
+}
+
+/// One reply in a support ticket thread (customer or support staff).
+model SupportTicketMessage {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  ticketId    String   @map("ticket_id") @db.Uuid
+  authorId    String   @map("author_id") @db.Uuid
+  fromSupport Boolean  @map("from_support")
+  body        String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User          @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId, createdAt])
+  @@index([authorId])
+  @@map("support_ticket_messages")
 }
 
 /// Append-only record of privileged actions (approve, suspend, ban, refund).

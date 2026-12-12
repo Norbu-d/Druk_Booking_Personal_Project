@@ -31,6 +31,7 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/pages/VenueSalesPage.tsx -> venue admin: month sales and earnings (venue time), bookings newest first with status tabs and Load more (customer name, seats, refunds, admitted time), payout statements and transfer status; lib/sales.ts; ui.tsx Stat shared with RevenuePage
 - apps/api/src/modules/users/admin-users.controller.ts -> GET /admin/users (search, role), suspend/reactivate (audited, sessions revoked, sign-in blocked); migration *_user_suspension; test admin-users.int
 - apps/admin/src/pages/UsersPage.tsx -> super admin: search by name/email/phone with role filter, Load more, suspend with an audited reason, reactivate (no action on super admins); lib/adminUsers.ts
+- apps/api/src/modules/support/ -> customer tickets (own bookings only, threaded replies, resolved tickets reopen on reply, closed stay closed) and the super admin queue (assign to self, reply and resolve with an in-app notification, status); migration *_support_ticket_messages; test support.int
 
 ## Remaining
 Admin (apps/admin/src/pages):

@@ -10,3 +10,4 @@ export * from './bookings';
 export * from './payments';
 export * from './refunds';
 export * from './subscriptions';
+export * from './support';
