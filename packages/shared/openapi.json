@@ -6877,6 +6877,7 @@
               "RESOURCE_NOT_FOUND",
               "RESOURCE_NAME_TAKEN",
               "RESOURCE_HAS_SCHEDULES",
+              "RESOURCE_LIMIT_REACHED",
               "SCHEDULE_NOT_FOUND",
               "SCHEDULE_OVERLAP",
               "SCHEDULE_NOT_BOOKABLE",

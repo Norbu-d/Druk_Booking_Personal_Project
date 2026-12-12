@@ -6,6 +6,7 @@
  *   pnpm --filter @druk/api build && SEED_SAMPLE_DATA=true node apps/api/dist/scripts/seed.js
  *   RATE_LIMIT_ENABLED=false pnpm --filter @druk/api start
  *   k6 run apps/api/test/load/seat-contention.js            (BASE_URL defaults to http://localhost:3000)
+ * Without installing k6 (Git Bash): MSYS_NO_PATHCONV=1 docker run --rm -i -e BASE_URL=http://host.docker.internal:3000 grafana/k6 run - < apps/api/test/load/seat-contention.js
  * Never point this at Railway: it books real rows and the sample accounts do not exist there.
  */
 import { check, fail } from 'k6';

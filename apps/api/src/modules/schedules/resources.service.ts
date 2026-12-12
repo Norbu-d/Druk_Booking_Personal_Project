@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type CreateResourceInput, ErrorCode, type Resource, type UpdateResourceInput } from '@druk/shared';
+import { type CreateResourceInput, ErrorCode, MAX_RESOURCES_PER_VENUE, type Resource, type UpdateResourceInput } from '@druk/shared';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { isUniqueViolation } from '../../common/db-errors';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -18,12 +18,16 @@ export class ResourcesService {
 
   async list(venueId: string, auth: AuthUser): Promise<{ items: Resource[] }> {
     await manageableVenue(this.prisma, venueId, auth);
-    const rows = await this.prisma.resource.findMany({ where: { venueId, deletedAt: null }, orderBy: { name: 'asc' }, select: resourceSelect });
+    const rows = await this.prisma.resource.findMany({ where: { venueId, deletedAt: null }, orderBy: { name: 'asc' }, take: MAX_RESOURCES_PER_VENUE * 2, select: resourceSelect });
     return { items: rows.map(toResource) };
   }
 
   async create(venueId: string, auth: AuthUser, input: CreateResourceInput): Promise<Resource> {
     await manageableVenue(this.prisma, venueId, auth);
+    // Soft cap (a race can pass it by one or two): only there to keep the unpaged list bounded.
+    if ((await this.prisma.resource.count({ where: { venueId, deletedAt: null } })) >= MAX_RESOURCES_PER_VENUE) {
+      throw new AppException(409, ErrorCode.RESOURCE_LIMIT_REACHED, `A venue can have at most ${MAX_RESOURCES_PER_VENUE} halls or courts`);
+    }
     try {
       const row = await this.prisma.resource.create({
         data: { venueId, name: input.name, seatLayout: input.seatLayout ?? Prisma.DbNull },

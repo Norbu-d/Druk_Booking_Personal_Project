@@ -62,6 +62,9 @@ export const seatLayoutSchema = z
 export type SeatLayout = z.infer<typeof seatLayoutSchema>;
 
 /** POST /venues/:venueId/resources. seatLayout null (default) = booked whole (court, lane, pitch). */
+/** Halls and courts per venue: far above any real venue, and keeps the unpaged resource list bounded. */
+export const MAX_RESOURCES_PER_VENUE = 50;
+
 export const createResourceSchema = z.object({ name: text(1, 80), seatLayout: seatLayoutSchema.nullable().default(null) });
 export type CreateResourceInput = z.infer<typeof createResourceSchema>;
 

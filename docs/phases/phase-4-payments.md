@@ -31,6 +31,8 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - apps/api/test/integration/subscriptions.int.spec.ts -> 3 tests: default state, back-to-back periods, overlap, roles, past due list, void and re-record, audit (82 integration total)
 - apps/api/prisma/migrations/*_payment_mismatch -> payments.mismatch_amount/currency/at + all-or-none CHECK
 - apps/api/src/modules/payments/payments.service.ts flagMismatch/listMismatches -> mismatch stored once, super admins notified once; GET /admin/payments/mismatches (ledger.controller.ts)
+- apps/api/test/integration/isolation.int.spec.ts -> Gate A venue isolation, table driven: add every new venue route to ROUTES
+- packages/shared/src/bookings.ts MAX_RESOURCES_PER_VENUE + resources.service.ts -> 50 halls/courts per venue (409 RESOURCE_LIMIT_REACHED), keeps the unpaged list bounded
 - apps/api/test/integration/payments.int.spec.ts -> 9 tests: end to end, duplicate + out-of-order webhooks, forged/tampered/unknown, amount mismatch, retry after failure, late payment refund, provider down + hold extension, verify, reconcile, privacy (69 integration total)
 
 ## Remaining
@@ -43,7 +45,14 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - [ ] mBoB adapter when API access is granted
 - [x] Payment amount mismatch: surface to super admin (stored + notified + admin list)
 - [ ] Mismatch resolution action (refund the reported amount, or confirm by hand)
-- [ ] Run Gate A in docs/gates.md
+- [ ] Run Gate A in docs/gates.md: 6 of 7 pass (2026-12-12), open: Sentry live (developer: free Sentry project, set SENTRY_DSN on Railway)
+  - [x] Venue isolation: apps/api/test/integration/isolation.int.spec.ts (every venue route 403 to other venue admins and customers; foreign hall/schedule/ticket ids 404 or invalid)
+  - [x] Seat lock: bookings.int (simultaneous holds, with and without Redis locks); k6 via Docker: 20 racers, 1 won, 19 got 409, 0 errors, p95 135 ms
+  - [x] Webhooks: payments.int (duplicate, out of order, forged, tampered, unknown)
+  - [ ] Error filter and x-request-id in place; Sentry wired (src/instrument.ts) but SENTRY_DSN not set on Railway
+  - [x] Liveness /api/v1/health, shutdown hooks close Prisma/Redis/sockets, Railway restart ON_FAILURE x10 (developer: set the health check path /api/v1/health in Railway service settings)
+  - [x] Helmet, CORS whitelist (no wildcards, env-validated), rate limits on by default, gitleaks in CI
+  - [x] Cursor pagination on growing lists (unpaged only: notification preferences, revenue lines, resources capped at 50 per venue); all 33 foreign keys indexed
 - [ ] SonarCloud gate: pin actions in .github/workflows/ci.yml to SHAs; duplication on new code (17%) mostly from generated packages/shared/src/api/schema.ts: exclude generated files in SonarCloud settings
 
 ## Gotchas
