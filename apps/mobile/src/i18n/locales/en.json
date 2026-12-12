@@ -1,7 +1,20 @@
 {
-  "app": { "title": "Druk Booking", "tagline": "Book cinema, futsal, sports and events in Bhutan" },
-  "health": { "label": "API status", "checking": "Checking…", "online": "API online", "offline": "API unreachable" },
-  "home": { "greeting": "Kuzuzangpo, {{name}}" },
+  "app": {
+    "title": "Druk Booking",
+    "tagline": "Book cinema, futsal, sports and events in Bhutan"
+  },
+  "health": {
+    "label": "API status",
+    "checking": "Checking…",
+    "online": "API online",
+    "offline": "API unreachable"
+  },
+  "home": {
+    "greeting": "Kuzuzangpo, {{name}}",
+    "subtitle": "What would you like to book today?",
+    "all": "All",
+    "empty": "No venues here yet. Check back soon."
+  },
   "auth": {
     "signInTitle": "Welcome back",
     "signIn": "Sign in",
@@ -42,5 +55,33 @@
     "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
     "WEAK_PASSWORD": "This password is too common. Choose a less predictable one.",
     "VALIDATION_FAILED": "Check the details and try again."
+  },
+  "tabs": {
+    "home": "Home",
+    "bookings": "My bookings",
+    "notifications": "Notifications",
+    "profile": "Profile"
+  },
+  "common": {
+    "retry": "Try again"
+  },
+  "venueType": {
+    "CINEMA": "Cinema",
+    "FOOTBALL": "Football",
+    "FUTSAL": "Futsal",
+    "BASKETBALL": "Basketball",
+    "ARCHERY": "Archery",
+    "EVENT": "Event",
+    "HOTEL": "Hotel"
+  },
+  "profile": {
+    "phone": "Phone",
+    "none": "Not added"
+  },
+  "bookings": {
+    "empty": "Your tickets and court bookings will appear here."
+  },
+  "notifications": {
+    "empty": "Booking confirmations and reminders will appear here."
   }
 }

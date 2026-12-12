@@ -35,6 +35,7 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/pages/SupportPage.tsx -> super admin: queue tabs (open, resolved, closed), ticket thread with customer and booking, take, reply (resolve by default), close and reopen; lib/support.ts
 - apps/mobile/src/lib/session.ts -> mobile session: refresh token in expo-secure-store only, access token in memory, single-flight refresh on 401, offline keeps the stored token, sign-in/register/resend/forgot/sign-out (unit tested); useSession.ts useUser; errors.ts translates errorCodes
 - apps/mobile/app/(auth)/ -> sign in, register (shared schema field errors), check your email (resend), forgot password; app/_layout.tsx restores the session at launch; app/index.tsx signed-in placeholder home; src/ui dark kit (Screen glow, Field, PillButton, TextLink, Message); tailwind.config.js theme tokens
+- apps/mobile/app/(tabs)/ -> signed-in tabs with a floating pill tab bar (src/ui/TabBar.tsx, Ionicons from @expo/vector-icons): Home (greeting, All/Cinema/Futsal chips, 2-column venue grid with cover or type icon, infinite scroll, pull to refresh, calm retry), Profile (details, API status, sign out); My bookings and Notifications are placeholders; src/lib/venues.ts (unit tested)
 
 ## Remaining
 Admin (apps/admin/src/pages):
@@ -52,6 +53,7 @@ Mobile (apps/mobile/app):
 
 ## Gotchas
 - apps/mobile/.expo/types/router.d.ts is generated (gitignored) by expo start: when new routes fail typechecking with "not assignable to RelativePathString", delete it or run expo start once.
+- expo-router 58 custom tab bars get {state, descriptors, emitter, navigateToTab, insets}, not navigation: use emitter.emit tabPress then navigateToTab(route.key).
 - Dzongkha strings: dz.json stays empty (English fallback) until a native speaker translates; do not machine-translate.
 - Use the generated API client from packages/shared, not hand-written fetches.
 - Stop sockets/polling when leaving the booking screen (the scan page camera stops on leave the same way).
