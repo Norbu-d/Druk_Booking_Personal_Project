@@ -5,11 +5,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { errorMessage } from '../../src/lib/errors';
 import { getVenue, listUpcomingSchedules } from '../../src/lib/venues';
-import { PillButton, Screen } from '../../src/ui';
+import { Screen } from '../../src/ui';
 import { DayChips } from '../../src/ui/DayChips';
 import { ShowtimeRow } from '../../src/ui/ShowtimeRow';
+import { SlotGrid } from '../../src/ui/SlotGrid';
+import { RetryState, StaleBanner } from '../../src/ui/LoadState';
 import { VENUE_ICON } from '../../src/ui/VenueCard';
 
 const DAYS = 7;
@@ -24,22 +25,29 @@ function upcomingDays(timeZone: string): string[] {
 export default function VenueDetail() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const venue = useQuery({ queryKey: ['venue', id], queryFn: () => getVenue(id) });
+  const venue = useQuery({
+    queryKey: ['venue', id],
+    queryFn: () => getVenue(id),
+  });
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => router.back()} className="absolute left-4 top-12 z-10 h-11 w-11 items-center justify-center rounded-pill bg-ink-raised/90">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('common.back')}
+        onPress={() => router.back()}
+        className="absolute left-4 top-12 z-10 h-11 w-11 items-center justify-center rounded-pill bg-ink-raised/90"
+      >
         <Ionicons name="chevron-back" size={22} color="#ffffff" />
       </Pressable>
-      {venue.isPending ? (
-        <ActivityIndicator color="#f5b82e" className="flex-1" />
+      {venue.data ? (
+        <VenueBody venue={venue.data} />
       ) : venue.isError ? (
-        <View className="flex-1 justify-center gap-4 px-6">
-          <Text className="text-center text-base text-muted-strong">{errorMessage(t, venue.error)}</Text>
-          <PillButton kind="secondary" label={t('common.retry')} onPress={() => void venue.refetch()} />
+        <View className="flex-1 justify-center">
+          <RetryState error={venue.error} retrying={venue.isFetching} onRetry={() => void venue.refetch()} />
         </View>
       ) : (
-        <VenueBody venue={venue.data} />
+        <ActivityIndicator color="#f5b82e" className="flex-1" />
       )}
     </Screen>
   );
@@ -49,10 +57,17 @@ function VenueBody({ venue }: { venue: PublicVenue }) {
   const { t } = useTranslation();
   const days = upcomingDays(venue.timezone);
   const [day, setDay] = useState(days[0]!);
-  const range = { from: zonedDayRange(days[0]!, venue.timezone).from, to: zonedDayRange(days[DAYS - 1]!, venue.timezone).to };
-  const schedules = useQuery({ queryKey: ['venue-schedules', venue.id, days[0]], queryFn: () => listUpcomingSchedules(venue.id, range.from, range.to) });
+  const range = {
+    from: zonedDayRange(days[0]!, venue.timezone).from,
+    to: zonedDayRange(days[DAYS - 1]!, venue.timezone).to,
+  };
+  const schedules = useQuery({
+    queryKey: ['venue-schedules', venue.id, days[0]],
+    queryFn: () => listUpcomingSchedules(venue.id, range.from, range.to),
+  });
   const forDay = (schedules.data ?? []).filter((s) => zonedToday(venue.timezone, new Date(s.startTime)) === day && Date.parse(s.startTime) > Date.now());
-
+  // Courts are booked whole (one seat per slot): a time grid reads better than one row per slot.
+  const slotsOnly = venue.venueType !== 'CINEMA' && forDay.length > 0 && forDay.every((s) => s.totalCapacity === 1);
 
   return (
     <ScrollView contentContainerClassName="gap-6 pb-16">
@@ -77,15 +92,17 @@ function VenueBody({ venue }: { venue: PublicVenue }) {
       <DayChips days={days} today={days[0]!} value={day} onChange={setDay} />
 
       <View className="gap-3 px-6">
-        {schedules.isPending ? (
-          <ActivityIndicator color="#f5b82e" />
-        ) : schedules.isError ? (
-          <View className="gap-3">
-            <Text className="text-center text-base text-muted-strong">{errorMessage(t, schedules.error)}</Text>
-            <PillButton kind="secondary" label={t('common.retry')} onPress={() => void schedules.refetch()} />
-          </View>
+        {schedules.data && schedules.isError ? <StaleBanner error={schedules.error} onRetry={() => void schedules.refetch()} /> : null}
+        {!schedules.data ? (
+          schedules.isError ? (
+            <RetryState error={schedules.error} retrying={schedules.isFetching} onRetry={() => void schedules.refetch()} />
+          ) : (
+            <ActivityIndicator color="#f5b82e" />
+          )
         ) : forDay.length === 0 ? (
           <Text className="py-6 text-center text-base text-muted">{t('venue.nothingThatDay')}</Text>
+        ) : slotsOnly ? (
+          <SlotGrid slots={forDay} timeZone={venue.timezone} />
         ) : (
           forDay.map((s) => <ShowtimeRow key={s.id} schedule={s} timeZone={venue.timezone} />)
         )}
@@ -95,7 +112,12 @@ function VenueBody({ venue }: { venue: PublicVenue }) {
         <Text className="text-xs text-muted">{t('venue.refundPolicy')}</Text>
         {venue.refundPolicy.map((r) => (
           <Text key={r.hoursBefore} className="text-base text-white">
-            {r.hoursBefore === 0 ? t('venue.refundRuleAnyTime', { percent: r.percent }) : t('venue.refundRule', { hours: r.hoursBefore, percent: r.percent })}
+            {r.hoursBefore === 0
+              ? t('venue.refundRuleAnyTime', { percent: r.percent })
+              : t('venue.refundRule', {
+                  hours: r.hoursBefore,
+                  percent: r.percent,
+                })}
           </Text>
         ))}
         <Text className="text-sm text-muted">{t('venue.refundAfter')}</Text>

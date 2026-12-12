@@ -86,7 +86,9 @@
   },
   "profile": {
     "phone": "Phone",
-    "none": "Not added"
+    "none": "Not added",
+    "language": "Language",
+    "dzongkhaPending": "Dzongkha text is still being translated; English shows until then."
   },
   "bookings": {
     "empty": "Your tickets and court bookings will appear here."
@@ -189,5 +191,15 @@
   "movie": {
     "showtimes": "Showtimes",
     "noShows": "No showtimes in the next two weeks."
+  },
+  "slots": {
+    "free": "free",
+    "taken": "taken",
+    "hint": "Tap a free time to hold the court for that slot."
+  },
+  "offline": {
+    "nothingSaved": "No connection, and nothing saved for this screen yet. Try again when you are back online.",
+    "showingSaved": "Offline: showing what was saved.",
+    "couldNotRefresh": "Could not refresh just now."
   }
 }

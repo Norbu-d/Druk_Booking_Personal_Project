@@ -1,19 +1,58 @@
 import '../global.css';
-import '../src/i18n';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { restoreLanguage } from '../src/i18n';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import { ActivityIndicator, AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { createOfflinePersister, OFFLINE_BUSTER, OFFLINE_MAX_AGE_MS, shouldKeepOffline, shouldRetry } from '../src/lib/offlineCache';
 import { getUser, restoreSession, subscribe } from '../src/lib/session';
 
+// Coming back to the app counts as focus: stale screens refresh themselves.
+focusManager.setEventListener((onFocus) => {
+  const sub = AppState.addEventListener('change', (s) => onFocus(s === 'active'));
+  return () => sub.remove();
+});
+
+const persister = createOfflinePersister();
+
+/** Keeps public answers on the device (see offlineCache) when this build has storage; else a plain provider. */
+function QueryProvider({ client, children }: { client: QueryClient; children: ReactNode }) {
+  if (!persister) return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <PersistQueryClientProvider
+      client={client}
+      persistOptions={{
+        persister,
+        maxAge: OFFLINE_MAX_AGE_MS,
+        buster: OFFLINE_BUSTER,
+        dehydrateOptions: { shouldDehydrateQuery: shouldKeepOffline },
+      }}
+    >
+      {children}
+    </PersistQueryClientProvider>
+  );
+}
+
 export default function RootLayout() {
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: shouldRetry,
+            retryDelay: (n) => Math.min(1000 * 2 ** n, 8000),
+            gcTime: OFFLINE_MAX_AGE_MS,
+          },
+        },
+      }),
+  );
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    void restoreSession().finally(() => setReady(true));
+    void Promise.all([restoreSession(), restoreLanguage()]).finally(() => setReady(true));
   }, []);
 
   // Signed out (or the session was revoked): drop every cached answer so the next account never sees them.
@@ -21,16 +60,21 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
+      <QueryProvider client={queryClient}>
         {ready ? (
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0b0b09' } }} />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: '#0b0b09' },
+            }}
+          />
         ) : (
           <View className="flex-1 items-center justify-center bg-ink">
             <ActivityIndicator color="#f5b82e" />
           </View>
         )}
         <StatusBar style="light" />
-      </QueryClientProvider>
+      </QueryProvider>
     </SafeAreaProvider>
   );
 }

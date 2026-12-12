@@ -4,11 +4,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
-import { errorMessage } from '../../src/lib/errors';
 import { listNowShowing } from '../../src/lib/movies';
 import { useUser } from '../../src/lib/useSession';
 import { listVenues } from '../../src/lib/venues';
-import { Heading, PillButton, Screen } from '../../src/ui';
+import { Heading, Screen } from '../../src/ui';
+import { RetryState, StaleBanner } from '../../src/ui/LoadState';
 import { NowShowing } from '../../src/ui/NowShowing';
 import { VenueCard } from '../../src/ui/VenueCard';
 
@@ -32,6 +32,7 @@ export default function Home() {
   const header = (
     <View className="gap-6 pb-4">
       <Heading title={t('home.greeting', { name: user?.fullName.split(' ')[0] ?? '' })} subtitle={t('home.subtitle')} />
+      {items.length > 0 && venues.isError ? <StaleBanner error={venues.error} onRetry={() => void venues.refetch()} /> : null}
       {showFilms && films.data ? <NowShowing films={films.data} /> : null}
       <View accessibilityRole="tablist" className="flex-row gap-2">
         {FILTERS.map((f) => {
@@ -84,10 +85,7 @@ export default function Home() {
           venues.isPending ? (
             <ActivityIndicator color="#f5b82e" className="py-10" />
           ) : venues.isError ? (
-            <View className="gap-4 py-10">
-              <Text className="text-center text-base text-muted-strong">{errorMessage(t, venues.error)}</Text>
-              <PillButton kind="secondary" label={t('common.retry')} onPress={() => void venues.refetch()} />
-            </View>
+            <RetryState error={venues.error} retrying={venues.isFetching} onRetry={() => void venues.refetch()} />
           ) : (
             <Text className="py-10 text-center text-base text-muted">{t('home.empty')}</Text>
           )
