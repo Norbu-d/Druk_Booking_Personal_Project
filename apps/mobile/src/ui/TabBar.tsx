@@ -8,7 +8,7 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 /** Floating pill tab bar: icon-only tabs, the active one in a lighter circle (mobile visual direction). */
-export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, icons }: TabBarProps & { icons: Record<string, IconName> }) {
+export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, icons, badges = {} }: TabBarProps & { icons: Record<string, IconName>; badges?: Record<string, number> }) {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" className="absolute inset-x-0 bottom-0 items-center" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
@@ -20,7 +20,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ico
             <Pressable
               key={route.key}
               accessibilityRole="tab"
-              accessibilityLabel={label}
+              accessibilityLabel={badges[route.name] ? `${label}, ${badges[route.name]}` : label}
               accessibilityState={{ selected: focused }}
               onPress={() => {
                 const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -29,6 +29,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ico
               className={`h-12 w-12 items-center justify-center rounded-pill ${focused ? 'bg-white' : ''}`}
             >
               <Ionicons name={icons[route.name] ?? 'ellipse'} size={22} color={focused ? '#0b0b09' : '#9a9a8f'} />
+              {badges[route.name] ? <View className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-pill bg-accent" /> : null}
             </Pressable>
           );
         })}

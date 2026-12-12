@@ -89,7 +89,9 @@
     "empty": "Your tickets and court bookings will appear here."
   },
   "notifications": {
-    "empty": "Booking confirmations and reminders will appear here."
+    "empty": "Booking confirmations, reminders and replies from support appear here.",
+    "markAll": "Mark all read",
+    "unread": "Unread"
   },
   "venue": {
     "today": "Today",
