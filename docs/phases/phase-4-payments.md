@@ -44,7 +44,7 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
 - [ ] Super admin can change a venue subscription_fee (now DB only)
 - [ ] mBoB adapter when API access is granted
 - [x] Payment amount mismatch: surface to super admin (stored + notified + admin list)
-- [ ] Mismatch resolution action (refund the reported amount, or confirm by hand)
+- [ ] Mismatch resolution action (refund the reported amount, or confirm by hand): design with the first real provider (Stripe/mBoB); the mock cannot produce a mismatch and currencies may differ
 - [ ] Run Gate A in docs/gates.md: 6 of 7 pass (2026-12-12), open: Sentry live (developer: free Sentry project, set SENTRY_DSN on Railway)
   - [x] Venue isolation: apps/api/test/integration/isolation.int.spec.ts (every venue route 403 to other venue admins and customers; foreign hall/schedule/ticket ids 404 or invalid)
   - [x] Seat lock: bookings.int (simultaneous holds, with and without Redis locks); k6 via Docker: 20 racers, 1 won, 19 got 409, 0 errors, p95 135 ms
@@ -53,7 +53,8 @@ Goal: Pluggable payments (mock -> Stripe test -> mBoB), idempotent webhooks, ref
   - [x] Liveness /api/v1/health, shutdown hooks close Prisma/Redis/sockets, Railway restart ON_FAILURE x10 (developer: set the health check path /api/v1/health in Railway service settings)
   - [x] Helmet, CORS whitelist (no wildcards, env-validated), rate limits on by default, gitleaks in CI
   - [x] Cursor pagination on growing lists (unpaged only: notification preferences, revenue lines, resources capped at 50 per venue); all 33 foreign keys indexed
-- [ ] SonarCloud gate: pin actions in .github/workflows/ci.yml to SHAs; duplication on new code (17%) mostly from generated packages/shared/src/api/schema.ts: exclude generated files in SonarCloud settings
+- [x] SonarCloud: actions pinned to commit SHAs in .github/workflows/ci.yml (same majors; newer majors are Dependabot PRs); .sonarcloud.properties excludes generated files and keeps tests out of duplication
+- [ ] SonarCloud remaining findings: test passwords flagged as hard-coded, mobile localhost http (review in the SonarCloud UI after the next analysis)
 
 ## Gotchas
 - Never store card data.
