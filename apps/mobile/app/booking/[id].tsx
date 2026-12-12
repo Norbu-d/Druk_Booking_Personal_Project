@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { type Booking, formatMoney, type PaymentMethod, zonedTime } from '@druk/shared';
+import { type Booking, formatMoney, type PaymentMethod, refundFor, zonedTime } from '@druk/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, AppState, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { cancelBooking, getBooking, newIdempotencyKey } from '../../src/lib/bookings';
 import { errorMessage } from '../../src/lib/errors';
 import { completeMockPayment, getPaymentMethods, initiatePayment, verifyPayment } from '../../src/lib/payments';
@@ -140,6 +140,12 @@ function Summary({ booking: b, timeZone, confirming, onConfirming }: { booking: 
         </View>
       ) : null}
       {expired ? <PillButton kind="secondary" label={t('booking.pickAgain')} onPress={() => router.back()} /> : null}
+      {b.bookingStatus === 'CONFIRMED' && !b.qrUsedAt && Date.parse(b.startTime) > Date.now() ? <CancelPaid booking={b} /> : null}
+      {b.bookingStatus === 'CANCELLED' && b.refundAmount > 0 ? (
+        <Text className="text-center text-sm text-muted-strong">
+          {t(b.refundPending ? 'booking.refundPending' : 'booking.refunded', { amount: formatMoney(b.refundAmount, b.currency) })}
+        </Text>
+      ) : null}
     </ScrollView>
   );
 }
@@ -229,6 +235,42 @@ function Checkout({ booking: b, confirming, onConfirming }: { booking: Booking; 
       <Text className="text-xs text-muted">{t('booking.consent')}</Text>
       <Message tone="error" text={error} />
       <PillButton label={t('booking.pay', { amount: formatMoney(b.totalAmount, b.currency) })} onPress={pay} busy={busy} />
+    </View>
+  );
+}
+
+/** Cancel a paid booking: the refund follows the policy accepted when booking (preview shown first). */
+function CancelPaid({ booking: b }: { booking: Booking }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const key = useRef(newIdempotencyKey());
+  const refund = refundFor(b.refundPolicy, b.totalAmount, Date.parse(b.startTime) - Date.now());
+
+  const cancel = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      queryClient.setQueryData(['booking', b.id], await cancelBooking(b.id, key.current));
+      await queryClient.invalidateQueries({ queryKey: ['my-bookings'] });
+    } catch (e) {
+      setError(errorMessage(t, e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const confirm = () =>
+    Alert.alert(t('booking.cancelTitle'), t('booking.cancelBody', { amount: formatMoney(refund, b.currency) }), [
+      { text: t('booking.keep'), style: 'cancel' },
+      { text: t('booking.cancelConfirm'), style: 'destructive', onPress: () => void cancel() },
+    ]);
+
+  return (
+    <View className="gap-3">
+      <Text className="text-center text-sm text-muted">{t('booking.refundPreview', { amount: formatMoney(refund, b.currency) })}</Text>
+      <Message tone="error" text={error} />
+      <PillButton kind="secondary" label={t('booking.cancel')} onPress={confirm} busy={busy} />
     </View>
   );
 }

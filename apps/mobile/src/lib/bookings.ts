@@ -1,4 +1,4 @@
-import { type Booking, IDEMPOTENCY_HEADER, type ScheduleDetail } from '@druk/shared';
+import { type Booking, type BookingStatus, IDEMPOTENCY_HEADER, type Page, type ScheduleDetail } from '@druk/shared';
 import { api, toApiError, withRefresh } from './session';
 
 /**
@@ -37,6 +37,14 @@ export async function cancelBooking(id: string, key: string): Promise<Booking> {
   const { data, error, response } = await withRefresh(() =>
     api.POST('/api/v1/bookings/{id}/cancel', { params: { path: { id }, header: { [IDEMPOTENCY_HEADER]: key } } }),
   );
+  if (!response.ok || !data) throw toApiError(error, response.status);
+  return data;
+}
+
+/** The signed-in customer's bookings, newest first; status narrows the list. */
+export async function listMyBookings(status: BookingStatus | undefined, cursor?: string): Promise<Page<Booking>> {
+  const query = { limit: 20, ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) };
+  const { data, error, response } = await withRefresh(() => api.GET('/api/v1/users/me/bookings', { params: { query } }));
   if (!response.ok || !data) throw toApiError(error, response.status);
   return data;
 }

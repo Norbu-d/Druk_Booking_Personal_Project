@@ -139,7 +139,15 @@
     "payAgain": "Payment did not go through? Try again",
     "noMethods": "Payments are not open yet. Your seats stay held until the timer ends.",
     "showAtEntrance": "Show this code at the entrance.",
-    "ticketUsed": "This ticket was already scanned."
+    "ticketUsed": "This ticket was already scanned.",
+    "cancel": "Cancel booking",
+    "cancelTitle": "Cancel this booking?",
+    "cancelBody": "You get {{amount}} back under the refund policy. Your seats go to someone else.",
+    "keep": "Keep it",
+    "cancelConfirm": "Cancel booking",
+    "refundPreview": "Cancelling now refunds {{amount}}.",
+    "refundPending": "Refund of {{amount}} is on its way.",
+    "refunded": "{{amount}} was refunded."
   },
   "bookingStatus": {
     "PENDING": "Held",
