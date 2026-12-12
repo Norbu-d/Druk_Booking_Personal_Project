@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatMoney, parseMoney } from './money';
-import { nextDay, zonedDayRange, zonedTime, zonedToday, zonedToIso } from './time';
+import { nextDay, previousMonth, zonedDayRange, zonedMonthRange, zonedTime, zonedToday, zonedToIso } from './time';
 
 describe('venue time', () => {
   it('converts Thimphu wall time (UTC+6) to an instant and back', () => {
@@ -12,6 +12,12 @@ describe('venue time', () => {
     expect(zonedDayRange('2027-01-31', 'Asia/Thimphu')).toEqual({ from: '2027-01-30T18:00:00.000Z', to: '2027-01-31T18:00:00.000Z' });
     expect(nextDay('2028-02-28')).toBe('2028-02-29');
     expect(zonedToIso('2027-07-01', '09:00', 'Europe/London')).toBe('2027-07-01T08:00:00.000Z');
+  });
+
+  it('gives month ranges and the previous month in venue time', () => {
+    expect(zonedMonthRange('2026-12', 'Asia/Thimphu')).toEqual({ from: '2026-11-30T18:00:00.000Z', to: '2026-12-31T18:00:00.000Z' });
+    expect(previousMonth('Asia/Thimphu', new Date('2027-01-05T00:00:00Z'))).toBe('2026-12');
+    expect(previousMonth('Asia/Thimphu', new Date('2027-03-31T20:00:00Z'))).toBe('2027-03');
   });
 
   it('knows the venue-local date', () => {

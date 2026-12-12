@@ -3,6 +3,7 @@ import { type PublicUser, Role } from '@druk/shared';
 import { fetchHealth } from './lib/api';
 import { getSessionUser, signOut } from './lib/session';
 import { LoginPage } from './pages/LoginPage';
+import { RevenuePage } from './pages/RevenuePage';
 import { ScanPage } from './pages/ScanPage';
 import { SchedulesPage } from './pages/SchedulesPage';
 import { VenueProfilePage } from './pages/VenueProfilePage';
@@ -77,6 +78,7 @@ const PAGES: Record<string, NavPage[]> = {
   ],
   [Role.SUPER_ADMIN]: [
     { id: 'venues', label: 'Venues', render: () => <VenueReviewPage /> },
+    { id: 'revenue', label: 'Revenue and payouts', render: () => <RevenuePage /> },
     { id: 'status', label: 'System status', render: () => <ApiStatus /> },
   ],
 };

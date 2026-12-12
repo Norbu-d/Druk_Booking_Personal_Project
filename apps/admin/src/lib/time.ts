@@ -46,3 +46,16 @@ export function zonedToday(timeZone: string, now = new Date()): string {
 export function zonedTime(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 }
+
+/** 'YYYY-MM' -> [first day 00:00, first day of next month 00:00) in the zone, as ISO instants. */
+export function zonedMonthRange(month: string, timeZone: string): { from: string; to: string } {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+  return { from: zonedToIso(`${month}-01`, '00:00', timeZone), to: zonedToIso(`${next}-01`, '00:00', timeZone) };
+}
+
+/** The month before today's in the zone, 'YYYY-MM'. */
+export function previousMonth(timeZone: string, now = new Date()): string {
+  const [y, m] = zonedToday(timeZone, now).split('-').map(Number) as [number, number];
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
