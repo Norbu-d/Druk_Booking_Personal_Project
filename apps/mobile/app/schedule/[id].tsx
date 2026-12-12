@@ -11,12 +11,13 @@ import { applySeatUpdate, isWholeResource, keepAvailable, seatRows, toggleSeat }
 import { subscribeSeats } from '../../src/lib/seatSocket';
 import { ApiError } from '../../src/lib/session';
 import { Message, PillButton, Screen } from '../../src/ui';
+import { COLOR } from '../../src/ui/theme';
 
 const SEAT_STYLE: Record<Seat['state'] | 'SELECTED', string> = {
-  AVAILABLE: 'border border-ok/70 bg-ink-raised',
-  SELECTED: 'bg-accent',
-  LOCKED: 'bg-accent-deep/40',
-  BOOKED: 'bg-ink-line',
+  AVAILABLE: 'border border-ok/70 bg-card',
+  SELECTED: 'bg-saffron',
+  LOCKED: 'bg-saffron-soft',
+  BOOKED: 'bg-line',
 };
 
 /** Seat map with live states; courts (one WHOLE seat) book the slot. Holding leads to the booking screen. */
@@ -44,12 +45,17 @@ export default function SchedulePage() {
   return (
     <Screen>
       <View className="flex-row items-center gap-3 px-4 pt-4">
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-pill bg-ink-raised">
-          <Ionicons name="chevron-back" size={22} color="#ffffff" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          onPress={() => router.back()}
+          className="h-11 w-11 items-center justify-center rounded-pill bg-card"
+        >
+          <Ionicons name="chevron-back" size={22} color={COLOR.navy} />
         </Pressable>
         {schedule.data ? (
           <View className="flex-1">
-            <Text numberOfLines={1} className="text-lg font-semibold text-white">
+            <Text numberOfLines={1} className="text-lg font-semibold text-navy">
               {schedule.data.title}
             </Text>
             <Text className="text-xs text-muted">
@@ -59,7 +65,7 @@ export default function SchedulePage() {
         ) : null}
       </View>
       {schedule.isPending ? (
-        <ActivityIndicator color="#f5b82e" className="flex-1" />
+        <ActivityIndicator color={COLOR.valley} className="flex-1" />
       ) : schedule.isError ? (
         <View className="flex-1 justify-center gap-4 px-6">
           <Text className="text-center text-base text-muted-strong">{errorMessage(t, schedule.error)}</Text>
@@ -108,9 +114,9 @@ function Picker({ detail, timeZone, onTaken }: { detail: ScheduleDetail; timeZon
     const seat = detail.seats[0]!;
     return (
       <View className="flex-1 justify-center gap-6 px-6">
-        <View className="gap-2 rounded-card border border-ink-line bg-ink-raised p-6">
+        <View className="gap-2 rounded-card border border-line bg-card p-6">
           <Text className="text-xs text-muted">{t('seats.wholeLabel')}</Text>
-          <Text className="text-hero text-white">{formatMoney(seat.price, detail.currency)}</Text>
+          <Text className="text-hero text-navy">{formatMoney(seat.price, detail.currency)}</Text>
           <Text className={seat.state === 'AVAILABLE' ? 'text-ok' : 'text-bad'}>{seat.state === 'AVAILABLE' ? t('seats.free') : t('seats.taken')}</Text>
         </View>
         <Message tone="error" text={error} />
@@ -124,8 +130,8 @@ function Picker({ detail, timeZone, onTaken }: { detail: ScheduleDetail; timeZon
     <View className="flex-1">
       <ScrollView contentContainerClassName="gap-6 px-4 pb-48 pt-6">
         <View className="items-center gap-1">
-          <View className="h-1.5 w-3/4 rounded-pill bg-accent/70" />
-          <Text className="text-xs uppercase tracking-widest text-muted">{t('seats.screen')}</Text>
+          <View className="h-1.5 w-3/4 rounded-pill bg-valley/60" />
+          <Text className="text-xs text-muted">{t('seats.screen')}</Text>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="mx-auto">
           <View className="gap-2">
@@ -144,7 +150,7 @@ function Picker({ detail, timeZone, onTaken }: { detail: ScheduleDetail; timeZon
                       onPress={() => setPicked(toggleSeat(selected, seat))}
                       className={`h-7 w-7 items-center justify-center rounded-md ${SEAT_STYLE[isSelected ? 'SELECTED' : seat.state]} ${seat.seatType !== 'STANDARD' ? 'rounded-t-xl' : ''}`}
                     >
-                      <Text className={`text-[9px] ${isSelected ? 'text-ink' : 'text-muted'}`}>{seat.identifier.replace(row.label, '')}</Text>
+                      <Text className={`text-[9px] ${isSelected ? 'font-semibold text-navy' : 'text-muted'}`}>{seat.identifier.replace(row.label, '')}</Text>
                     </Pressable>
                   );
                 })}
@@ -168,15 +174,15 @@ function Picker({ detail, timeZone, onTaken }: { detail: ScheduleDetail; timeZon
           ))}
         </View>
       </ScrollView>
-      <View className="absolute inset-x-4 bottom-6 gap-3 rounded-card border border-ink-line bg-ink-raised p-5">
+      <View className="absolute inset-x-4 bottom-6 gap-3 rounded-card border border-line bg-card p-5">
         <View className="flex-row items-end justify-between">
           <View className="flex-1">
             <Text className="text-xs text-muted">{t('seats.selected', { count: selected.length, max: MAX_SEATS_PER_BOOKING })}</Text>
-            <Text numberOfLines={1} className="text-base text-white">
+            <Text numberOfLines={1} className="text-base text-navy">
               {chosen.map((s) => s.identifier).join(', ') || t('seats.tapToPick')}
             </Text>
           </View>
-          <Text className="text-3xl font-light text-white">{formatMoney(total, detail.currency)}</Text>
+          <Text className="font-display text-2xl text-navy">{formatMoney(total, detail.currency)}</Text>
         </View>
         <Message tone="error" text={error} />
         {selected.length > 0 ? <PillButton label={t('seats.hold')} onPress={hold} busy={busy} /> : null}

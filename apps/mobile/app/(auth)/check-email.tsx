@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { errorMessage } from '../../src/lib/errors';
 import { resendVerification } from '../../src/lib/session';
-import { Heading, Message, PillButton, Screen, TextLink } from '../../src/ui';
+import { AuthShell, Message, PillButton, TextLink } from '../../src/ui';
 
 /** After sign-up (or a sign-in before verifying): the link in the email finishes verification in the browser. */
 export default function CheckEmail() {
@@ -27,15 +27,12 @@ export default function CheckEmail() {
   };
 
   return (
-    <Screen>
-      <View className="flex-1 justify-center gap-8 px-6">
-        <Heading title={t('auth.checkEmailTitle')} subtitle={t('auth.checkEmailBody', { email: email ?? '' })} />
-        <Message tone={message?.tone ?? 'ok'} text={message?.text ?? null} />
-        <View className="gap-2">
-          <PillButton label={t('auth.backToSignIn')} onPress={() => router.replace('/sign-in')} />
-          {email ? <TextLink label={t('auth.resend')} onPress={busy ? () => undefined : resend} /> : null}
-        </View>
+    <AuthShell title={t('auth.checkEmailTitle')} subtitle={t('auth.checkEmailBody', { email: email ?? '' })}>
+      <Message tone={message?.tone ?? 'ok'} text={message?.text ?? null} />
+      <View className="gap-2">
+        <PillButton label={t('auth.backToSignIn')} onPress={() => router.replace('/sign-in')} />
+        {email ? <TextLink label={t('auth.resend')} onPress={busy ? () => undefined : resend} /> : null}
       </View>
-    </Screen>
+    </AuthShell>
   );
 }

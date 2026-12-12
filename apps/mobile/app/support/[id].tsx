@@ -9,6 +9,7 @@ import { getTicket, replyTicket } from '../../src/lib/support';
 import { Field, Message, PillButton, Screen } from '../../src/ui';
 import { BackHeader } from '../../src/ui/BackHeader';
 import { TICKET_CHIP } from '../../src/ui/ticketChip';
+import { COLOR } from '../../src/ui/theme';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Thimphu' });
@@ -43,7 +44,7 @@ export default function Ticket() {
     return (
       <Screen>
         <BackHeader />
-        <ActivityIndicator color="#f5b82e" className="flex-1" />
+        <ActivityIndicator color={COLOR.valley} className="flex-1" />
       </Screen>
     );
   if (ticket.isError)
@@ -75,7 +76,15 @@ export default function Ticket() {
             <Text className="py-4 text-center text-sm text-muted">{t('support.closed')}</Text>
           ) : (
             <View className="gap-3 pt-3">
-              <Field label={t('support.reply')} value={reply} onChangeText={setReply} multiline maxLength={4000} textAlignVertical="top" style={{ minHeight: 80 }} />
+              <Field
+                label={t('support.reply')}
+                value={reply}
+                onChangeText={setReply}
+                multiline
+                maxLength={4000}
+                textAlignVertical="top"
+                style={{ minHeight: 80 }}
+              />
               <Message tone="error" text={error} />
               <PillButton label={t('support.sendReply')} onPress={send} busy={busy} />
             </View>
@@ -88,11 +97,11 @@ export default function Ticket() {
 
 function Bubble({ mine, body, at, who }: { mine: boolean; body: string; at: string; who: string }) {
   return (
-    <View className={`max-w-[88%] gap-1 rounded-card p-4 ${mine ? 'self-end bg-ink-raised' : 'self-start border border-accent/40 bg-glow/40'}`}>
+    <View className={`max-w-[88%] gap-1 rounded-card p-4 ${mine ? 'self-end bg-card' : 'self-start border border-haze bg-haze/20'}`}>
       <Text className="text-xs text-muted">
         {who} · {at}
       </Text>
-      <Text className="text-base text-white">{body}</Text>
+      <Text className="text-base text-navy">{body}</Text>
     </View>
   );
 }

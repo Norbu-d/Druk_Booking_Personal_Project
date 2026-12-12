@@ -8,16 +8,17 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } fr
 import { listMyBookings } from '../../src/lib/bookings';
 import { errorMessage } from '../../src/lib/errors';
 import { Heading, PillButton, Screen } from '../../src/ui';
+import { COLOR } from '../../src/ui/theme';
 
 /** All venues are in Bhutan today; bookings carry no zone of their own. */
 const TZ = 'Asia/Thimphu';
 const FILTERS: (BookingStatus | 'ALL')[] = ['CONFIRMED', 'PENDING', 'COMPLETED', 'CANCELLED', 'ALL'];
 const STATUS_CHIP: Partial<Record<BookingStatus, string>> = {
   CONFIRMED: 'bg-ok/20 text-ok',
-  PENDING: 'bg-accent/20 text-accent',
+  PENDING: 'bg-saffron/20 text-saffron-deep',
   CANCELLED: 'bg-bad/20 text-bad',
-  EXPIRED: 'bg-ink-line text-muted',
-  COMPLETED: 'bg-ink-line text-muted-strong',
+  EXPIRED: 'bg-line text-muted',
+  COMPLETED: 'bg-line text-muted-strong',
 };
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ });
 
@@ -48,9 +49,11 @@ export default function MyBookings() {
                   accessibilityRole="tab"
                   accessibilityState={{ selected: f === filter }}
                   onPress={() => setFilter(f)}
-                  className={`rounded-pill px-4 py-2 ${f === filter ? 'bg-accent' : 'border border-ink-line bg-ink-raised'}`}
+                  className={`rounded-pill px-4 py-2 ${f === filter ? 'bg-navy' : 'border border-line bg-card'}`}
                 >
-                  <Text className={`text-sm font-medium ${f === filter ? 'text-ink' : 'text-muted-strong'}`}>{f === 'ALL' ? t('home.all') : t(`bookingStatus.${f}`)}</Text>
+                  <Text className={`text-sm font-medium ${f === filter ? 'text-white' : 'text-muted-strong'}`}>
+                    {f === 'ALL' ? t('home.all') : t(`bookingStatus.${f}`)}
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -60,14 +63,14 @@ export default function MyBookings() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id, tz: TZ } })}
-            className="flex-row items-center gap-4 rounded-card border border-ink-line bg-ink-raised p-4"
+            className="flex-row items-center gap-4 rounded-card border border-line bg-card p-4"
           >
             <View className="w-16 items-center">
-              <Text className="text-xs uppercase text-muted">{day(b.startTime).split(' ')[0]}</Text>
-              <Text className="text-2xl font-light text-white">{zonedTime(b.startTime, TZ)}</Text>
+              <Text className="text-xs text-muted">{day(b.startTime).split(' ')[0]}</Text>
+              <Text className="font-display text-xl text-navy">{zonedTime(b.startTime, TZ)}</Text>
             </View>
             <View className="flex-1 gap-1">
-              <Text numberOfLines={1} className="text-base font-semibold text-white">
+              <Text numberOfLines={1} className="text-base font-semibold text-navy">
                 {b.title}
               </Text>
               <Text numberOfLines={1} className="text-xs text-muted">
@@ -78,8 +81,10 @@ export default function MyBookings() {
               </Text>
             </View>
             <View className="items-end gap-1">
-              <Text className="text-base text-white">{formatMoney(b.totalAmount, b.currency)}</Text>
-              <Text className={`rounded-pill px-2 py-0.5 text-xs ${STATUS_CHIP[b.bookingStatus] ?? 'text-muted'}`}>{t(`bookingStatus.${b.bookingStatus}`)}</Text>
+              <Text className="text-base text-navy">{formatMoney(b.totalAmount, b.currency)}</Text>
+              <Text className={`rounded-pill px-2 py-0.5 text-xs ${STATUS_CHIP[b.bookingStatus] ?? 'text-muted'}`}>
+                {t(`bookingStatus.${b.bookingStatus}`)}
+              </Text>
             </View>
           </Pressable>
         )}
@@ -87,10 +92,16 @@ export default function MyBookings() {
         onEndReached={() => {
           if (bookings.hasNextPage && !bookings.isFetchingNextPage) void bookings.fetchNextPage();
         }}
-        refreshControl={<RefreshControl tintColor="#f5b82e" refreshing={bookings.isRefetching && !bookings.isFetchingNextPage} onRefresh={() => void bookings.refetch()} />}
+        refreshControl={
+          <RefreshControl
+            tintColor={COLOR.valley}
+            refreshing={bookings.isRefetching && !bookings.isFetchingNextPage}
+            onRefresh={() => void bookings.refetch()}
+          />
+        }
         ListEmptyComponent={
           bookings.isPending ? (
-            <ActivityIndicator color="#f5b82e" className="py-10" />
+            <ActivityIndicator color={COLOR.valley} className="py-10" />
           ) : bookings.isError ? (
             <View className="gap-4 py-10">
               <Text className="text-center text-base text-muted-strong">{errorMessage(t, bookings.error)}</Text>
@@ -100,7 +111,7 @@ export default function MyBookings() {
             <Text className="py-10 text-center text-base text-muted">{t('bookings.empty')}</Text>
           )
         }
-        ListFooterComponent={bookings.isFetchingNextPage ? <ActivityIndicator color="#f5b82e" className="py-4" /> : undefined}
+        ListFooterComponent={bookings.isFetchingNextPage ? <ActivityIndicator color={COLOR.valley} className="py-4" /> : undefined}
       />
     </Screen>
   );

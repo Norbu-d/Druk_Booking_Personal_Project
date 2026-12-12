@@ -1,5 +1,6 @@
 import '../global.css';
 import { restoreLanguage } from '../src/i18n';
+import { Unbounded_300Light, Unbounded_500Medium, useFonts } from '@expo-google-fonts/unbounded';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
@@ -10,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createOfflinePersister, OFFLINE_BUSTER, OFFLINE_MAX_AGE_MS, shouldKeepOffline, shouldRetry } from '../src/lib/offlineCache';
 import { configurePush } from '../src/lib/push';
 import { getUser, restoreSession, subscribe } from '../src/lib/session';
+import { COLOR } from '../src/ui/theme';
 
 // Coming back to the app counts as focus: stale screens refresh themselves.
 focusManager.setEventListener((onFocus) => {
@@ -51,10 +53,13 @@ export default function RootLayout() {
         },
       }),
   );
-  const [ready, setReady] = useState(false);
+  const [restored, setRestored] = useState(false);
+  // Display face for titles; if it fails to load, text falls back to the system font rather than blocking the app.
+  const [fontsLoaded, fontError] = useFonts({ Unbounded_300Light, Unbounded_500Medium });
+  const ready = restored && (fontsLoaded || !!fontError);
 
   useEffect(() => {
-    void Promise.all([restoreSession(), restoreLanguage()]).finally(() => setReady(true));
+    void Promise.all([restoreSession(), restoreLanguage()]).finally(() => setRestored(true));
   }, []);
 
   // Signed out (or the session was revoked): drop every cached answer so the next account never sees them.
@@ -67,15 +72,15 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: '#0b0b09' },
+              contentStyle: { backgroundColor: COLOR.mist },
             }}
           />
         ) : (
-          <View className="flex-1 items-center justify-center bg-ink">
-            <ActivityIndicator color="#f5b82e" />
+          <View className="flex-1 items-center justify-center bg-mist">
+            <ActivityIndicator color={COLOR.valley} />
           </View>
         )}
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </QueryProvider>
     </SafeAreaProvider>
   );

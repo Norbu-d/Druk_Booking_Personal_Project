@@ -46,10 +46,20 @@ export default function NewTicket() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView contentContainerClassName="gap-6 px-6 py-6" keyboardShouldPersistTaps="handled">
           <Heading title={t('support.new')} subtitle={t('support.newSubtitle')} />
-          {title ? <Text className="text-sm text-accent">{t('support.about', { title })}</Text> : null}
+          {title ? <Text className="text-sm text-valley-deep">{t('support.about', { title })}</Text> : null}
           <View className="gap-3">
             <Field label={t('support.subject')} value={subject} onChangeText={setSubject} maxLength={160} error={errors.subject} />
-            <Field label={t('support.message')} value={body} onChangeText={setBody} multiline numberOfLines={6} maxLength={4000} textAlignVertical="top" style={{ minHeight: 120 }} error={errors.body} />
+            <Field
+              label={t('support.message')}
+              value={body}
+              onChangeText={setBody}
+              multiline
+              numberOfLines={6}
+              maxLength={4000}
+              textAlignVertical="top"
+              style={{ minHeight: 120 }}
+              error={errors.body}
+            />
           </View>
           <Message tone="error" text={error} />
           <PillButton label={t('support.send')} onPress={submit} busy={busy} />

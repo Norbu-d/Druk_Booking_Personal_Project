@@ -21,10 +21,10 @@ export default function Profile() {
     <Screen>
       <View className="flex-1 gap-6 px-6 pt-10">
         <Heading title={user.fullName} subtitle={user.email} />
-        <View className="gap-4 rounded-card border border-ink-line bg-ink-raised p-5">
+        <View className="gap-4 rounded-card border border-line bg-card p-5">
           <View>
             <Text className="text-xs text-muted">{t('profile.phone')}</Text>
-            <Text className="mt-1 text-lg text-white">{user.phone ?? t('profile.none')}</Text>
+            <Text className="mt-1 text-lg text-navy">{user.phone ?? t('profile.none')}</Text>
           </View>
           <View>
             <Text className="text-xs text-muted">{t('health.label')}</Text>
@@ -45,9 +45,9 @@ export default function Profile() {
                   accessibilityState={{ checked: active }}
                   accessibilityLabel={LANGUAGE_NAME[l]}
                   onPress={() => void setLanguage(l)}
-                  className={`rounded-pill px-4 py-2 ${active ? 'bg-accent' : 'border border-ink-line bg-ink-raised'}`}
+                  className={`rounded-pill px-4 py-2 ${active ? 'bg-navy' : 'border border-line bg-card'}`}
                 >
-                  <Text className={`text-sm font-medium ${active ? 'text-ink' : 'text-muted-strong'}`}>{LANGUAGE_NAME[l]}</Text>
+                  <Text className={`text-sm font-medium ${active ? 'text-white' : 'text-muted-strong'}`}>{LANGUAGE_NAME[l]}</Text>
                 </Pressable>
               );
             })}

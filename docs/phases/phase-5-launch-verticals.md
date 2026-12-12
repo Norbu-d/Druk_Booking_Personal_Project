@@ -2,16 +2,13 @@
 Status: DONE (code, 2026-12-13); open: onboard real venues (developer)
 Goal: Usable admin panel and mobile app for the first two verticals, ready for the first partner venues.
 
-## Mobile visual direction (agreed 2026-12-09; style reference only, Druk Booking content and branding)
-- Dark theme: near-black background with a soft warm olive/gold glow at the top of each screen.
-- Primary accent: amber/golden yellow. Primary actions are amber pill buttons with dark text and a trailing icon; secondary action is a white pill (e.g. Cancel next to an amber Next).
-- Surfaces: dark translucent rounded cards (large radius, ~24) with a faint 1px border; 2-column card grid for lists (e.g. venues, movies).
-- Type: very large light-weight numerals/headlines for key values (price, date, seat count); small muted grey labels above values.
-- Inputs: dark rounded fields with a small label above the value, dropdown chevron in amber; outlined variant for secondary fields.
-- Status: green and red small chips for positive/negative states (available/booked, paid/failed).
-- Navigation: floating pill-shaped bottom tab bar with icon-only tabs, active tab in a lighter circle.
-- Promo banner card (e.g. deals, new venue) with gradient and a small amber pill CTA; activity lists as rounded rows with a circular icon, title, muted subtitle and right-aligned amounts.
-- Implement as NativeWind theme tokens (colors, radius, fonts) in apps/mobile/tailwind.config.js before building screens; admin web stays light unless decided otherwise.
+## Mobile visual direction (changed 2026-12-13 to match the admin web; replaces the dark amber look agreed 2026-12-09)
+- Light mist page, white cards with a 1px line border, navy for primary actions and selected chips, saffron only for chosen or held seats and unread dots.
+- Sky band: a blue-tinted Bhutan photo at the top of home, sign-in screens and venue pages, with the content on a rounded mist sheet that overlaps it.
+- Type: Unbounded (light) for titles, times and totals; system font for body text; sentence case labels, no all-caps.
+- Venue cards show the venue cover, or a bundled photo of its kind, with a frosted type chip.
+- Floating white pill tab bar, active tab in a navy circle.
+- Tokens: apps/mobile/tailwind.config.js (classes) and apps/mobile/src/ui/theme.ts (icon and spinner colours, bundled photos).
 
 ## Done
 - apps/admin/src/App.tsx -> role-based dashboard: side menu from PAGES, page in the URL hash (#/venue), venue admins land on My venue
@@ -72,9 +69,11 @@ Mobile (apps/mobile/app):
 - [x] Offline cache for recent venues; calm retry UI on poor network
 - [x] Maestro flows: login, book seat, book futsal slot, view QR (written; first run needs a device build and a seeded API)
 - [ ] Onboard one cinema and one futsal court (Thimphu or Phuentsholing) (developer: real venues sign up in the app, super admin approves)
+- apps/mobile/src/ui/SkyHeader.tsx, src/ui/theme.ts, src/ui/index.tsx (AuthShell, BrandPill, SectionTitle) -> mobile restyle to the sky/glass look; photos in apps/mobile/assets/img (credits in CREDITS.md)
+- apps/mobile/src/lib/deviceStore.ts (+ .web.ts) -> SecureStore wrapper with an in-memory web stand-in so the app runs in a browser preview (expo start --web); never localStorage
 
 ## Gotchas
-- New native modules (expo-notifications, AsyncStorage) need a new development build; the app loads them with a guarded require so older dev clients run with push and offline cache off instead of crashing.
+- New native modules (expo-notifications, AsyncStorage, expo-linear-gradient, expo-font) need a new development build; the app loads them with a guarded require so older dev clients run with push and offline cache off instead of crashing.
 - The repo has no Prettier config: do not run prettier with defaults (it rewraps to 80 columns); keep the existing ~160-column style.
 - Movie edits rewrite title, synopsis and poster on that film's showtimes that have not started; started or past showtimes keep what customers booked.
 - apps/mobile/.expo/types/router.d.ts is generated (gitignored) by expo start: when new routes fail typechecking with "not assignable to RelativePathString", delete it or run expo start once.
@@ -87,3 +86,5 @@ Mobile (apps/mobile/app):
 - Keep strings in i18n files from the first screen.
 - Admin times are entered and shown in the venue time zone (lib/time.ts), never the browser's; prices are typed in Nu and sent in chhertum (lib/money.ts).
 - Admin navigation is hash based (no router dependency yet): add a page to PAGES in apps/admin/src/App.tsx; switch to a router only when pages need nested or parameterised URLs.
+- Mobile web preview: run expo start --web without CI=1 (CI mode turns off file watching and serves the first bundle forever). Bundled images need an explicit width and height style on web (class names are ignored for local assets), and ImageBackground needs imageStyle 100% x 100%.
+- NativeWind darkMode must stay 'class': with 'media' the web runtime throws when the colour scheme is set.

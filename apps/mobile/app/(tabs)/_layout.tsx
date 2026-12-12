@@ -6,6 +6,7 @@ import { unreadCount } from '../../src/lib/notifications';
 import { listenForPush, registerForPush } from '../../src/lib/push';
 import { useUser } from '../../src/lib/useSession';
 import { FloatingTabBar, type IconName } from '../../src/ui/TabBar';
+import { COLOR } from '../../src/ui/theme';
 
 const ICONS: Record<string, IconName> = { index: 'home', bookings: 'ticket', notifications: 'notifications', profile: 'person' };
 
@@ -29,7 +30,7 @@ export default function TabsLayout() {
   if (!user) return <Redirect href="/sign-in" />;
   return (
     <Tabs
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: '#0b0b09' } }}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: COLOR.mist } }}
       tabBar={(props) => <FloatingTabBar {...props} icons={ICONS} badges={{ notifications: unread.data ?? 0 }} />}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />

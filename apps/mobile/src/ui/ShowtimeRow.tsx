@@ -16,24 +16,26 @@ export function ShowtimeRow({ schedule: s, timeZone, showTitle = true }: { sched
       accessibilityRole="button"
       accessibilityState={{ disabled: soldOut }}
       accessibilityLabel={`${start} ${showTitle ? s.title : s.resourceName}, ${formatMoney(s.price, s.currency)}, ${soldOut ? t('venue.soldOut') : t('venue.left', { count: s.availableCount })}`}
-      className="flex-row items-center gap-4 rounded-card border border-ink-line bg-ink-raised p-4"
+      className={`flex-row gap-4 rounded-card border border-line bg-card p-4 active:opacity-80 ${soldOut ? 'opacity-60' : ''}`}
     >
       {showTitle && s.movieId ? <Poster url={s.posterUrl} size="sm" /> : null}
-      <Text className="w-20 text-2xl font-light text-white">{start}</Text>
-      <View className="flex-1 gap-1">
-        <Text numberOfLines={1} className="text-base font-semibold text-white">
+      <View className="flex-1 gap-1.5">
+        <View className="flex-row items-baseline justify-between gap-3">
+          <Text className="font-display text-2xl text-navy">{start}</Text>
+          <Text className="text-base font-semibold text-navy">{formatMoney(s.price, s.currency)}</Text>
+        </View>
+        <Text numberOfLines={2} className="text-base font-semibold text-navy">
           {showTitle ? s.title : s.resourceName}
         </Text>
-        <Text numberOfLines={1} className="text-xs text-muted">
-          {showTitle ? `${s.resourceName} · ` : ''}
-          {t('venue.until', { time: zonedTime(s.endTime, timeZone) })}
-        </Text>
-      </View>
-      <View className="items-end gap-1">
-        <Text className="text-base text-white">{formatMoney(s.price, s.currency)}</Text>
-        <Text className={`rounded-pill px-2 py-0.5 text-xs ${soldOut ? 'bg-bad/20 text-bad' : 'bg-ok/20 text-ok'}`}>
-          {soldOut ? t('venue.soldOut') : t('venue.left', { count: s.availableCount })}
-        </Text>
+        <View className="flex-row items-center justify-between gap-3">
+          <Text numberOfLines={1} className="flex-1 text-xs text-muted">
+            {showTitle ? `${s.resourceName} · ` : ''}
+            {t('venue.until', { time: zonedTime(s.endTime, timeZone) })}
+          </Text>
+          <Text className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${soldOut ? 'bg-bad/10 text-bad' : 'bg-ok/10 text-ok'}`}>
+            {soldOut ? t('venue.soldOut') : t('venue.left', { count: s.availableCount })}
+          </Text>
+        </View>
       </View>
     </Pressable>
   );

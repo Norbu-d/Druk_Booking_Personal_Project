@@ -2,6 +2,7 @@ import { formatRuntime, type NowShowing as Film, zonedTime, zonedToday } from '@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, Text, View } from 'react-native';
+import { SectionTitle } from './index';
 import { Poster } from './Poster';
 
 /** Next showtime in venue time: just the time today, else a short weekday too. */
@@ -18,7 +19,7 @@ export function NowShowing({ films }: { films: Film[] }) {
   if (films.length === 0) return null;
   return (
     <View className="gap-3">
-      <Text className="text-xs uppercase tracking-widest text-muted">{t('home.nowShowing')}</Text>
+      <SectionTitle>{t('home.nowShowing')}</SectionTitle>
       <FlatList
         horizontal
         data={films}
@@ -33,7 +34,7 @@ export function NowShowing({ films }: { films: Film[] }) {
             className="w-32 gap-2"
           >
             <Poster url={f.posterUrl} size="md" />
-            <Text numberOfLines={2} className="text-sm font-semibold text-white">
+            <Text numberOfLines={2} className="text-sm font-semibold text-navy">
               {f.title}
             </Text>
             <Text numberOfLines={1} className="text-xs text-muted">

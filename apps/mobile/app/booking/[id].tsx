@@ -11,6 +11,7 @@ import { completeMockPayment, getPaymentMethods, initiatePayment, verifyPayment 
 import { ApiError } from '../../src/lib/session';
 import { QrCode } from '../../src/ui/QrCode';
 import { Message, PillButton, Screen } from '../../src/ui';
+import { COLOR } from '../../src/ui/theme';
 
 const day = (iso: string, timeZone: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone });
 
@@ -29,12 +30,17 @@ export default function BookingPage() {
   return (
     <Screen>
       <View className="flex-row items-center px-4 pt-4">
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-pill bg-ink-raised">
-          <Ionicons name="chevron-back" size={22} color="#ffffff" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          onPress={() => router.back()}
+          className="h-11 w-11 items-center justify-center rounded-pill bg-card"
+        >
+          <Ionicons name="chevron-back" size={22} color={COLOR.navy} />
         </Pressable>
       </View>
       {booking.isPending ? (
-        <ActivityIndicator color="#f5b82e" className="flex-1" />
+        <ActivityIndicator color={COLOR.valley} className="flex-1" />
       ) : booking.isError ? (
         <View className="flex-1 justify-center gap-4 px-6">
           <Text className="text-center text-base text-muted-strong">{errorMessage(t, booking.error)}</Text>
@@ -57,7 +63,17 @@ function useSecondsLeft(until: string | null): number | null {
   return until ? Math.max(0, Math.floor((Date.parse(until) - now) / 1_000)) : null;
 }
 
-function Summary({ booking: b, timeZone, confirming, onConfirming }: { booking: Booking; timeZone: string; confirming: boolean; onConfirming: (on: boolean) => void }) {
+function Summary({
+  booking: b,
+  timeZone,
+  confirming,
+  onConfirming,
+}: {
+  booking: Booking;
+  timeZone: string;
+  confirming: boolean;
+  onConfirming: (on: boolean) => void;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const held = b.bookingStatus === 'PENDING';
@@ -83,8 +99,8 @@ function Summary({ booking: b, timeZone, confirming, onConfirming }: { booking: 
   return (
     <ScrollView contentContainerClassName="gap-6 px-6 pb-16 pt-6">
       <View className="gap-2">
-        <Text className="text-xs uppercase tracking-widest text-accent">{b.venueName}</Text>
-        <Text accessibilityRole="header" className="text-4xl font-light text-white">
+        <Text className="text-sm font-semibold text-valley-deep">{b.venueName}</Text>
+        <Text accessibilityRole="header" className="font-display text-3xl leading-[38px] text-navy">
           {b.title}
         </Text>
         <Text className="text-base text-muted">
@@ -93,39 +109,39 @@ function Summary({ booking: b, timeZone, confirming, onConfirming }: { booking: 
       </View>
 
       {held ? (
-        <View accessibilityLiveRegion="polite" className={`rounded-card border p-5 ${expired ? 'border-bad/60' : 'border-accent/60'} bg-ink-raised`}>
+        <View accessibilityLiveRegion="polite" className={`rounded-card border p-5 ${expired ? 'border-bad/60' : 'border-saffron'} bg-card`}>
           <Text className="text-xs text-muted">{expired ? t('booking.holdEnded') : t('booking.heldFor')}</Text>
-          <Text className="text-hero text-white">
+          <Text className="text-hero text-navy">
             {Math.floor((left ?? 0) / 60)}:{String((left ?? 0) % 60).padStart(2, '0')}
           </Text>
         </View>
       ) : b.bookingStatus === 'CONFIRMED' && b.qrToken ? (
-        <View className="items-center gap-3 rounded-card border border-ok/50 bg-ink-raised p-6">
+        <View className="items-center gap-3 rounded-card border border-ok/50 bg-card p-6">
           <QrCode value={b.qrToken} />
-          <Text className="text-center text-base text-white">{b.qrUsedAt ? t('booking.ticketUsed') : t('booking.showAtEntrance')}</Text>
+          <Text className="text-center text-base text-navy">{b.qrUsedAt ? t('booking.ticketUsed') : t('booking.showAtEntrance')}</Text>
         </View>
       ) : (
         <Text className="text-base text-muted-strong">{t(`bookingStatus.${b.bookingStatus}`)}</Text>
       )}
 
-      <View className="gap-3 rounded-card border border-ink-line bg-ink-raised p-5">
+      <View className="gap-3 rounded-card border border-line bg-card p-5">
         {b.seats.map((s) => (
           <View key={s.seatId} className="flex-row justify-between">
-            <Text className="text-base text-white">{s.identifier === 'WHOLE' ? t('seats.wholeLabel') : t('booking.seat', { seat: s.identifier })}</Text>
-            <Text className="text-base text-white">{formatMoney(s.price, b.currency)}</Text>
+            <Text className="text-base text-navy">{s.identifier === 'WHOLE' ? t('seats.wholeLabel') : t('booking.seat', { seat: s.identifier })}</Text>
+            <Text className="text-base text-navy">{formatMoney(s.price, b.currency)}</Text>
           </View>
         ))}
-        <View className="h-px bg-ink-line" />
+        <View className="h-px bg-line" />
         <View className="flex-row items-end justify-between">
           <Text className="text-xs text-muted">{t('booking.total')}</Text>
-          <Text className="text-3xl font-light text-white">{formatMoney(b.totalAmount, b.currency)}</Text>
+          <Text className="font-display text-2xl text-navy">{formatMoney(b.totalAmount, b.currency)}</Text>
         </View>
       </View>
 
-      <View className="gap-2 rounded-card border border-ink-line bg-ink-raised p-5">
+      <View className="gap-2 rounded-card border border-line bg-card p-5">
         <Text className="text-xs text-muted">{t('venue.refundPolicy')}</Text>
         {b.refundPolicy.map((r) => (
-          <Text key={r.hoursBefore} className="text-base text-white">
+          <Text key={r.hoursBefore} className="text-base text-navy">
             {r.hoursBefore === 0 ? t('venue.refundRuleAnyTime', { percent: r.percent }) : t('venue.refundRule', { hours: r.hoursBefore, percent: r.percent })}
           </Text>
         ))}
@@ -142,8 +158,12 @@ function Summary({ booking: b, timeZone, confirming, onConfirming }: { booking: 
       {expired ? <PillButton kind="secondary" label={t('booking.pickAgain')} onPress={() => router.back()} /> : null}
       {b.bookingStatus === 'CONFIRMED' && !b.qrUsedAt && Date.parse(b.startTime) > Date.now() ? <CancelPaid booking={b} /> : null}
       {b.bookingStatus === 'PENDING' ? null : (
-        <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/support/new', params: { bookingId: b.id, title: b.title } })} className="py-2">
-          <Text className="text-center text-sm text-accent">{t('support.helpWithBooking')}</Text>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/support/new', params: { bookingId: b.id, title: b.title } })}
+          className="py-2"
+        >
+          <Text className="text-center text-sm text-valley-deep">{t('support.helpWithBooking')}</Text>
         </Pressable>
       )}
       {b.bookingStatus === 'CANCELLED' && b.refundAmount > 0 ? (
@@ -209,15 +229,15 @@ function Checkout({ booking: b, confirming, onConfirming }: { booking: Booking; 
   if (confirming) {
     return (
       <View accessibilityLiveRegion="polite" className="items-center gap-3 py-4">
-        <ActivityIndicator color="#f5b82e" />
+        <ActivityIndicator color={COLOR.valley} />
         <Text className="text-center text-base text-muted-strong">{t('booking.confirming')}</Text>
         <Pressable accessibilityRole="button" onPress={() => onConfirming(false)}>
-          <Text className="text-sm text-accent">{t('booking.payAgain')}</Text>
+          <Text className="text-sm text-valley-deep">{t('booking.payAgain')}</Text>
         </Pressable>
       </View>
     );
   }
-  if (methods.isPending) return <ActivityIndicator color="#f5b82e" />;
+  if (methods.isPending) return <ActivityIndicator color={COLOR.valley} />;
   if (methods.isError) return <Message tone="error" text={errorMessage(t, methods.error)} />;
   if (methods.data.length === 0) return <Text className="text-center text-sm text-muted">{t('booking.noMethods')}</Text>;
 
@@ -231,9 +251,9 @@ function Checkout({ booking: b, confirming, onConfirming }: { booking: Booking; 
             accessibilityRole="radio"
             accessibilityState={{ checked: m === method }}
             onPress={() => setPicked(m)}
-            className={`rounded-pill px-4 py-2 ${m === method ? 'bg-white' : 'border border-ink-line bg-ink-raised'}`}
+            className={`rounded-pill px-4 py-2 ${m === method ? 'bg-navy' : 'border border-line bg-card'}`}
           >
-            <Text className={`text-sm font-medium ${m === method ? 'text-ink' : 'text-muted-strong'}`}>{METHOD_LABEL[m]}</Text>
+            <Text className={`text-sm font-medium ${m === method ? 'text-white' : 'text-muted-strong'}`}>{METHOD_LABEL[m]}</Text>
           </Pressable>
         ))}
       </View>

@@ -6,6 +6,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } fr
 import { errorMessage } from '../../src/lib/errors';
 import { listNotifications, markRead, notificationTarget } from '../../src/lib/notifications';
 import { Heading, PillButton, Screen } from '../../src/ui';
+import { COLOR } from '../../src/ui/theme';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Thimphu' });
@@ -22,7 +23,8 @@ export default function Notifications() {
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
   const read = useMutation({
     mutationFn: markRead,
-    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['notifications'] }), queryClient.invalidateQueries({ queryKey: ['unread-count'] })]),
+    onSuccess: () =>
+      Promise.all([queryClient.invalidateQueries({ queryKey: ['notifications'] }), queryClient.invalidateQueries({ queryKey: ['unread-count'] })]),
   });
 
   const open = (n: Notification) => {
@@ -42,7 +44,7 @@ export default function Notifications() {
             <Heading title={t('tabs.notifications')} />
             {items.some((n) => !n.isRead) ? (
               <Pressable accessibilityRole="button" onPress={() => read.mutate({ all: true })} className="pb-2">
-                <Text className="text-sm text-accent">{t('notifications.markAll')}</Text>
+                <Text className="text-sm text-valley-deep">{t('notifications.markAll')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -52,11 +54,11 @@ export default function Notifications() {
             accessibilityRole="button"
             accessibilityLabel={`${n.isRead ? '' : `${t('notifications.unread')}, `}${n.title}, ${n.body}`}
             onPress={() => open(n)}
-            className="flex-row gap-3 rounded-card border border-ink-line bg-ink-raised p-4"
+            className="flex-row gap-3 rounded-card border border-line bg-card p-4"
           >
-            <View className={`mt-1.5 h-2.5 w-2.5 rounded-pill ${n.isRead ? 'bg-transparent' : 'bg-accent'}`} />
+            <View className={`mt-1.5 h-2.5 w-2.5 rounded-pill ${n.isRead ? 'bg-transparent' : 'bg-saffron'}`} />
             <View className="flex-1 gap-1">
-              <Text className={`text-base ${n.isRead ? 'text-muted-strong' : 'font-semibold text-white'}`}>{n.title}</Text>
+              <Text className={`text-base ${n.isRead ? 'text-muted-strong' : 'font-semibold text-navy'}`}>{n.title}</Text>
               <Text className="text-sm text-muted">{n.body}</Text>
               <Text className="text-xs text-muted">{when(n.createdAt)}</Text>
             </View>
@@ -66,10 +68,12 @@ export default function Notifications() {
         onEndReached={() => {
           if (list.hasNextPage && !list.isFetchingNextPage) void list.fetchNextPage();
         }}
-        refreshControl={<RefreshControl tintColor="#f5b82e" refreshing={list.isRefetching && !list.isFetchingNextPage} onRefresh={() => void list.refetch()} />}
+        refreshControl={
+          <RefreshControl tintColor={COLOR.valley} refreshing={list.isRefetching && !list.isFetchingNextPage} onRefresh={() => void list.refetch()} />
+        }
         ListEmptyComponent={
           list.isPending ? (
-            <ActivityIndicator color="#f5b82e" className="py-10" />
+            <ActivityIndicator color={COLOR.valley} className="py-10" />
           ) : list.isError ? (
             <View className="gap-4 py-10">
               <Text className="text-center text-base text-muted-strong">{errorMessage(t, list.error)}</Text>
@@ -79,7 +83,7 @@ export default function Notifications() {
             <Text className="py-10 text-center text-base text-muted">{t('notifications.empty')}</Text>
           )
         }
-        ListFooterComponent={list.isFetchingNextPage ? <ActivityIndicator color="#f5b82e" className="py-4" /> : undefined}
+        ListFooterComponent={list.isFetchingNextPage ? <ActivityIndicator color={COLOR.valley} className="py-4" /> : undefined}
       />
     </Screen>
   );

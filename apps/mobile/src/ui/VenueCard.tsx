@@ -3,6 +3,7 @@ import type { PublicVenue, VenueType } from '@druk/shared';
 import { useTranslation } from 'react-i18next';
 import { Image, Text, View } from 'react-native';
 import type { IconName } from './TabBar';
+import { COLOR, venuePhoto } from './theme';
 
 export const VENUE_ICON: Record<VenueType, IconName> = {
   CINEMA: 'film',
@@ -14,24 +15,34 @@ export const VENUE_ICON: Record<VenueType, IconName> = {
   HOTEL: 'bed',
 };
 
-/** Dark translucent card for the 2-column venue grid. */
+/** White card for the 2-column venue grid: the venue's cover (or a photo of its kind) with a frosted type chip. */
 export function VenueCard({ venue }: { venue: PublicVenue }) {
   const { t } = useTranslation();
+  const type = t(`venueType.${venue.venueType}`);
   return (
-    <View accessible accessibilityRole="button" accessibilityLabel={`${venue.name}, ${t(`venueType.${venue.venueType}`)}, ${venue.city}`} className="flex-1 overflow-hidden rounded-card border border-ink-line bg-ink-raised">
-      {venue.coverImageUrl ? (
-        <Image source={{ uri: venue.coverImageUrl }} className="h-28 w-full" resizeMode="cover" />
-      ) : (
-        <View className="h-28 w-full items-center justify-center bg-glow/40">
-          <Ionicons name={VENUE_ICON[venue.venueType]} size={36} color="#f5b82e" />
+    <View
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={`${venue.name}, ${type}, ${venue.city}`}
+      className="flex-1 overflow-hidden rounded-card border border-line bg-card"
+    >
+      <View>
+        <Image
+          source={venue.coverImageUrl ? { uri: venue.coverImageUrl } : venuePhoto(venue.venueType)}
+          style={{ width: '100%', height: 112 }}
+          resizeMode="cover"
+        />
+        <View className="absolute left-2 top-2 flex-row items-center gap-1 rounded-pill bg-white/90 px-2.5 py-1">
+          <Ionicons name={VENUE_ICON[venue.venueType]} size={12} color={COLOR.navy} />
+          <Text className="text-xs font-semibold text-navy">{type}</Text>
         </View>
-      )}
+      </View>
       <View className="gap-1 p-4">
-        <Text numberOfLines={2} className="text-base font-semibold text-white">
+        <Text numberOfLines={2} className="text-base font-semibold text-navy">
           {venue.name}
         </Text>
         <Text numberOfLines={1} className="text-xs text-muted">
-          {t(`venueType.${venue.venueType}`)} · {venue.city}
+          {venue.city}
         </Text>
       </View>
     </View>

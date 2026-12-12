@@ -1,5 +1,5 @@
 import { getLocales } from 'expo-localization';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '../lib/deviceStore';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import dz from './locales/dz.json';
@@ -27,13 +27,13 @@ const LANGUAGE_KEY = 'language';
 
 /** The language the person picked on Profile, if any (applied after start-up; device language until then). */
 export async function restoreLanguage(): Promise<void> {
-  const saved = await SecureStore.getItemAsync(LANGUAGE_KEY).catch(() => null);
+  const saved = await SecureStore.getItem(LANGUAGE_KEY).catch(() => null);
   if (saved && (SUPPORTED_LANGUAGES as readonly string[]).includes(saved) && saved !== i18n.language) await i18n.changeLanguage(saved);
 }
 
 export async function setLanguage(language: Language): Promise<void> {
   await i18n.changeLanguage(language);
-  await SecureStore.setItemAsync(LANGUAGE_KEY, language).catch(() => undefined);
+  await SecureStore.setItem(LANGUAGE_KEY, language).catch(() => undefined);
 }
 
 const leafCount = (o: object): number => Object.values(o).reduce<number>((n, v) => n + (v && typeof v === 'object' ? leafCount(v) : 1), 0);

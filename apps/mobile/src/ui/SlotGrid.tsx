@@ -20,7 +20,7 @@ export function SlotGrid({ slots, timeZone }: { slots: Schedule[]; timeZone: str
         return (
           <View key={court} className="gap-3">
             <View className="flex-row items-baseline justify-between">
-              <Text className="text-base font-semibold text-white">{court}</Text>
+              <Text className="text-base font-semibold text-navy">{court}</Text>
               {prices.size === 1 ? <Text className="text-sm text-muted">{formatMoney(list[0]!.price, list[0]!.currency)}</Text> : null}
             </View>
             <View className="flex-row flex-wrap gap-2">
@@ -40,9 +40,9 @@ export function SlotGrid({ slots, timeZone }: { slots: Schedule[]; timeZone: str
                     accessibilityRole="button"
                     accessibilityState={{ disabled: taken }}
                     accessibilityLabel={`${court} ${start} ${t('venue.until', { time: zonedTime(s.endTime, timeZone) })}, ${formatMoney(s.price, s.currency)}, ${taken ? t('slots.taken') : t('slots.free')}`}
-                    className={`min-w-[76px] items-center rounded-pill px-3 py-2 ${taken ? 'border border-ink-line bg-ink' : 'border border-ok/40 bg-ok/15'}`}
+                    className={`min-w-[76px] items-center rounded-pill px-3 py-2 ${taken ? 'border border-line bg-mist' : 'border border-ok/40 bg-ok/15'}`}
                   >
-                    <Text className={`text-base ${taken ? 'text-muted line-through' : 'text-white'}`}>{start}</Text>
+                    <Text className={`text-base ${taken ? 'text-muted line-through' : 'text-navy'}`}>{start}</Text>
                     {prices.size > 1 ? <Text className="text-xs text-muted">{formatMoney(s.price, s.currency)}</Text> : null}
                   </Pressable>
                 );

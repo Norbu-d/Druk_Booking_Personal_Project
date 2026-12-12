@@ -7,6 +7,7 @@ import { listMyTickets } from '../../src/lib/support';
 import { Heading, PillButton, Screen } from '../../src/ui';
 import { BackHeader } from '../../src/ui/BackHeader';
 import { TICKET_CHIP } from '../../src/ui/ticketChip';
+import { COLOR } from '../../src/ui/theme';
 
 /** The customer's support requests, newest first. */
 export default function Help() {
@@ -36,10 +37,10 @@ export default function Help() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/support/[id]', params: { id: item.id } })}
-            className="gap-1 rounded-card border border-ink-line bg-ink-raised p-4"
+            className="gap-1 rounded-card border border-line bg-card p-4"
           >
             <View className="flex-row items-center justify-between gap-2">
-              <Text numberOfLines={1} className="flex-1 text-base font-semibold text-white">
+              <Text numberOfLines={1} className="flex-1 text-base font-semibold text-navy">
                 {item.subject}
               </Text>
               <Text className={`rounded-pill px-2 py-0.5 text-xs ${TICKET_CHIP[item.status]}`}>{t(`support.status.${item.status}`)}</Text>
@@ -51,10 +52,12 @@ export default function Help() {
         onEndReached={() => {
           if (tickets.hasNextPage && !tickets.isFetchingNextPage) void tickets.fetchNextPage();
         }}
-        refreshControl={<RefreshControl tintColor="#f5b82e" refreshing={tickets.isRefetching && !tickets.isFetchingNextPage} onRefresh={() => void tickets.refetch()} />}
+        refreshControl={
+          <RefreshControl tintColor={COLOR.valley} refreshing={tickets.isRefetching && !tickets.isFetchingNextPage} onRefresh={() => void tickets.refetch()} />
+        }
         ListEmptyComponent={
           tickets.isPending ? (
-            <ActivityIndicator color="#f5b82e" className="py-10" />
+            <ActivityIndicator color={COLOR.valley} className="py-10" />
           ) : tickets.isError ? (
             <View className="gap-4 py-10">
               <Text className="text-center text-base text-muted-strong">{errorMessage(t, tickets.error)}</Text>

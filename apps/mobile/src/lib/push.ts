@@ -1,6 +1,6 @@
 import type { PushTokenInput } from '@druk/shared';
 import Constants from 'expo-constants';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './deviceStore';
 import { Platform } from 'react-native';
 import { notificationTarget } from './notifications';
 import { api, beforeSignOut, withRefresh } from './session';
@@ -51,7 +51,7 @@ export async function registerForPush(): Promise<string | null> {
     const body: PushTokenInput = { expoToken, platform: Platform.OS === 'ios' ? 'IOS' : 'ANDROID' };
     const { response } = await withRefresh(() => api.POST('/api/v1/users/me/push-token', { body }));
     if (!response.ok) return null;
-    await SecureStore.setItemAsync(TOKEN_KEY, expoToken);
+    await SecureStore.setItem(TOKEN_KEY, expoToken);
     return expoToken;
   } catch {
     return null;
@@ -60,10 +60,10 @@ export async function registerForPush(): Promise<string | null> {
 
 /** On sign-out: this device stops getting the account's pushes. */
 export async function unregisterPush(): Promise<void> {
-  const expoToken = await SecureStore.getItemAsync(TOKEN_KEY);
+  const expoToken = await SecureStore.getItem(TOKEN_KEY);
   if (!expoToken) return;
   await api.DELETE('/api/v1/users/me/push-token', { body: { expoToken } }).catch(() => undefined);
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
+  await SecureStore.deleteItem(TOKEN_KEY);
 }
 beforeSignOut(unregisterPush);
 

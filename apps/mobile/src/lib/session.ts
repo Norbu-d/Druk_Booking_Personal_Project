@@ -1,6 +1,6 @@
 import { type AuthTokens, authTokensSchema, errorResponseSchema, type LoginInput, type PublicUser, type RegisterInput } from '@druk/shared';
 import { createApiClient } from '@druk/shared/api';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './deviceStore';
 import { API_URL } from './api';
 
 /**
@@ -51,14 +51,14 @@ export function subscribe(listener: () => void): () => void {
 
 async function keep(tokens: AuthTokens): Promise<PublicUser> {
   accessToken = tokens.accessToken;
-  await SecureStore.setItemAsync(REFRESH_KEY, tokens.refreshToken);
+  await SecureStore.setItem(REFRESH_KEY, tokens.refreshToken);
   setUser(tokens.user);
   return tokens.user;
 }
 
 async function forget(): Promise<void> {
   accessToken = null;
-  await SecureStore.deleteItemAsync(REFRESH_KEY);
+  await SecureStore.deleteItem(REFRESH_KEY);
   setUser(null);
 }
 
@@ -79,7 +79,7 @@ let refreshing: Promise<boolean> | null = null;
  */
 export function refreshSession(): Promise<boolean> {
   refreshing ??= (async () => {
-    const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
+    const refreshToken = await SecureStore.getItem(REFRESH_KEY);
     if (!refreshToken) return false;
     try {
       const { data, response } = await api.POST('/api/v1/auth/refresh', { body: { refreshToken } });
@@ -142,7 +142,7 @@ export function beforeSignOut(hook: () => Promise<void>): void {
 
 export async function signOut(): Promise<void> {
   await Promise.all(signOutHooks.map((h) => h().catch(() => undefined)));
-  const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
+  const refreshToken = await SecureStore.getItem(REFRESH_KEY);
   if (refreshToken) await api.POST('/api/v1/auth/logout', { body: { refreshToken } }).catch(() => undefined);
   await forget();
 }

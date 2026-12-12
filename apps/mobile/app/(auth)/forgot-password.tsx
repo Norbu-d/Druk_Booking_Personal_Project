@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { errorMessage } from '../../src/lib/errors';
 import { forgotPassword } from '../../src/lib/session';
-import { Field, Heading, Message, PillButton, Screen, TextLink } from '../../src/ui';
+import { AuthShell, Field, Message, PillButton, TextLink } from '../../src/ui';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -29,16 +29,13 @@ export default function ForgotPassword() {
   };
 
   return (
-    <Screen>
-      <View className="flex-1 justify-center gap-8 px-6">
-        <Heading title={t('auth.forgotTitle')} subtitle={t('auth.forgotSubtitle')} />
-        <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
-        <Message tone={message?.tone ?? 'ok'} text={message?.text ?? null} />
-        <View className="gap-2">
-          <PillButton label={t('auth.sendResetLink')} onPress={submit} busy={busy} />
-          <TextLink label={t('auth.backToSignIn')} onPress={() => router.replace('/sign-in')} />
-        </View>
+    <AuthShell title={t('auth.forgotTitle')} subtitle={t('auth.forgotSubtitle')}>
+      <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
+      <Message tone={message?.tone ?? 'ok'} text={message?.text ?? null} />
+      <View className="gap-2">
+        <PillButton label={t('auth.sendResetLink')} onPress={submit} busy={busy} />
+        <TextLink label={t('auth.backToSignIn')} onPress={() => router.replace('/sign-in')} />
       </View>
-    </Screen>
+    </AuthShell>
   );
 }
