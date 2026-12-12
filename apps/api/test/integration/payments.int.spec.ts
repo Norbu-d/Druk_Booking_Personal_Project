@@ -64,6 +64,10 @@ describe('payments (integration)', () => {
   const confirmations = (bookingId: string) =>
     prisma.notification.count({ where: { userId: buyer.user.id, type: 'BOOKING_CONFIRMED', data: { path: ['bookingId'], equals: bookingId } } });
 
+  it('lists the enabled methods without sign-in', async () => {
+    expect((await http().get('/api/v1/payments/methods').expect(200)).body).toEqual({ methods: ['MOCK'] });
+  });
+
   it('pays with the mock provider end to end, and replays an idempotent initiate', async () => {
     const bookingId = await heldBooking();
     const headers = key();

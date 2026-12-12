@@ -1,4 +1,5 @@
 import {
+  paymentMethodsSchema,
   adminSupportTicketDetailSchema,
   adminSupportTicketSchema,
   supportTicketDetailSchema,
@@ -76,6 +77,7 @@ export class BookingDto extends createZodDto(bookingSchema) {}
 export class BookingPageDto extends createZodDto(pageSchema(bookingSchema)) {}
 export class VenueBookingPageDto extends createZodDto(pageSchema(venueBookingSchema)) {}
 export class PaymentDto extends createZodDto(paymentSchema) {}
+export class PaymentMethodsDto extends createZodDto(paymentMethodsSchema) {}
 export class WebhookAckDto extends createZodDto(webhookAckSchema) {}
 export class RevenueReportDto extends createZodDto(revenueReportSchema) {}
 export class PayoutDto extends createZodDto(payoutSchema) {}

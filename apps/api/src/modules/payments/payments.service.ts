@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ErrorCode, type InitiatePaymentInput, type Page, type PageQuery, type Payment, type PaymentMethod, type PaymentMismatch, type PaymentNextAction } from '@druk/shared';
+import { ErrorCode, type InitiatePaymentInput, type Page, type PageQuery, type Payment, type PaymentMethod, type PaymentMethods, type PaymentMismatch, type PaymentNextAction } from '@druk/shared';
 import { pageTake, toPage } from '../../common/pagination';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -56,6 +56,10 @@ export class PaymentsService {
     private readonly notifications: NotificationsService,
     @Inject(PAYMENT_PROVIDERS) private readonly providers: PaymentProvider[],
   ) {}
+
+  methods(): PaymentMethods {
+    return { methods: this.providers.map((p) => p.method) };
+  }
 
   /** Starts paying for a PENDING booking. Provider down: the hold gets +5 minutes once and the client retries. */
   async initiate(userId: string, input: InitiatePaymentInput): Promise<Payment> {

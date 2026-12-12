@@ -1,12 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { type Booking, formatMoney, zonedTime } from '@druk/shared';
+import { type Booking, formatMoney, type PaymentMethod, zonedTime } from '@druk/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { cancelBooking, getBooking, newIdempotencyKey } from '../../src/lib/bookings';
 import { errorMessage } from '../../src/lib/errors';
+import { completeMockPayment, getPaymentMethods, initiatePayment, verifyPayment } from '../../src/lib/payments';
+import { ApiError } from '../../src/lib/session';
+import { QrCode } from '../../src/ui/QrCode';
 import { Message, PillButton, Screen } from '../../src/ui';
 
 const day = (iso: string, timeZone: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone });
@@ -15,7 +18,13 @@ const day = (iso: string, timeZone: string) => new Date(iso).toLocaleDateString(
 export default function BookingPage() {
   const { t } = useTranslation();
   const { id, tz } = useLocalSearchParams<{ id: string; tz?: string }>();
-  const booking = useQuery({ queryKey: ['booking', id], queryFn: () => getBooking(id) });
+  const [confirming, setConfirming] = useState(false);
+  const booking = useQuery({
+    queryKey: ['booking', id],
+    queryFn: () => getBooking(id),
+    // While a payment is being confirmed, check every 2 s until the booking leaves PENDING.
+    refetchInterval: (q) => (confirming && q.state.data?.bookingStatus === 'PENDING' ? 2_000 : false),
+  });
 
   return (
     <Screen>
@@ -32,7 +41,7 @@ export default function BookingPage() {
           <PillButton kind="secondary" label={t('common.retry')} onPress={() => void booking.refetch()} />
         </View>
       ) : (
-        <Summary booking={booking.data} timeZone={tz ?? 'Asia/Thimphu'} />
+        <Summary booking={booking.data} timeZone={tz ?? 'Asia/Thimphu'} confirming={confirming} onConfirming={setConfirming} />
       )}
     </Screen>
   );
@@ -48,7 +57,7 @@ function useSecondsLeft(until: string | null): number | null {
   return until ? Math.max(0, Math.floor((Date.parse(until) - now) / 1_000)) : null;
 }
 
-function Summary({ booking: b, timeZone }: { booking: Booking; timeZone: string }) {
+function Summary({ booking: b, timeZone, confirming, onConfirming }: { booking: Booking; timeZone: string; confirming: boolean; onConfirming: (on: boolean) => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const held = b.bookingStatus === 'PENDING';
@@ -90,6 +99,11 @@ function Summary({ booking: b, timeZone }: { booking: Booking; timeZone: string 
             {Math.floor((left ?? 0) / 60)}:{String((left ?? 0) % 60).padStart(2, '0')}
           </Text>
         </View>
+      ) : b.bookingStatus === 'CONFIRMED' && b.qrToken ? (
+        <View className="items-center gap-3 rounded-card border border-ok/50 bg-ink-raised p-6">
+          <QrCode value={b.qrToken} />
+          <Text className="text-center text-base text-white">{b.qrUsedAt ? t('booking.ticketUsed') : t('booking.showAtEntrance')}</Text>
+        </View>
       ) : (
         <Text className="text-base text-muted-strong">{t(`bookingStatus.${b.bookingStatus}`)}</Text>
       )}
@@ -121,11 +135,100 @@ function Summary({ booking: b, timeZone }: { booking: Booking; timeZone: string 
       <Message tone="error" text={error} />
       {held && !expired ? (
         <View className="gap-3">
-          <Text className="text-center text-sm text-muted">{t('booking.paymentNext')}</Text>
-          <PillButton kind="secondary" label={t('booking.release')} onPress={release} busy={busy} />
+          <Checkout booking={b} confirming={confirming} onConfirming={onConfirming} />
+          {confirming ? null : <PillButton kind="secondary" label={t('booking.release')} onPress={release} busy={busy} />}
         </View>
       ) : null}
       {expired ? <PillButton kind="secondary" label={t('booking.pickAgain')} onPress={() => router.back()} /> : null}
     </ScrollView>
+  );
+}
+
+const METHOD_LABEL: Record<PaymentMethod, string> = { MOCK: 'Test payment', STRIPE: 'Card', MBOB: 'mBoB', BNB: 'BNB mPay', PAY2GO: 'Pay2Go', CASH: 'Cash' };
+
+/** Pay for a held booking with a method the server has on; the booking confirms when the provider reports it paid. */
+function Checkout({ booking: b, confirming, onConfirming }: { booking: Booking; confirming: boolean; onConfirming: (on: boolean) => void }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const methods = useQuery({ queryKey: ['payment-methods'], queryFn: getPaymentMethods, staleTime: 5 * 60_000 });
+  const [picked, setPicked] = useState<PaymentMethod | null>(null);
+  const method = picked ?? methods.data?.[0] ?? null;
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const paymentId = useRef<string | null>(null);
+  // One key per attempt; kept only when the outcome is unknown (network failure), so the retry replays it.
+  const attempt = useRef<{ method: PaymentMethod; key: string } | null>(null);
+
+  // Back from the provider page: ask the API to check with the provider, then keep polling the booking.
+  useEffect(() => {
+    if (!confirming) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !paymentId.current) return;
+      void verifyPayment(paymentId.current)
+        .catch(() => undefined)
+        .finally(() => void queryClient.invalidateQueries({ queryKey: ['booking', b.id] }));
+    });
+    return () => sub.remove();
+  }, [confirming, b.id, queryClient]);
+
+  const pay = async () => {
+    if (!method) return;
+    if (attempt.current?.method !== method) attempt.current = { method, key: newIdempotencyKey() };
+    setBusy(true);
+    setError(null);
+    try {
+      const payment = await initiatePayment(b.id, method, attempt.current.key);
+      attempt.current = null;
+      paymentId.current = payment.id;
+      onConfirming(true);
+      if (payment.nextAction.type === 'mock') await completeMockPayment(payment.id);
+      else if (payment.nextAction.type === 'redirect') await Linking.openURL(payment.nextAction.url);
+      await queryClient.invalidateQueries({ queryKey: ['booking', b.id] });
+    } catch (e) {
+      if (!(e instanceof ApiError && e.errorCode === 'NETWORK')) attempt.current = null;
+      onConfirming(false);
+      setError(errorMessage(t, e));
+      // Provider down: the hold was extended once; show the new end time.
+      if (e instanceof ApiError && e.errorCode === 'PAYMENT_PROVIDER_UNAVAILABLE') await queryClient.invalidateQueries({ queryKey: ['booking', b.id] });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (confirming) {
+    return (
+      <View accessibilityLiveRegion="polite" className="items-center gap-3 py-4">
+        <ActivityIndicator color="#f5b82e" />
+        <Text className="text-center text-base text-muted-strong">{t('booking.confirming')}</Text>
+        <Pressable accessibilityRole="button" onPress={() => onConfirming(false)}>
+          <Text className="text-sm text-accent">{t('booking.payAgain')}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  if (methods.isPending) return <ActivityIndicator color="#f5b82e" />;
+  if (methods.isError) return <Message tone="error" text={errorMessage(t, methods.error)} />;
+  if (methods.data.length === 0) return <Text className="text-center text-sm text-muted">{t('booking.noMethods')}</Text>;
+
+  return (
+    <View className="gap-3">
+      <Text className="text-xs text-muted">{t('booking.payWith')}</Text>
+      <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+        {methods.data.map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: m === method }}
+            onPress={() => setPicked(m)}
+            className={`rounded-pill px-4 py-2 ${m === method ? 'bg-white' : 'border border-ink-line bg-ink-raised'}`}
+          >
+            <Text className={`text-sm font-medium ${m === method ? 'text-ink' : 'text-muted-strong'}`}>{METHOD_LABEL[m]}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text className="text-xs text-muted">{t('booking.consent')}</Text>
+      <Message tone="error" text={error} />
+      <PillButton label={t('booking.pay', { amount: formatMoney(b.totalAmount, b.currency) })} onPress={pay} busy={busy} />
+    </View>
   );
 }

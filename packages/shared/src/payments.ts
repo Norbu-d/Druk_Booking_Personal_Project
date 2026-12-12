@@ -13,6 +13,10 @@ export const HOLD_EXTENSION_MINUTES = 5;
 export const initiatePaymentSchema = z.object({ bookingId: z.uuid(), method: paymentMethodSchema });
 export type InitiatePaymentInput = z.infer<typeof initiatePaymentSchema>;
 
+/** GET /payments/methods: the methods this server can take right now (the app shows only these). */
+export const paymentMethodsSchema = z.object({ methods: z.array(paymentMethodSchema) });
+export type PaymentMethods = z.infer<typeof paymentMethodsSchema>;
+
 /** POST /payments/:id/mock-complete (only where the mock provider is on): what the fake provider should report. */
 export const mockCompleteSchema = z.object({ outcome: z.enum(['succeeded', 'failed']).default('succeeded') });
 export type MockCompleteInput = z.infer<typeof mockCompleteSchema>;

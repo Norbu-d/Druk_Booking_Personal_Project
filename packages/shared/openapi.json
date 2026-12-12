@@ -2923,6 +2923,38 @@
         ]
       }
     },
+    "/api/v1/payments/methods": {
+      "get": {
+        "operationId": "PaymentsController_methods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMethodsDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: {statusCode, message, errorCode, requestId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Payments"
+        ],
+        "security": []
+      }
+    },
     "/api/v1/payments/{id}": {
       "get": {
         "operationId": "PaymentsController_get",
@@ -7462,6 +7494,29 @@
           "paidAt",
           "createdAt",
           "nextAction"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentMethodsDto_Output": {
+        "type": "object",
+        "properties": {
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MOCK",
+                "STRIPE",
+                "MBOB",
+                "BNB",
+                "PAY2GO",
+                "CASH"
+              ]
+            }
+          }
+        },
+        "required": [
+          "methods"
         ],
         "additionalProperties": false
       },

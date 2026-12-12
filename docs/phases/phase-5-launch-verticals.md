@@ -38,7 +38,8 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/mobile/app/(tabs)/ -> signed-in tabs with a floating pill tab bar (src/ui/TabBar.tsx, Ionicons from @expo/vector-icons): Home (greeting, All/Cinema/Futsal chips, 2-column venue grid with cover or type icon, infinite scroll, pull to refresh, calm retry), Profile (details, API status, sign out); My bookings and Notifications are placeholders; src/lib/venues.ts (unit tested)
 - apps/mobile/app/venue/[id].tsx -> venue detail: cover or type icon, location, 7 day chips in venue time, showtimes/slots of the day (time, title, hall, price, seats left or sold out chip), refund policy card; home cards open it; src/lib/venues.ts getVenue + listUpcomingSchedules (cursor-following, UPCOMING only, unit tested)
 - apps/mobile/app/schedule/[id].tsx -> seat map: screen bar, lettered rows, seat states (available, your pick, being booked, booked), live updates over Socket.io /seats with 10 s polling fallback, up to 10 seats, taken seats drop out of the pick, hold with an Idempotency-Key reused on retry (SEAT_LOCKED refetches); courts show one Hold this slot card; src/lib/seatMap.ts, seatSocket.ts, bookings.ts (unit tested)
-- apps/mobile/app/booking/[id].tsx -> held booking: countdown to expiresAt, seats and total, refund policy the customer accepts, release seats (cancel with Idempotency-Key); payment button comes next
+- apps/mobile/app/booking/[id].tsx -> held booking: countdown to expiresAt, seats and total, refund policy the customer accepts, release seats (cancel with Idempotency-Key)
+- apps/mobile/app/booking/[id].tsx Checkout -> methods from GET /payments/methods (CASH hidden), refund-policy consent line, initiate with a per-attempt Idempotency-Key (kept only after a network failure), mock completes in-app, redirect opens the provider page and verifies when the app returns, polls every 2 s until CONFIRMED, then a QR ticket (src/ui/QrCode.tsx draws qrcode modules with Views, no native SVG); src/lib/payments.ts (unit tested); API GET /payments/methods (payments.int)
 - packages/shared/src/time.ts + money.ts -> venue time-zone and Nu formatting helpers moved from the admin (admin lib/time.ts and money.ts re-export them) so mobile shares one tested copy
 
 ## Remaining
@@ -58,6 +59,7 @@ Mobile (apps/mobile/app):
 ## Gotchas
 - apps/mobile/.expo/types/router.d.ts is generated (gitignored) by expo start: when new routes fail typechecking with "not assignable to RelativePathString", delete it or run expo start once.
 - expo-router 58 custom tab bars get {state, descriptors, emitter, navigateToTab, insets}, not navigation: use emitter.emit tabPress then navigateToTab(route.key).
+- Mobile QR codes use the pure-JS qrcode package drawn as merged View runs: react-native-svg would need a new dev client build.
 - Dzongkha strings: dz.json stays empty (English fallback) until a native speaker translates; do not machine-translate.
 - Use the generated API client from packages/shared, not hand-written fetches.
 - Stop sockets/polling when leaving the booking screen (the scan page camera stops on leave the same way).

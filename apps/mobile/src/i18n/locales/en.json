@@ -56,7 +56,11 @@
     "WEAK_PASSWORD": "This password is too common. Choose a less predictable one.",
     "VALIDATION_FAILED": "Check the details and try again.",
     "SEAT_LOCKED": "Someone just took one of those seats. Pick again.",
-    "SCHEDULE_NOT_BOOKABLE": "This showtime can no longer be booked."
+    "SCHEDULE_NOT_BOOKABLE": "This showtime can no longer be booked.",
+    "PAYMENT_PROVIDER_UNAVAILABLE": "The payment service is busy. Your hold got 5 more minutes; try again in 30 seconds.",
+    "PAYMENT_METHOD_UNAVAILABLE": "That payment method is not available right now.",
+    "BOOKING_EXPIRED": "The hold ended. Pick your seats again.",
+    "BOOKING_INVALID_STATE": "This booking can no longer be changed."
   },
   "tabs": {
     "home": "Home",
@@ -126,9 +130,16 @@
     "holdEnded": "The hold ended and the seats were released",
     "seat": "Seat {{seat}}",
     "total": "Total",
-    "paymentNext": "Payment opens in the next app update. Your seats stay held until the timer ends.",
     "release": "Release these seats",
-    "pickAgain": "Pick seats again"
+    "pickAgain": "Pick seats again",
+    "payWith": "Pay with",
+    "pay": "Pay {{amount}}",
+    "consent": "By paying you accept the refund policy above.",
+    "confirming": "Confirming your payment…",
+    "payAgain": "Payment did not go through? Try again",
+    "noMethods": "Payments are not open yet. Your seats stay held until the timer ends.",
+    "showAtEntrance": "Show this code at the entrance.",
+    "ticketUsed": "This ticket was already scanned."
   },
   "bookingStatus": {
     "PENDING": "Held",

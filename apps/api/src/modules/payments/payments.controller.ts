@@ -1,12 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, type RawBodyRequest, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { Payment, WebhookAck } from '@druk/shared';
+import type { Payment, PaymentMethods, WebhookAck } from '@druk/shared';
 import type { Request } from 'express';
 import { ZodResponse } from 'nestjs-zod';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
-import { PaymentDto, WebhookAckDto } from '../../common/dto/responses';
+import { PaymentDto, PaymentMethodsDto, WebhookAckDto } from '../../common/dto/responses';
 import { Idempotent } from '../../common/idempotency/idempotent.decorator';
 import { InitiatePaymentDto, MockCompleteDto } from './payments.dto';
 import { PaymentsService } from './payments.service';
@@ -22,6 +22,14 @@ export class PaymentsController {
   @ZodResponse({ status: HttpStatus.CREATED, type: PaymentDto })
   initiate(@CurrentUser() auth: AuthUser, @Body() body: InitiatePaymentDto): Promise<Payment> {
     return this.payments.initiate(auth.userId, body);
+  }
+
+  /** Enabled methods, for the checkout screen (public: no secrets, only method names). */
+  @Get('methods')
+  @Public()
+  @ZodResponse({ status: HttpStatus.OK, type: PaymentMethodsDto })
+  methods(): PaymentMethods {
+    return this.payments.methods();
   }
 
   @Get(':id')
