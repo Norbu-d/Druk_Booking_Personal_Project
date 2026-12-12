@@ -62,7 +62,7 @@ export function VenueReviewPage() {
                     setMessage(null);
                   }}
                   aria-current={selected?.id === v.id ? 'true' : undefined}
-                  className={`w-full rounded-lg px-3 py-2 text-left hover:bg-slate-50 ${selected?.id === v.id ? 'bg-amber-50' : ''}`}
+                  className={`w-full rounded-lg px-3 py-2 text-left hover:bg-white ${selected?.id === v.id ? 'bg-valley/10' : ''}`}
                 >
                   <span className="block font-medium">{v.name}</span>
                   <span className="block text-sm text-slate-500">

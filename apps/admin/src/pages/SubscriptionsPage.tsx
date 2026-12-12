@@ -79,7 +79,7 @@ export function SubscriptionsPage() {
 
 function VenueButton({ venue, active, onClick }: { venue: VenueSubscription; active: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-current={active ? 'true' : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-slate-50 ${active ? 'bg-amber-50' : ''}`}>
+    <button type="button" onClick={onClick} aria-current={active ? 'true' : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-white ${active ? 'bg-valley/10' : ''}`}>
       <span>
         <span className="block font-medium">{venue.venueName}</span>
         <span className="block text-sm text-slate-500">{venue.paidUntil ? `Paid until ${day(venue.paidUntil)}` : 'No payment yet'}</span>

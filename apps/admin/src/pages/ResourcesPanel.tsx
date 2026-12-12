@@ -108,7 +108,7 @@ function ResourceForm({ venueId }: { venueId: string }) {
           <ul className="space-y-1">
             {rows.map((r, i) => (
               <li key={i} className="flex items-center gap-2 text-sm">
-                <span className="w-8 font-mono font-semibold">{rowLabel(i)}</span>
+                <span className="w-8 font-semibold tabular-nums">{rowLabel(i)}</span>
                 <input
                   aria-label={`Row ${rowLabel(i)} seats`}
                   type="number"
@@ -140,7 +140,7 @@ function ResourceForm({ venueId }: { venueId: string }) {
             ))}
           </ul>
           {rows.length < 52 && (
-            <button type="button" onClick={() => setRows((rs) => [...rs, { ...(rs.at(-1) ?? { seats: 10, seatType: 'STANDARD' }) }])} className="text-sm font-medium text-amber-700">
+            <button type="button" onClick={() => setRows((rs) => [...rs, { ...(rs.at(-1) ?? { seats: 10, seatType: 'STANDARD' }) }])} className="text-sm font-medium text-valley hover:text-navy">
               + Add a row
             </button>
           )}

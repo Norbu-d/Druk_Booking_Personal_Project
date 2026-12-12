@@ -85,7 +85,7 @@ function DaySchedules({ venue, date, onDate }: { venue: OwnVenue; date: string; 
           <tbody className="divide-y divide-slate-100">
             {schedules.data.map((s) => (
               <tr key={s.id}>
-                <td className="py-2 font-mono">
+                <td className="py-2 font-medium tabular-nums">
                   {zonedTime(s.startTime, venue.timezone)}–{zonedTime(s.endTime, venue.timezone)}
                 </td>
                 <td className="py-2 font-medium">{s.title}</td>

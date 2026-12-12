@@ -65,6 +65,7 @@ describe('App session', () => {
     vi.unstubAllGlobals();
     Reflect.deleteProperty(document, 'cookie');
     cleanup();
+    window.history.replaceState(null, '', '/');
   });
 
   it('shows the dashboard for a signed-in admin', async () => {
@@ -104,6 +105,7 @@ describe('App session', () => {
       health,
     );
     renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
     fireEvent.change(await screen.findByLabelText('Email'), { target: { value: ' pema@example.bt ' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-horse' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
@@ -120,6 +122,7 @@ describe('App session', () => {
       route('POST', '/api/v1/auth/web/login', () => json({ ...UNAUTH, errorCode: 'INVALID_CREDENTIALS' }, 401)),
     );
     renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
     fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'pema@example.bt' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'nope-nope-nope' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
@@ -144,7 +147,19 @@ describe('App session', () => {
     expect(calls.find((c) => c.method === 'GET')?.headers.get(WEB_SESSION.csrfHeader)).toBeNull();
   });
 
-  it('signs out with the CSRF header and returns to sign-in', async () => {
+  it('opens on the landing page and goes back to it from sign-in', async () => {
+    stubApi(route('GET', '/api/v1/users/me', () => json(UNAUTH, 401)), route('POST', '/api/v1/auth/web/refresh', () => json(UNAUTH, 401)));
+    renderApp();
+    expect(await screen.findByRole('heading', { level: 1, name: /Book every seat/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Futsal courts' }));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Hourly slots per court');
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the home page' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /Book every seat/ })).toBeInTheDocument();
+  });
+
+  it('signs out with the CSRF header and returns to the landing page', async () => {
     const calls = stubApi(
       route('GET', '/api/v1/users/me', () => json(ADMIN)),
       route('POST', '/api/v1/auth/web/logout', () => new Response(null, { status: 204 })),
@@ -169,6 +184,7 @@ describe('App session', () => {
       route('POST', '/api/v1/auth/forgot-password', () => json({ status: 'accepted' }, 202)),
     );
     renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Forgot password?' }));
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'pema@example.bt' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));

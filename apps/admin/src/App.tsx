@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type PublicUser, Role } from '@druk/shared';
 import { fetchHealth } from './lib/api';
 import { getSessionUser, signOut } from './lib/session';
+import { BrandMark } from './pages/Brand';
+import { Landing } from './pages/Landing';
 import { LoginPage } from './pages/LoginPage';
 import { MoviesPage } from './pages/MoviesPage';
 import { RevenuePage } from './pages/RevenuePage';
@@ -23,8 +25,15 @@ export function App() {
 
   if (session.isPending) return <Centered>Loading…</Centered>;
   if (session.isError) return <Centered>Could not reach the server. Please reload.</Centered>;
-  if (!session.data) return <LoginPage />;
+  if (!session.data) return <SignedOut />;
   return <Shell user={session.data} />;
+}
+
+/** Signed out: the landing page, or the sign-in form at #/sign-in (so back returns to the landing page). */
+function SignedOut() {
+  const hash = useHashPage();
+  if (hash === 'sign-in') return <LoginPage onBack={() => (window.location.hash = '/')} />;
+  return <Landing onSignIn={() => (window.location.hash = '/sign-in')} />;
 }
 
 function Shell({ user }: { user: PublicUser }) {
@@ -35,35 +44,51 @@ function Shell({ user }: { user: PublicUser }) {
   });
   const isAdmin = user.role === Role.SUPER_ADMIN || user.role === Role.VENUE_ADMIN;
 
-  return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-        <h1 className="text-xl font-semibold">Druk Booking Admin</h1>
-        <div className="flex items-center gap-4 text-sm">
-          <span>
-            {user.fullName}
-            {isAdmin && <span className="ml-2 text-slate-500">{ROLE_LABEL[user.role]}</span>}
-          </span>
-          <button
-            type="button"
-            onClick={() => logout.mutate()}
-            disabled={logout.isPending}
-            className="rounded-full border border-slate-300 px-3 py-1 hover:bg-slate-100"
-          >
-            Sign out
-          </button>
+  if (!isAdmin) {
+    return (
+      <main className="min-h-screen bg-mist p-2 sm:p-4">
+        <div className="sky rounded-[32px] p-5 text-white sm:px-8">
+          <TopBar user={user} onSignOut={() => logout.mutate()} signingOut={logout.isPending} />
         </div>
-      </header>
-      {isAdmin ? (
-        <Dashboard role={user.role} />
-      ) : (
         <section className="mx-auto max-w-xl p-6">
-          <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+          <p role="alert" className="glass-milk rounded-[28px] p-6">
             This account has no admin access. Venue owners get access once their venue is approved.
           </p>
         </section>
-      )}
-    </main>
+      </main>
+    );
+  }
+  return <Dashboard user={user} onSignOut={() => logout.mutate()} signingOut={logout.isPending} />;
+}
+
+/** The sky band's first row: brand, (optional) section pills, account. */
+function TopBar({ user, onSignOut, signingOut, children }: { user: PublicUser; onSignOut: () => void; signingOut: boolean; children?: ReactNode }) {
+  const isAdmin = user.role === Role.SUPER_ADMIN || user.role === Role.VENUE_ADMIN;
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <span className="flex items-center gap-3">
+        <BrandMark />
+        <span className="font-display text-lg font-medium tracking-tight">
+          <span className="sr-only">Druk Booking Admin</span>
+          <span aria-hidden>Druk Booking</span>
+        </span>
+      </span>
+      {children}
+      <div className="flex items-center gap-3 text-sm">
+        <span className="hidden text-right leading-tight sm:block">
+          <span className="block font-medium">{user.fullName}</span>
+          {isAdmin && <span className="block text-xs opacity-70">{ROLE_LABEL[user.role]}</span>}
+        </span>
+        <button
+          type="button"
+          onClick={onSignOut}
+          disabled={signingOut}
+          className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-navy transition hover:bg-mist active:scale-[0.98] disabled:opacity-60"
+        >
+          Sign out
+        </button>
+      </div>
+    </header>
   );
 }
 
@@ -105,36 +130,44 @@ function useHashPage(): string {
   return page;
 }
 
-function Dashboard({ role }: { role: string }) {
-  const pages = PAGES[role] ?? [];
+function Dashboard({ user, onSignOut, signingOut }: { user: PublicUser; onSignOut: () => void; signingOut: boolean }) {
+  const pages = PAGES[user.role] ?? [];
   const hash = useHashPage();
   const current = pages.find((p) => p.id === hash) ?? pages[0];
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6 md:flex-row">
-      <nav aria-label="Sections" className="md:w-48 md:shrink-0">
-        <ul className="flex gap-2 md:flex-col">
-          {pages.map((p) => (
-            <li key={p.id}>
-              <a
-                href={`#/${p.id}`}
-                aria-current={p.id === current?.id ? 'page' : undefined}
-                className={`block rounded-full px-4 py-2 text-sm font-medium ${p.id === current?.id ? 'bg-amber-100 text-amber-900' : 'text-slate-600 hover:bg-slate-100'}`}
-              >
-                {p.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <section className="min-w-0 flex-1">{current?.render()}</section>
-    </div>
+    <main className="min-h-screen bg-mist p-2 pb-16 text-navy sm:p-4 sm:pb-20">
+      <div className="sky relative isolate overflow-hidden rounded-[32px] px-5 pb-24 pt-5 text-white sm:rounded-[40px] sm:px-8 sm:pt-6">
+        <img src="/img/taktsang.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_30%] opacity-25 mix-blend-luminosity" />
+        <TopBar user={user} onSignOut={onSignOut} signingOut={signingOut}>
+          <nav aria-label="Sections" className="glass order-last w-full overflow-x-auto rounded-full p-1.5 lg:order-none lg:w-auto">
+            <ul className="flex w-max gap-1 text-sm">
+              {pages.map((p) => (
+                <li key={p.id}>
+                  <a
+                    href={`#/${p.id}`}
+                    aria-current={p.id === current?.id ? 'page' : undefined}
+                    className={`block whitespace-nowrap rounded-full px-4 py-2 transition ${p.id === current?.id ? 'bg-white font-semibold text-navy' : 'text-white/85 hover:bg-white/15 hover:text-white'}`}
+                  >
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </TopBar>
+        <h2 key={current?.id} className="animate-rise mt-12 font-display text-[clamp(1.8rem,4vw,3rem)] font-light leading-tight tracking-tight">
+          {current?.label}
+        </h2>
+      </div>
+      <section className="relative mx-auto -mt-16 min-w-0 max-w-6xl px-1 sm:px-4">{current?.render()}</section>
+    </main>
   );
 }
 
 function ApiStatus() {
   const health = useQuery({ queryKey: ['health'], queryFn: ({ signal }) => fetchHealth(signal) });
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
+    <div className="glass-milk rounded-[28px] p-6">
       <h2 className="text-sm font-medium text-slate-500">API status</h2>
       <p className="mt-1 text-lg" role="status">
         {health.isPending && 'Checking…'}
@@ -146,5 +179,5 @@ function ApiStatus() {
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
-  return <main className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-600">{children}</main>;
+  return <main className="flex min-h-screen items-center justify-center bg-mist text-slate-500">{children}</main>;
 }

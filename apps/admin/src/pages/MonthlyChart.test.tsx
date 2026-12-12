@@ -14,7 +14,7 @@ describe('MonthlyChart', () => {
   it('rounds the axis to clean numbers', () => {
     expect(niceMax(920_000)).toBe(1_000_000);
     expect(niceMax(130_000)).toBe(200_000);
-    expect(niceMax(0)).toBe(1);
+    expect(niceMax(0)).toBe(10_000);
   });
 
   it('labels only the latest month, explains a column on focus and lists every month in the table', () => {

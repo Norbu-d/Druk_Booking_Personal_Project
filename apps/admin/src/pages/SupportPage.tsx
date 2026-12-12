@@ -56,7 +56,7 @@ export function SupportPage() {
                   type="button"
                   onClick={() => setSelected(t.id)}
                   aria-current={selected === t.id ? 'true' : undefined}
-                  className={`w-full rounded-lg px-3 py-2 text-left hover:bg-slate-50 ${selected === t.id ? 'bg-amber-50' : ''}`}
+                  className={`w-full rounded-lg px-3 py-2 text-left hover:bg-white ${selected === t.id ? 'bg-valley/10' : ''}`}
                 >
                   <span className="block font-medium">{t.subject}</span>
                   <span className="block text-sm text-slate-500">
@@ -143,7 +143,7 @@ function TicketDetail({ id }: { id: string }) {
           <p className="whitespace-pre-wrap">{t.body}</p>
         </li>
         {t.messages.map((m) => (
-          <li key={m.id} className={`rounded-lg p-3 ${m.fromSupport ? 'ml-6 bg-amber-50' : 'bg-slate-50'}`}>
+          <li key={m.id} className={`rounded-lg p-3 ${m.fromSupport ? 'ml-6 bg-valley/10' : 'bg-white/80'}`}>
             <p className="text-xs text-slate-500">
               {m.fromSupport ? `${m.authorName} (support)` : m.authorName} · {when(m.createdAt)}
             </p>

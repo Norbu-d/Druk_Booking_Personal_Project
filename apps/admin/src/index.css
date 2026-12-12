@@ -1,1 +1,93 @@
 @import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/manrope";
+
+/*
+ * Druk Booking look: a Himalayan sky. Valley blue to haze blue canvases, frosted glass over photography,
+ * wide Unbounded display lines (light over bold), Manrope for reading, saffron only for "live" and "held".
+ */
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded Variable", "Manrope Variable", ui-sans-serif, sans-serif;
+
+  --color-valley: #3d6ea6;
+  --color-valley-deep: #2a5487;
+  --color-haze: #8db4dd;
+  --color-mist: #e3edf8;
+  --color-navy: #0e2742;
+  --color-saffron: #f2a23c;
+
+  --ease-glide: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise 0.9s var(--ease-glide) both;
+  --animate-settle: settle 1s var(--ease-glide) both;
+  --animate-phone: phone 1.2s var(--ease-glide) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+@keyframes phone {
+  from {
+    opacity: 0;
+    transform: translateY(90px);
+  }
+}
+
+/* Frosted glass on photography or the sky band. */
+@utility glass {
+  background: rgb(255 255 255 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.32);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+/* Milky glass for working surfaces on the mist page. */
+@utility glass-milk {
+  background: rgb(255 255 255 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 24px 48px -32px rgb(14 39 66 / 0.35);
+}
+/* The sky: used by the landing frame and the dashboard header band. */
+@utility sky {
+  background:
+    radial-gradient(120% 80% at 80% 0%, rgb(255 255 255 / 0.28), transparent 60%),
+    linear-gradient(160deg, var(--color-valley-deep), var(--color-valley) 45%, var(--color-haze));
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-mist);
+    color: var(--color-navy);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-saffron);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

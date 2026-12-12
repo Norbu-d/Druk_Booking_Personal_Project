@@ -19,7 +19,7 @@ const longMonth = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDateStrin
 
 /** A clean axis top: 1, 2 or 5 x 10^k at or above the largest value. */
 export function niceMax(max: number): number {
-  if (max <= 0) return 1;
+  if (max <= 0) return 10_000; // nothing earned yet: a Nu 100 scale instead of repeated Nu 0.01 ticks
   const p = 10 ** Math.floor(Math.log10(max));
   return ([1, 2, 5, 10].find((m) => m * p >= max) ?? 10) * p;
 }

@@ -2,9 +2,9 @@ import { type FormEvent, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError, requestPasswordReset, signIn } from '../lib/session';
 import { AuthCard, buttonClass } from './AuthCard';
+import { inputClass } from './ui';
 
-const inputClass = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none';
-const linkClass = 'text-sm text-amber-700 underline hover:text-amber-600';
+const linkClass = 'text-sm text-valley underline-offset-4 hover:text-navy hover:underline';
 
 function errorText(error: unknown, wrongCredentials = false): string | null {
   if (!error) return null;
@@ -13,7 +13,7 @@ function errorText(error: unknown, wrongCredentials = false): string | null {
 }
 
 /** Admin sign-in (and the forgot-password request). On success the shell re-reads the session. */
-export function LoginPage() {
+export function LoginPage({ onBack }: { onBack?: () => void }) {
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   const [email, setEmail] = useState('');
@@ -50,7 +50,7 @@ export function LoginPage() {
   if (mode === 'forgot') {
     const message = errorText(forgot.error);
     return (
-      <AuthCard title="Reset your password">
+      <AuthCard title="Reset your password" onBack={onBack}>
         {forgot.isSuccess ? (
           <p role="status" className="text-sm">
             If an account exists for {email.trim()}, we have sent a link to reset the password. Check your inbox.
@@ -79,7 +79,7 @@ export function LoginPage() {
 
   const message = errorText(login.error, true);
   return (
-    <AuthCard title="Sign in to the admin">
+    <AuthCard title="Sign in to the dashboard" onBack={onBack}>
       <form onSubmit={onSubmit} className="space-y-4">
         {emailField}
         <label className="block text-sm font-medium">

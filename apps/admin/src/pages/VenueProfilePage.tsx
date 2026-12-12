@@ -145,7 +145,7 @@ function RefundPolicyForm({ venue }: { venue: OwnVenue }) {
         <button
           type="button"
           onClick={() => setRules((rs) => [...rs, { hoursBefore: Math.max(0, (rs.at(-1)?.hoursBefore ?? 1) - 1), percent: 0 }])}
-          className="text-sm font-medium text-amber-700 hover:text-amber-600"
+          className="text-sm font-medium text-valley hover:text-navy"
         >
           + Add a rule
         </button>

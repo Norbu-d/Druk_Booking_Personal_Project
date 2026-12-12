@@ -57,6 +57,8 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/mobile/src/lib/push.ts -> Expo push: permission asked once after sign-in, token registered (POST /users/me/push-token), removed on sign-out (new DELETE /users/me/push-token via session beforeSignOut hook), taps open booking/venue/support also from a cold start, incoming pushes refresh the unread badge; builds without the native module run with push off
 - apps/mobile/.maestro/ -> Maestro flows login, book-seat, book-slot, view-qr (README: needs sample seed and MOCK_PAYMENTS; pnpm e2e)
 
+- apps/admin/src/pages/Landing.tsx -> public landing page (hero with Tiger's Nest photo, live phone demo of the app screens, venue kinds carousel, how it works, for venue owners); sign-in at #/sign-in with AuthCard photo layout; dashboard shell restyled (sky band, glass pill navigation, milky glass cards; theme in src/index.css)
+
 ## Remaining
 Admin (apps/admin/src/pages):
 - [x] Auth (done in Phase 2), venue profile, showtime scheduling, futsal slot setup, movie management
