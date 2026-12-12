@@ -1,4 +1,4 @@
-import type { CreateResourceInput, CreateScheduleInput, Resource, Schedule } from '@druk/shared';
+import type { CreateResourceInput, CreateScheduleInput, CreateSlotsInput, Resource, Schedule } from '@druk/shared';
 import { toApiError } from './api';
 import { api, withRefresh } from './session';
 
@@ -42,4 +42,9 @@ export async function createSchedule(venueId: string, input: CreateScheduleInput
 
 export async function cancelSchedule(venueId: string, scheduleId: string): Promise<Schedule> {
   return ok(await withRefresh(() => api.POST('/api/v1/venues/{venueId}/schedules/{scheduleId}/cancel', { params: { path: { venueId, scheduleId } } })));
+}
+
+/** Court slots for a date range in the venue time zone; all or nothing (an overlap rejects the whole request). */
+export async function createSlots(venueId: string, input: CreateSlotsInput): Promise<number> {
+  return ok(await withRefresh(() => api.POST('/api/v1/venues/{venueId}/schedules/slots', { params: { path: { venueId } }, body: input }))).created;
 }

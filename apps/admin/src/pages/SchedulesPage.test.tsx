@@ -59,7 +59,7 @@ const SHOW: Schedule = {
 type Call = { method: string; path: string; query: URLSearchParams; body: Record<string, unknown> | null };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-function stub(venue: OwnVenue = VENUE): Call[] {
+function stub(venue: OwnVenue = VENUE, resources: Resource[] = [HALL]): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal(
     'fetch',
@@ -71,10 +71,11 @@ function stub(venue: OwnVenue = VENUE): Call[] {
       calls.push(call);
       const base = `/api/v1/venues/${VENUE_ID}`;
       if (call.path === '/api/v1/venues/mine') return json(venue);
-      if (call.path === `${base}/resources` && call.method === 'GET') return json({ items: [HALL] });
+      if (call.path === `${base}/resources` && call.method === 'GET') return json({ items: resources });
       if (call.path === `${base}/resources` && call.method === 'POST') return json({ ...HALL, id: '01936b2c-0000-7000-8000-0000000000b2', name: call.body!.name }, 201);
       if (call.path === `${base}/schedules` && call.method === 'GET') return json({ items: [SHOW], nextCursor: null });
       if (call.path === `${base}/schedules` && call.method === 'POST') return json({ ...SHOW, ...call.body, id: '01936b2c-0000-7000-8000-0000000000c2' }, 201);
+      if (call.path === `${base}/schedules/slots`) return json({ created: 32 }, 201);
       if (call.path === `${base}/schedules/${SHOW.id}/cancel`) return json({ ...SHOW, status: 'CANCELLED' });
       return json({ statusCode: 404, message: 'not stubbed', errorCode: 'NOT_FOUND', requestId: 'r' }, 404);
     }),
@@ -167,6 +168,30 @@ describe('SchedulesPage', () => {
     fireEvent.click(within(row).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(calls.some((c) => c.path.endsWith(`/schedules/${SHOW.id}/cancel`))).toBe(true));
     expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('generates court slots for a date range', async () => {
+    const court: Resource = { ...HALL, id: '01936b2c-0000-7000-8000-0000000000b3', name: 'Court A', seatLayout: null, seatCount: 1 };
+    const calls = stub(VENUE, [HALL, court]);
+    renderPage();
+    const form = within(await screen.findByRole('region', { name: 'Add court slots' }));
+    expect(form.getByRole('option', { name: 'Court A' })).toBeInTheDocument();
+    expect(form.queryByRole('option', { name: 'Hall 1' })).not.toBeInTheDocument();
+    fireEvent.change(form.getByLabelText('First day'), { target: { value: '2027-01-10' } });
+    fireEvent.change(form.getByLabelText('Last day'), { target: { value: '2027-01-11' } });
+    fireEvent.change(form.getByLabelText('Price per slot (Nu)'), { target: { value: '800' } });
+    fireEvent.click(form.getByRole('button', { name: 'Add slots' }));
+    await screen.findByText('32 slots added');
+    expect(calls.find((c) => c.path.endsWith('/schedules/slots'))!.body).toEqual({
+      resourceId: court.id,
+      title: 'Futsal',
+      fromDate: '2027-01-10',
+      toDate: '2027-01-11',
+      dailyStart: '06:00',
+      dailyEnd: '22:00',
+      slotMinutes: 60,
+      price: 80_000,
+    });
   });
 
   it('waits for approval before showing schedules', async () => {

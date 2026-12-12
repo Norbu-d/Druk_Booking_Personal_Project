@@ -18,13 +18,14 @@ Goal: Usable admin panel and mobile app for the first two verticals, ready for t
 - apps/admin/src/lib/venues.ts -> getMyVenue (null when none), updateVenue (changed fields only); session.ts withRefresh exported for page calls
 - apps/admin/src/pages/VenueProfilePage.tsx -> venue summary (status, commission, currency, time zone), contact form, refund policy editor with customer-facing preview, shared-schema validation (tests in VenueProfilePage.test.tsx)
 - apps/admin/src/pages/SchedulesPage.tsx -> venue admin: showtimes of a chosen day in venue time (sold count, cancel with full refunds), add showtime (ends next day handled, standard + VIP/premium prices in Nu)
+- apps/admin/src/pages/SchedulesPage.tsx SlotsForm -> court slots for a date range (opening hours, slot length, price per slot), shown for whole-booked resources
 - apps/admin/src/pages/ResourcesPanel.tsx -> halls (lettered rows, seat types) and whole-booked courts: list, add, remove
 - apps/admin/src/lib/time.ts + money.ts -> venue-time-zone conversion (Intl, DST safe) and Nu/chhertum formatting and parsing (unit tested)
 - apps/admin/src/lib/schedules.ts -> resource and schedule API calls (cursor-following day list); pages/ui.tsx -> shared card, notice, feedback, button styles
 
 ## Remaining
 Admin (apps/admin/src/pages):
-- [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup, movie management (titles typed per showtime for now)
+- [ ] Auth (done in Phase 2), venue profile (done), showtime scheduling (done), futsal slot setup (done), movie management (titles typed per showtime for now)
 - [ ] Bulk seat editing, bookings list, revenue dashboard (Recharts), refund policy settings
 - [ ] Ticket scan screen for venue staff (calls POST /tickets/scan)
 - [ ] Super-admin: venue approvals, users, revenue, support tickets

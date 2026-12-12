@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createScheduleSchema, type OwnVenue, type Resource, type Schedule } from '@druk/shared';
+import { createScheduleSchema, createSlotsSchema, MAX_SLOT_DAYS, type OwnVenue, type Resource, type Schedule } from '@druk/shared';
 import { type FormEvent, useState } from 'react';
 import { formatMoney, parseMoney } from '../lib/money';
-import { cancelSchedule, createSchedule, listResources, listSchedules } from '../lib/schedules';
+import { cancelSchedule, createSchedule, createSlots, listResources, listSchedules } from '../lib/schedules';
 import { nextDay, zonedDayRange, zonedTime, zonedToday, zonedToIso } from '../lib/time';
 import { getMyVenue } from '../lib/venues';
 import { ResourcesPanel, resourcesQuery } from './ResourcesPanel';
@@ -37,6 +37,7 @@ function Schedules({ venue }: { venue: OwnVenue }) {
     <div className="space-y-6">
       <DaySchedules venue={venue} date={date} onDate={setDate} />
       {resources.data.length > 0 && <ScheduleForm venue={venue} resources={resources.data} date={date} />}
+      {resources.data.some((r) => !r.seatLayout) && <SlotsForm venue={venue} courts={resources.data.filter((r) => !r.seatLayout)} date={date} />}
       <ResourcesPanel venueId={venue.id} resources={resources.data} />
     </div>
   );
@@ -205,6 +206,98 @@ function ScheduleForm({ venue, resources, date }: { venue: OwnVenue; resources: 
         <div className="flex items-center gap-3">
           <button type="submit" disabled={create.isPending || !title.trim() || !price.trim()} className={primaryButton}>
             {create.isPending ? 'Adding…' : 'Add showtime'}
+          </button>
+          <Feedback message={message} />
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+/** Futsal and other courts: generate equal slots every day of a range, in the venue time zone. */
+function SlotsForm({ venue, courts, date }: { venue: OwnVenue; courts: Resource[]; date: string }) {
+  const queryClient = useQueryClient();
+  const [resourceId, setResourceId] = useState(courts[0]!.id);
+  const [title, setTitle] = useState('Futsal');
+  const [fromDate, setFromDate] = useState(date);
+  const [toDate, setToDate] = useState(date);
+  const [dailyStart, setDailyStart] = useState('06:00');
+  const [dailyEnd, setDailyEnd] = useState('22:00');
+  const [slotMinutes, setSlotMinutes] = useState(60);
+  const [price, setPrice] = useState('');
+  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const create = useMutation({
+    mutationFn: (input: Parameters<typeof createSlots>[1]) => createSlots(venue.id, input),
+    onSuccess: async (created) => {
+      await queryClient.invalidateQueries({ queryKey: ['schedules', venue.id] });
+      setMessage({ tone: 'ok', text: `${created} slots added` });
+    },
+    onError: (e) => setMessage({ tone: 'error', text: e.message }),
+  });
+
+  const court = courts.find((c) => c.id === resourceId) ?? courts[0]!;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    const minor = parseMoney(price);
+    if (minor === null) return setMessage({ tone: 'error', text: 'Enter the price per slot in Nu, like 800' });
+    const parsed = createSlotsSchema.safeParse({ resourceId: court.id, title, fromDate, toDate, dailyStart, dailyEnd, slotMinutes, price: minor });
+    if (!parsed.success) return setMessage({ tone: 'error', text: parsed.error.issues[0]?.message ?? 'Check the fields' });
+    create.mutate(parsed.data);
+  };
+
+  return (
+    <Card title="Add court slots" subtitle={`Equal slots every day from the first to the last date (at most ${MAX_SLOT_DAYS} days). Any overlap cancels the whole request.`} label="Add court slots">
+      <form onSubmit={submit} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm font-medium">
+            Court
+            <select value={court.id} onChange={(e) => setResourceId(e.target.value)} className={inputClass}>
+              {courts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-medium">
+            Slot title
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} className={inputClass} />
+          </label>
+          <label className="block text-sm font-medium">
+            First day
+            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className={inputClass} />
+          </label>
+          <label className="block text-sm font-medium">
+            Last day
+            <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className={inputClass} />
+          </label>
+          <label className="block text-sm font-medium">
+            Opens
+            <input type="time" value={dailyStart} onChange={(e) => setDailyStart(e.target.value)} className={inputClass} />
+          </label>
+          <label className="block text-sm font-medium">
+            Closes
+            <input type="time" value={dailyEnd} onChange={(e) => setDailyEnd(e.target.value)} className={inputClass} />
+          </label>
+          <label className="block text-sm font-medium">
+            Slot length
+            <select value={slotMinutes} onChange={(e) => setSlotMinutes(Number(e.target.value))} className={inputClass}>
+              {[30, 45, 60, 90, 120].map((m) => (
+                <option key={m} value={m}>
+                  {m} minutes
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-medium">
+            Price per slot (Nu)
+            <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder="800" className={inputClass} />
+          </label>
+        </div>
+        <div className="flex items-center gap-3">
+          <button type="submit" disabled={create.isPending || !title.trim() || !price.trim()} className={primaryButton}>
+            {create.isPending ? 'Adding…' : 'Add slots'}
           </button>
           <Feedback message={message} />
         </div>
