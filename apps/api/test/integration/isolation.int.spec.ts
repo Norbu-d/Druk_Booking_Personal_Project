@@ -18,6 +18,7 @@ describe('venue isolation (integration)', () => {
   let customer: AuthTokens;
   let resourceA: string;
   let scheduleA: string;
+  let seatA2: string;
   let qrTokenA: string;
   const http = () => request(app.getHttpServer());
   const bearer = (t: AuthTokens) => ({ Authorization: `Bearer ${t.accessToken}` });
@@ -41,6 +42,7 @@ describe('venue isolation (integration)', () => {
         .expect(201)
     ).body.id;
     const seat = (await http().get(`/api/v1/schedules/${scheduleA}`).expect(200)).body.seats[0].id;
+    seatA2 = (await http().get(`/api/v1/schedules/${scheduleA}`).expect(200)).body.seats[1].id;
     const held = await http().post('/api/v1/bookings').set(bearer(customer)).set(key()).send({ scheduleId: scheduleA, seatIds: [seat] }).expect(201);
     const p = await http().post('/api/v1/payments/initiate').set(bearer(customer)).set(key()).send({ bookingId: held.body.id, method: 'MOCK' }).expect(201);
     await http().post(`/api/v1/payments/${p.body.id}/mock-complete`).set(bearer(customer)).send({}).expect(200);
@@ -74,6 +76,7 @@ describe('venue isolation (integration)', () => {
     { name: 'GET payouts', send: (v) => http().get(`/api/v1/venues/${v}/payouts`) },
     { name: 'GET subscription', send: (v) => http().get(`/api/v1/venues/${v}/subscription`) },
     { name: 'GET bookings', send: (v) => http().get(`/api/v1/venues/${v}/bookings`) },
+    { name: 'PATCH seats', send: (v) => http().patch(`/api/v1/venues/${v}/schedules/${scheduleA}/seats`).send({ seatIds: [seatA2], blocked: true }) },
   ];
 
   it.each(ROUTES.map((r) => [r.name, r] as const))('%s: 403 for another venue admin and for customers', async (_name, route) => {
@@ -92,6 +95,7 @@ describe('venue isolation (integration)', () => {
     await http().patch(own(`/resources/${resourceA}`)).set(bearer(b.tokens)).send({ name: 'Stolen' }).expect(404);
     await http().delete(own(`/resources/${resourceA}`)).set(bearer(b.tokens)).expect(404);
     await http().post(own(`/schedules/${scheduleA}/cancel`)).set(bearer(b.tokens)).expect(404);
+    await http().patch(own(`/schedules/${scheduleA}/seats`)).set(bearer(b.tokens)).send({ seatIds: [seatA2], blocked: true }).expect(404);
     const start = Date.now() + 9 * DAY;
     await http()
       .post(own('/schedules'))

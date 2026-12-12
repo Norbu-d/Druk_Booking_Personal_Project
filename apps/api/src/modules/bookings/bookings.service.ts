@@ -84,6 +84,8 @@ export class BookingsService {
           data: { availableCount: { decrement: seatIds.length } },
         });
         if (count === 0) throw seatTaken();
+        // The schedule row is locked now, so a venue blocking seats commits before or after this check, never during.
+        if ((await tx.seat.count({ where: { id: { in: seatIds }, status: 'BLOCKED' } })) > 0) throw seatTaken();
         await tx.booking.create({
           data: {
             id: bookingId,

@@ -1,7 +1,7 @@
 import type { ScheduleDetail, Seat } from '@druk/shared';
 import { applySeatUpdate, isWholeResource, keepAvailable, seatRows, toggleSeat } from './seatMap';
 
-const seat = (identifier: string, state: Seat['state'] = 'AVAILABLE'): Seat => ({ id: `id-${identifier}`, identifier, seatType: 'STANDARD', price: 30_000, state });
+const seat = (identifier: string, state: Seat['state'] = 'AVAILABLE'): Seat => ({ id: `id-${identifier}`, identifier, seatType: 'STANDARD', price: 30_000, state, blocked: false });
 
 describe('seat map helpers', () => {
   it('groups seats into rows in layout order with numeric seat order', () => {

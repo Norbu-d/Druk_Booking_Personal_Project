@@ -166,8 +166,32 @@ export const seatSchema = z.object({
   seatType: seatTypeSchema,
   price: z.number().int(),
   state: seatStateSchema,
+  /** Taken out of sale by the venue (broken seat, house seats): customers see it as BOOKED. */
+  blocked: z.boolean(),
 });
 export type Seat = z.infer<typeof seatSchema>;
+
+/**
+ * PATCH /venues/:venueId/schedules/:scheduleId/seats: block or unblock many seats of one upcoming schedule.
+ * Partial: seats someone holds or bought are skipped (and listed); already-matching seats are left alone.
+ */
+export const blockSeatsSchema = z.object({
+  seatIds: z
+    .array(z.uuid())
+    .min(1)
+    .max(MAX_SEATS_PER_RESOURCE)
+    .refine((ids) => new Set(ids).size === ids.length, { message: 'Seats must be unique' }),
+  blocked: z.boolean(),
+});
+export type BlockSeatsInput = z.infer<typeof blockSeatsSchema>;
+
+export const blockSeatsResultSchema = z.object({
+  /** Seats whose blocked flag changed. */
+  changed: z.number().int(),
+  /** Identifiers left as they were because a customer holds or bought them. */
+  skipped: z.array(z.string()),
+});
+export type BlockSeatsResult = z.infer<typeof blockSeatsResultSchema>;
 
 /** GET /schedules/:id: the schedule with its live seat map (poll or subscribe for changes). */
 export const scheduleDetailSchema = scheduleSchema.extend({ seats: z.array(seatSchema) });

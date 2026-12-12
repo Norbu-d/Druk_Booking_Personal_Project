@@ -1,4 +1,5 @@
 import {
+  blockSeatsResultSchema,
   paymentMethodsSchema,
   adminSupportTicketDetailSchema,
   adminSupportTicketSchema,
@@ -93,3 +94,4 @@ export class SupportTicketDetailDto extends createZodDto(supportTicketDetailSche
 export class SupportTicketPageDto extends createZodDto(pageSchema(supportTicketSchema)) {}
 export class AdminSupportTicketDetailDto extends createZodDto(adminSupportTicketDetailSchema) {}
 export class AdminSupportTicketPageDto extends createZodDto(pageSchema(adminSupportTicketSchema)) {}
+export class BlockSeatsResultDto extends createZodDto(blockSeatsResultSchema) {}

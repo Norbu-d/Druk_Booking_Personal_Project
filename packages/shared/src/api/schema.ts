@@ -852,6 +852,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/venues/{venueId}/schedules/{scheduleId}/seats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VenueSeatsController_setBlocked"];
+        trace?: never;
+    };
     "/api/v1/payments/initiate": {
         parameters: {
             query?: never;
@@ -1731,6 +1747,7 @@ export interface components {
                 price: number;
                 /** @enum {string} */
                 state: "AVAILABLE" | "LOCKED" | "BOOKED";
+                blocked: boolean;
             }[];
         };
         CreateSupportTicketDto: {
@@ -1983,6 +2000,14 @@ export interface components {
             }[];
             /** Format: uuid */
             nextCursor: string | null;
+        };
+        BlockSeatsDto: {
+            seatIds: string[];
+            blocked: boolean;
+        };
+        BlockSeatsResultDto_Output: {
+            changed: number;
+            skipped: string[];
         };
         InitiatePaymentDto: {
             /** Format: uuid */
@@ -4224,6 +4249,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VenueBookingPageDto_Output"];
+                };
+            };
+            /** @description Error: {statusCode, message, errorCode, requestId} */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VenueSeatsController_setBlocked: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                venueId: string;
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockSeatsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockSeatsResultDto_Output"];
                 };
             };
             /** @description Error: {statusCode, message, errorCode, requestId} */

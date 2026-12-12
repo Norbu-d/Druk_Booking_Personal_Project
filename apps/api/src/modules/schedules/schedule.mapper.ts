@@ -62,12 +62,14 @@ export const seatMapSelect = {
   identifier: true,
   seatType: true,
   price: true,
+  status: true,
   bookingSeats: { where: { isActive: true }, select: { booking: { select: { bookingStatus: true, expiresAt: true } } } },
 } as const;
 type SeatRow = Prisma.SeatGetPayload<{ select: typeof seatMapSelect }>;
 
 /** Live state from the active booking (if any). An overdue hold counts as free: the sweeper is about to expire it. */
 export function seatState(seat: SeatRow, now: Date): SeatState {
+  if (seat.status === 'BLOCKED') return SeatState.BOOKED;
   const booking = seat.bookingSeats[0]?.booking;
   if (!booking) return SeatState.AVAILABLE;
   if (booking.bookingStatus === 'PENDING') return booking.expiresAt && booking.expiresAt > now ? SeatState.LOCKED : SeatState.AVAILABLE;
@@ -89,6 +91,13 @@ export function toScheduleDetail(s: ScheduleRow, seats: SeatRow[], now = new Dat
     ...toSchedule(s),
     seats: [...seats]
       .sort(compareSeats)
-      .map((seat) => ({ id: seat.id, identifier: seat.identifier, seatType: seat.seatType, price: seat.price, state: seatState(seat, now) })),
+      .map((seat) => ({
+        id: seat.id,
+        identifier: seat.identifier,
+        seatType: seat.seatType,
+        price: seat.price,
+        state: seatState(seat, now),
+        blocked: seat.status === 'BLOCKED',
+      })),
   };
 }

@@ -1,15 +1,16 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { type Booking, type Page, Role, type TicketScanResult, type VenueBooking } from '@druk/shared';
+import { type BlockSeatsResult, type Booking, type Page, Role, type TicketScanResult, type VenueBooking } from '@druk/shared';
 import { ZodResponse } from 'nestjs-zod';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { VenueScoped } from '../../common/decorators/venue-scoped.decorator';
-import { BookingDto, BookingPageDto, TicketScanResultDto, VenueBookingPageDto } from '../../common/dto/responses';
+import { BlockSeatsResultDto, BookingDto, BookingPageDto, TicketScanResultDto, VenueBookingPageDto } from '../../common/dto/responses';
 import { Idempotent } from '../../common/idempotency/idempotent.decorator';
-import { CreateBookingDto, ListMyBookingsQueryDto, ListVenueBookingsQueryDto, ScanTicketDto } from './bookings.dto';
+import { BlockSeatsDto, CreateBookingDto, ListMyBookingsQueryDto, ListVenueBookingsQueryDto, ScanTicketDto } from './bookings.dto';
 import { BookingsService } from './bookings.service';
+import { SeatBlocksService } from './seat-blocks.service';
 
 @Controller('bookings')
 export class BookingsController {
@@ -68,5 +69,24 @@ export class VenueBookingsController {
   @ZodResponse({ status: HttpStatus.OK, type: VenueBookingPageDto })
   list(@Param('venueId', ParseUUIDPipe) venueId: string, @CurrentUser() auth: AuthUser, @Query() query: ListVenueBookingsQueryDto): Promise<Page<VenueBooking>> {
     return this.bookings.listForVenue(venueId, auth, query);
+  }
+}
+
+/** A venue takes seats of one upcoming schedule out of sale, or puts them back (its own admin or a super admin). */
+@Controller('venues/:venueId/schedules/:scheduleId/seats')
+@Roles(Role.VENUE_ADMIN, Role.SUPER_ADMIN)
+@VenueScoped()
+export class VenueSeatsController {
+  constructor(private readonly blocks: SeatBlocksService) {}
+
+  @Patch()
+  @ZodResponse({ status: HttpStatus.OK, type: BlockSeatsResultDto })
+  setBlocked(
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @Param('scheduleId', ParseUUIDPipe) scheduleId: string,
+    @CurrentUser() auth: AuthUser,
+    @Body() body: BlockSeatsDto,
+  ): Promise<BlockSeatsResult> {
+    return this.blocks.setBlocked(venueId, auth, scheduleId, body);
   }
 }

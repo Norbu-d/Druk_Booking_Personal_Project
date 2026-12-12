@@ -78,6 +78,8 @@ enum SeatType {
 enum SeatStatus {
   AVAILABLE
   BOOKED
+  /// Taken out of sale by the venue (shown to customers as booked).
+  BLOCKED
 }
 
 enum BookingStatus {
