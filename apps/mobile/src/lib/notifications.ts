@@ -22,8 +22,9 @@ export async function markRead(target: { ids: string[] } | { all: true }): Promi
 }
 
 /** Where a notification leads in the app (deep-link data from the API), or null when it has nowhere to go. */
-export function notificationTarget(data: Record<string, string> | null): { pathname: '/booking/[id]' | '/venue/[id]'; params: { id: string } } | null {
+export function notificationTarget(data: Record<string, string> | null): { pathname: '/booking/[id]' | '/venue/[id]' | '/support/[id]'; params: { id: string } } | null {
   if (data?.screen === 'booking' && data.bookingId) return { pathname: '/booking/[id]', params: { id: data.bookingId } };
   if (data?.screen === 'venue' && data.venueId) return { pathname: '/venue/[id]', params: { id: data.venueId } };
+  if (data?.screen === 'support' && data.ticketId) return { pathname: '/support/[id]', params: { id: data.ticketId } };
   return null;
 }

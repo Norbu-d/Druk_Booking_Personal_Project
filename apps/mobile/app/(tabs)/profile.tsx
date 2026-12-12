@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { fetchHealth } from '../../src/lib/api';
@@ -28,6 +29,7 @@ export default function Profile() {
             </Text>
           </View>
         </View>
+        <PillButton label={t('support.title')} onPress={() => router.push('/support')} />
         <PillButton kind="secondary" label={t('auth.signOut')} onPress={() => void signOut()} />
       </View>
     </Screen>

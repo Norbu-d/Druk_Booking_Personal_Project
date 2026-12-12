@@ -60,7 +60,9 @@
     "PAYMENT_PROVIDER_UNAVAILABLE": "The payment service is busy. Your hold got 5 more minutes; try again in 30 seconds.",
     "PAYMENT_METHOD_UNAVAILABLE": "That payment method is not available right now.",
     "BOOKING_EXPIRED": "The hold ended. Pick your seats again.",
-    "BOOKING_INVALID_STATE": "This booking can no longer be changed."
+    "BOOKING_INVALID_STATE": "This booking can no longer be changed.",
+    "SUPPORT_TICKET_CLOSED": "This request is closed. Start a new one if you still need help.",
+    "SUPPORT_TICKET_NOT_FOUND": "This request could not be found."
   },
   "tabs": {
     "home": "Home",
@@ -157,5 +159,30 @@
     "CANCELLED": "Cancelled",
     "EXPIRED": "Expired",
     "COMPLETED": "Completed"
+  },
+  "support": {
+    "title": "Help and support",
+    "subtitle": "Ask about a booking, a refund or anything else. We reply here and notify you.",
+    "new": "New request",
+    "newSubtitle": "Tell us what happened; include dates and seat numbers if it is about a booking.",
+    "none": "No requests yet.",
+    "about": "About: {{title}}",
+    "subject": "Subject",
+    "message": "Message",
+    "send": "Send request",
+    "subjectError": "Write a short subject (at least 3 characters).",
+    "bodyError": "Describe the problem in at least 10 characters.",
+    "you": "You",
+    "team": "Druk Booking support",
+    "reply": "Your reply",
+    "sendReply": "Send reply",
+    "closed": "This request is closed. Start a new one if you still need help.",
+    "helpWithBooking": "Get help with this booking",
+    "status": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    }
   }
 }

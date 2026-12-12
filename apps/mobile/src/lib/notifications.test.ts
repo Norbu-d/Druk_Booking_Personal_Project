@@ -9,7 +9,7 @@ describe('notifications', () => {
     expect(notificationTarget({ screen: 'booking', bookingId: 'b1' })).toEqual({ pathname: '/booking/[id]', params: { id: 'b1' } });
     expect(notificationTarget({ screen: 'venue', venueId: 'v1' })).toEqual({ pathname: '/venue/[id]', params: { id: 'v1' } });
     expect(notificationTarget({ screen: 'booking' })).toBeNull();
-    expect(notificationTarget({ screen: 'support', ticketId: 't1' })).toBeNull();
+    expect(notificationTarget({ screen: 'support', ticketId: 't1' })).toEqual({ pathname: '/support/[id]', params: { id: 't1' } });
     expect(notificationTarget(null)).toBeNull();
   });
 

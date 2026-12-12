@@ -141,6 +141,11 @@ function Summary({ booking: b, timeZone, confirming, onConfirming }: { booking: 
       ) : null}
       {expired ? <PillButton kind="secondary" label={t('booking.pickAgain')} onPress={() => router.back()} /> : null}
       {b.bookingStatus === 'CONFIRMED' && !b.qrUsedAt && Date.parse(b.startTime) > Date.now() ? <CancelPaid booking={b} /> : null}
+      {b.bookingStatus === 'PENDING' ? null : (
+        <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/support/new', params: { bookingId: b.id, title: b.title } })} className="py-2">
+          <Text className="text-center text-sm text-accent">{t('support.helpWithBooking')}</Text>
+        </Pressable>
+      )}
       {b.bookingStatus === 'CANCELLED' && b.refundAmount > 0 ? (
         <Text className="text-center text-sm text-muted-strong">
           {t(b.refundPending ? 'booking.refundPending' : 'booking.refunded', { amount: formatMoney(b.refundAmount, b.currency) })}
