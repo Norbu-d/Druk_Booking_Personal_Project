@@ -1,10 +1,11 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import type { BookingStatus, OwnVenue, VenueBooking } from '@druk/shared';
 import { useState } from 'react';
 import { formatMoney } from '../lib/money';
 import { getVenueRevenue, listVenueBookings, listVenuePayouts } from '../lib/sales';
-import { previousMonth, zonedMonthRange, zonedTime } from '../lib/time';
+import { lastMonths, previousMonth, zonedMonthRange, zonedTime } from '../lib/time';
 import { getMyVenue } from '../lib/venues';
+import { MonthlyChart } from './MonthlyChart';
 import { Card, inputClass, Notice, quietButton, Stat, titleCase } from './ui';
 import { VENUE_QUERY } from './VenueProfilePage';
 
@@ -34,9 +35,42 @@ export function VenueSalesPage() {
   return (
     <div className="space-y-6">
       <MonthSales venue={venue.data} />
+      <Trend venue={venue.data} />
       <Bookings venue={venue.data} />
       <Payouts venue={venue.data} />
     </div>
+  );
+}
+
+function Trend({ venue }: { venue: OwnVenue }) {
+  const [months] = useState(() => lastMonths(venue.timezone, 6));
+  const reports = useQueries({
+    queries: months.map((month) => ({
+      queryKey: ['venue-revenue', venue.id, month],
+      queryFn: () => {
+        const r = zonedMonthRange(month, venue.timezone);
+        return getVenueRevenue(venue.id, r.from, r.to);
+      },
+    })),
+  });
+  if (reports.some((r) => r.isPending)) return null;
+  const failed = reports.find((r) => r.isError);
+  if (failed?.error) return <Notice tone="error">{failed.error.message}</Notice>;
+  const points = months.map((month, i) => {
+    const line = reports[i]!.data!.totals.find((t) => t.currency === venue.currency);
+    return {
+      month,
+      value: line?.venueNet ?? 0,
+      details: [
+        { label: 'Sales', value: line?.gross ?? 0 },
+        { label: 'Refunds', value: line?.refunds ?? 0 },
+      ],
+    };
+  });
+  return (
+    <Card title="Last 6 months" subtitle="Your earnings each month after the platform fee and refunds; the current month is so far.">
+      <MonthlyChart title="Your earnings" points={points} currency={venue.currency} />
+    </Card>
   );
 }
 

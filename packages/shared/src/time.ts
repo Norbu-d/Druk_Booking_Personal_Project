@@ -59,3 +59,12 @@ export function previousMonth(timeZone: string, now = new Date()): string {
   const [y, m] = zonedToday(timeZone, now).split('-').map(Number) as [number, number];
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
 }
+
+/** 'YYYY-MM' of the last n months in the zone, oldest first, ending with the current month. */
+export function lastMonths(timeZone: string, n: number, now = new Date()): string[] {
+  const [y, m] = zonedToday(timeZone, now).split('-').map(Number) as [number, number];
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 - (n - 1 - i), 1));
+    return d.toISOString().slice(0, 7);
+  });
+}

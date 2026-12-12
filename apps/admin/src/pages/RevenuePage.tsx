@@ -1,10 +1,11 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { markPayoutPaidSchema, type Payout, type PayoutStatus, type RevenueLine, type VenueRevenue } from '@druk/shared';
 import { type FormEvent, useState } from 'react';
 import { createPayout, getRevenue, listPayouts, markPayoutPaid } from '../lib/ledger';
 import { formatMoney } from '../lib/money';
 import { listMismatches } from '../lib/subscriptions';
-import { previousMonth, zonedMonthRange } from '../lib/time';
+import { lastMonths, previousMonth, zonedMonthRange } from '../lib/time';
+import { MonthlyChart } from './MonthlyChart';
 import { Card, Feedback, inputClass, Notice, primaryButton, quietButton, Stat } from './ui';
 
 /** Reports and payout periods follow Bhutan time, where every venue is today. */
@@ -34,9 +35,44 @@ export function RevenuePage() {
           <VenueTable venues={report.data.venues} range={range} ended={ended} />
         </>
       )}
+      <Trend />
       <Payouts />
       <Mismatches />
     </div>
+  );
+}
+
+/** Platform fee per month, last 6 months in Bhutan time (BTN; other currencies are in the month report). */
+function Trend() {
+  const [months] = useState(() => lastMonths(PLATFORM_TZ, 6));
+  const reports = useQueries({
+    queries: months.map((m) => ({
+      queryKey: ['revenue', m],
+      queryFn: () => {
+        const r = zonedMonthRange(m, PLATFORM_TZ);
+        return getRevenue(r.from, r.to);
+      },
+    })),
+  });
+  if (reports.some((r) => r.isPending)) return null;
+  const failed = reports.find((r) => r.isError);
+  if (failed?.error) return <Notice tone="error">{failed.error.message}</Notice>;
+  const points = months.map((m, i) => {
+    const line = reports[i]!.data!.totals.find((t) => t.currency === 'BTN');
+    return {
+      month: m,
+      value: line?.platformFee ?? 0,
+      details: [
+        { label: 'Sales', value: line?.gross ?? 0 },
+        { label: 'Refunds', value: line?.refunds ?? 0 },
+        { label: 'Owed to venues', value: line?.venueNet ?? 0 },
+      ],
+    };
+  });
+  return (
+    <Card title="Last 6 months" subtitle="Platform fee earned each month (Nu); the current month is so far.">
+      <MonthlyChart title="Platform fee" points={points} currency="BTN" />
+    </Card>
   );
 }
 

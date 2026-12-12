@@ -89,9 +89,9 @@ describe('RevenuePage', () => {
     expect(totals.getByText('Nu 6,000')).toBeInTheDocument();
     expect(totals.getByText('Nu 468')).toBeInTheDocument();
     expect(totals.getByText('Nu 5,232')).toBeInTheDocument();
-    const last = calls.filter((c) => c.path === '/api/v1/admin/revenue').at(-1)!;
-    expect(last.query.get('from')).toBe('2026-10-31T18:00:00.000Z');
-    expect(last.query.get('to')).toBe('2026-11-30T18:00:00.000Z');
+    // The month view (and the 6-month trend) ask by Bhutan-time month boundaries.
+    const windows = calls.filter((c) => c.path === '/api/v1/admin/revenue').map((c) => `${c.query.get('from')}/${c.query.get('to')}`);
+    expect(windows).toContain('2026-10-31T18:00:00.000Z/2026-11-30T18:00:00.000Z');
   });
 
   it('creates a venue statement for an ended month, and reports an overlap', async () => {
