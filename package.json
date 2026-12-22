@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "railway": "3.21.0",
-    "turbo": "2.11.14"
+    "turbo": "2.11.17"
   },
   "pnpm": {
     "overrides": {
